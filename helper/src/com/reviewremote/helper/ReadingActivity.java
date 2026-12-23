@@ -19,6 +19,7 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -29,7 +30,7 @@ import java.util.Set;
 
 /** The screens about reading cards aloud. Which one it is comes with the intent. */
 public class ReadingActivity extends Page {
-    static final String ALOUD = "aloud", DECKS = "decks", WORDING = "wording";
+    static final String ALOUD = "aloud", DECKS = "decks", WORDING = "wording", WATCH_DECKS = "watch_decks";
 
     private static final String SCREEN_OFF = "While the screen is off";
 
@@ -45,6 +46,10 @@ public class ReadingActivity extends Page {
     private List<String> loud = new ArrayList<>();
 
     private DeckTree tree;
+    /** The decks page for the watch (reviewed there with the phone locked), not for reading aloud. */
+    private boolean forWatch;
+    /** Of a sample of each deck's cards, the share that needs its picture, in percent; -1 = none sampled. */
+    private final Map<String, Integer> pictures = new HashMap<>();
     private final Set<String> open = new HashSet<>();
     private final Map<String, Row> deckRows = new LinkedHashMap<>();
 
@@ -52,12 +57,13 @@ public class ReadingActivity extends Page {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         page = String.valueOf(getIntent().getStringExtra(PAGE));
-        frame(page.equals(DECKS) ? "Decks to read aloud" : page.equals(WORDING) ? "Wording" : "Reading aloud", true);
+        forWatch = page.equals(WATCH_DECKS);
+        frame(page.equals(DECKS) ? "Decks to read aloud" : forWatch ? "Decks for the watch" : page.equals(WORDING) ? "Wording" : "Reading aloud", true);
     }
 
     @Override
     void build() {
-        if (page.equals(DECKS)) decks();
+        if (page.equals(DECKS) || forWatch) decks();
         else if (page.equals(WORDING)) wording();
         else aloud();
     }
@@ -357,16 +363,50 @@ public class ReadingActivity extends Page {
                             note.setText("AnkiDroid didn't give its decks. Open AnkiDroid once, then try again.");
                             return;
                         }
-                        note.setText("Your phone's own voices read the cards, in your language or the one the deck is named "
+                        note.setText(forWatch
+                                ? "With the phone locked, you can go through these decks on the watch: start them there, or turn "
+                                + "the screen off during a review. They are silent unless they are also read aloud. Leave out "
+                                + "decks whose cards need their picture. A deck covers all the decks inside it."
+                                : "Your phone's own voices read the cards, in your language or the one the deck is named "
                                 + "after, such as French. A deck covers all the decks inside it. Nothing changes on your cards.");
-                        tree = new DeckTree(all, Decks.on(ReadingActivity.this), Decks.off(ReadingActivity.this));
+                        tree = forWatch ? new DeckTree(all, Decks.onWatch(ReadingActivity.this), Decks.offWatch(ReadingActivity.this))
+                                : new DeckTree(all, Decks.on(ReadingActivity.this), Decks.off(ReadingActivity.this));
                         for (String d : all) {
                             int some = tree.count(d, true);
                             if (some > 0 && some < tree.count(d, false)) open.add(d);
                         }
                         listDecks(list);
+                        if (forWatch) countPictures(all);
                     }
                 });
+            }
+        }).start();
+    }
+
+    /** Looks at a sample of each deck's cards, to say how many need their picture. A guide: the ticks are the user's. */
+    private void countPictures(final List<String> all) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                for (String d : all) {
+                    if (isFinishing()) return;
+                    int share = -1;
+                    try {
+                        int[] n = Decks.pictures(ReadingActivity.this, d);
+                        if (n[0] > 0) share = Math.round(100f * n[1] / n[0]);
+                    } catch (RuntimeException e) {
+                        Remote.log(ReadingActivity.this, "Couldn't look at a deck's cards: " + e);
+                    }
+                    final String deck = d;
+                    final int got = share;
+                    main.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            pictures.put(deck, got);
+                            showDecks();
+                        }
+                    });
+                }
             }
         }).start();
     }
@@ -408,7 +448,8 @@ public class ReadingActivity extends Page {
         Set<String> before = new HashSet<>();
         for (String d : allDecks()) if (tree.isOn(d)) before.add(d);
         tree.set(deck, on);
-        Decks.save(this, tree);
+        if (forWatch) Decks.saveWatch(this, tree);
+        else Decks.save(this, tree);
         for (String d : allDecks()) {
             if (!tree.isOn(d)) unchecked.remove(d);
             else if (!before.contains(d) && tree.count(d, false) == 0) unchecked.add(d);
@@ -435,9 +476,12 @@ public class ReadingActivity extends Page {
             int all = tree.count(e.getKey(), false), some = tree.count(e.getKey(), true);
             boolean on = tree.isOn(e.getKey());
             e.getValue().box(on, on ? some < all : some > 0);
-            e.getValue().below(all == 0 ? null : on && some == 0 ? (all == 1 ? "Without the deck inside" : "Without the decks inside") : some == 0 ? all + (all == 1 ? " deck inside" : " decks inside")
+            String inside = all == 0 ? null : on && some == 0 ? (all == 1 ? "Without the deck inside" : "Without the decks inside") : some == 0 ? all + (all == 1 ? " deck inside" : " decks inside")
                     : some == all ? (all == 1 ? "With the deck inside" : "With all " + all + " decks inside")
-                    : some + " of " + all + " decks inside");
+                    : some + " of " + all + " decks inside";
+            Integer p = forWatch ? pictures.get(e.getKey()) : null;
+            String pics = p == null || p < 0 ? null : p == 0 ? "No pictures needed" : "About " + Math.max(p, 1) + "% need their picture";
+            e.getValue().below(pics == null ? inside : inside == null ? pics : inside + ". " + pics);
         }
     }
 

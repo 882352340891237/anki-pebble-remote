@@ -271,6 +271,9 @@ static bool words_fit(const char *t, GFont f, int w) {
 }
 
 // Bitham 42's p, g and y hang below the height the SDK measures: room for them.
+// The smallest text a card may get, from the setting: Gothic 18 (the default), 24 or 28.
+static int card_min_tier(void) { return CARD_TIERS - 1 - ((app.display & DISP_TEXT) >> 7); }
+
 static int card_tail(int tier) { return tier == 0 ? 8 : tier == 1 ? 4 : 0; }
 
 // Picks the biggest tier (from first to last) at which question and answer fit in view;
@@ -359,7 +362,8 @@ static void draw_glance(GContext *ctx, int w, int h) {
   GFont f_q = NULL, f_a = NULL;
   GSize qs = GSize(0, 0), as = GSize(0, 0);
   int total = 0;
-  if (!app.picture_h) card_fit(0, CARD_TIERS - 2, tw, view, &f_q, &f_a, &qs, &as, &total);  // smallest Gothic 24; longer cards scroll
+  int last = card_min_tier() < CARD_TIERS - 2 ? card_min_tier() : CARD_TIERS - 2;  // Gothic 24 at the smallest
+  if (!app.picture_h) card_fit(0, last, tw, view, &f_q, &f_a, &qs, &as, &total);  // longer cards scroll
   app.glance_max = total > view ? total - view : 0;
   if (app.glance_y > app.glance_max) app.glance_y = app.glance_max;
   if (app.picture_h) {
@@ -564,7 +568,7 @@ static void draw_card_mode(GContext *ctx, int w, int h, bool footer) {
     GFont fq = NULL, fa = NULL;
     GSize qs = GSize(0, 0), as = GSize(0, 0);
     int total = 0;
-    card_fit(0, CARD_TIERS - 1, tw, view, &fq, &fa, &qs, &as, &total);
+    card_fit(0, card_min_tier(), tw, view, &fq, &fa, &qs, &as, &total);
     app.card_max = total > view ? total - view : 0;
     if (app.card_y > app.card_max) app.card_y = app.card_max;
     int y = top - app.card_y;

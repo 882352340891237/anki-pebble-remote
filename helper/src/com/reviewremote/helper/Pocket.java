@@ -258,6 +258,7 @@ final class Pocket {
 
     /** One spoken line saying why pocket mode can't start. */
     private void explain() {
+        if (Inputs.muted(context)) return;
         final String text = "Reading aloud can't start, because " + problem + ".";
         PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ReviewRemote:explain").acquire(15 * 1000);
@@ -286,7 +287,9 @@ final class Pocket {
         try {
             List<Card> top = query(c, 1);
             if (top.isEmpty()) return "the last deck opened in AnkiDroid has no cards due";
-            if (Scripts.get(c, top.get(0)) == null) return "reading aloud is off for the last deck opened in AnkiDroid";
+            if (Scripts.get(c, top.get(0)) == null && !Scripts.silent(c, top.get(0))) {
+                return "the last deck opened in AnkiDroid is neither read aloud nor ticked for the watch";
+            }
         } catch (RuntimeException e) {
             return "AnkiDroid didn't give its cards (" + e + ")";
         }
@@ -501,9 +504,9 @@ final class Pocket {
         if (cards.isEmpty()) {
             show(null, false);
             say(intro + "en:That's all the cards for now.", true);
-        } else if (Scripts.get(context, cards.get(0)) == null) {
+        } else if (Scripts.get(context, cards.get(0)) == null && !Scripts.silent(context, cards.get(0))) {
             sendHeld();
-            say(intro + "en:Reading aloud is off for the next card's deck. Turn the screen on to carry on.", true);
+            say(intro + "en:The next card's deck isn't read aloud or ticked for the watch. Turn the screen on to carry on.", true);
         } else {
             ask(cards.get(0), intro, false);
         }
@@ -741,7 +744,9 @@ final class Pocket {
     /** Sends a card to the watch and to Android Auto, where every card is shown there. */
     private synchronized void show(final Card c, final boolean answer) {
         final String key = c == null ? "none" : c.note + ":" + c.ord + ":" + answer;
-        final boolean watch = ListenerService.remoteOpen && Inputs.cardsOnWatch(context) && !key.equals(shown);
+        // A deck ticked for the watch only has no other way to be seen with the phone locked.
+        boolean wanted = Inputs.cardsOnWatch(context) || (active && c != null && Scripts.silent(context, c));
+        final boolean watch = ListenerService.remoteOpen && wanted && !key.equals(shown);
         final boolean car = Inputs.car(context) != CarDisplay.OFF && !key.equals(shownInCar);
         if (!watch && !car) return;
         if (watch) shown = key;
@@ -1038,6 +1043,7 @@ final class Pocket {
         main.removeCallbacks(cutAgain);
         round++;
         if (ttsReady) tts.stop();
+        if (Inputs.muted(context)) return;  // not a sound, and the music is left alone
         if (!takeFocus()) {
             log("quiet during a call");  // Replay reads the card afterwards
             return;

@@ -51,6 +51,33 @@ final class Decks {
         return DeckTree.isOn(deck, on(c), off(c));
     }
 
+    // ---- Decks reviewed on the watch with the phone locked, silently unless they are also read aloud.
+    // Kept the same way, apart; none at first.
+
+    static Set<String> onWatch(Context c) {
+        return new TreeSet<>(c.getSharedPreferences("decks", Context.MODE_PRIVATE)
+                .getStringSet("watch", Collections.<String>emptySet()));
+    }
+
+    static Set<String> offWatch(Context c) {
+        return new TreeSet<>(c.getSharedPreferences("decks", Context.MODE_PRIVATE)
+                .getStringSet("watch_off", Collections.<String>emptySet()));
+    }
+
+    static void saveWatch(Context c, DeckTree t) {
+        c.getSharedPreferences("decks", Context.MODE_PRIVATE).edit()
+                .putStringSet("watch", new HashSet<>(t.on)).putStringSet("watch_off", new HashSet<>(t.off)).apply();
+    }
+
+    static boolean isWatch(Context c, String deck) {
+        return DeckTree.isOn(deck, onWatch(c), offWatch(c));
+    }
+
+    /** Whether the deck's cards can be gone through with the phone locked: read aloud or on the watch. */
+    static boolean locked(Context c, String deck) {
+        return isWatch(c, deck) || (isOn(c, deck) && !Inputs.muted(c));
+    }
+
     private static final Set<String> quiet = new HashSet<>();
     private static final Pattern NO_AUTOPLAY = Pattern.compile("\"autoplay\"\\s*:\\s*false");
     /** Set when AnkiDroid's deck options may have been changed. */
@@ -111,6 +138,17 @@ final class Decks {
      * first review.
      */
     static String check(Context c, String deck) {
+        int[] n = pictures(c, deck);
+        if (n[0] == 0 || n[1] == 0) return null;
+        return "✗ " + deck + ": " + Math.round(100f * n[1] / n[0])
+                + "% of the cards can't be read without their picture. Better left off.";
+    }
+
+    /**
+     * Of a sample of a deck's cards, {how many, how many need their picture}. A guide only: the
+     * user decides which decks go on the watch.
+     */
+    static int[] pictures(Context c, String deck) {
         List<String> notes = new ArrayList<>(), kinds = new ArrayList<>();
         Cursor q = c.getContentResolver().query(Uri.parse("content://com.ichi2.anki.flashcards/notes"),
                 new String[] {"_id", "mid"}, "deck:\"" + deck.replace("\"", "\\\"") + "\" -is:suspended", null, null);
@@ -143,8 +181,6 @@ final class Decks {
             }
         }
         Scripts.forget();
-        if (cards == 0 || pictures == 0) return null;
-        return "✗ " + deck + ": " + Math.round(100f * pictures / cards)
-                + "% of the cards can't be read without their picture. Better left off.";
+        return new int[] {cards, pictures};
     }
 }

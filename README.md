@@ -4,7 +4,7 @@ Hands-free **AnkiDroid** reviews with a Pebble watch. This started as a remote a
 
 - **Grade from the watch** with its buttons, swipes and taps, while the card stays on your phone.
 - **See the card on the watch**, for a moment or for the whole review, and pick the next deck there.
-- **Have your cards read aloud**, each part in its own language. Use it for [any language](#use-it-for-any-language) you're learning. Nothing is added to your cards.
+- **Have your cards read aloud**, each part in its own language, with one switch (also a quick settings tile) to turn it all off while music plays. Use it for [any language](#use-it-for-any-language) you're learning. Nothing is added to your cards.
 - **Bring your own text-to-speech.** It speaks with whichever engine and voices your phone is set to, so install the one you like best.
 - **Review with the phone's screen off.** The phone reads from your pocket and the watch grades.
 - **See and hear your cards in Android Auto**, beside the map.
@@ -64,7 +64,7 @@ If a press doesn't work, the watch buzzes twice and says why.
 
 **The watch.** It shows a big clock, the new, learning and review cards left, the time spent, and a guess at the time to go from your pace. It opens when you start a review and closes when you leave AnkiDroid. Buzzes, backlight, and when it opens and closes are all settings.
 
-**Picking a deck.** With no review open, the watch lists the decks with cards due. Pick one and it opens in AnkiDroid. With the phone locked, decks that are read aloud start by ear, and the others are grey.
+**Picking a deck.** With no review open, the watch lists the decks with cards due. Pick one and it opens in AnkiDroid. With the phone locked, decks that are read aloud start by ear, decks ticked under "Decks for the watch" start silently on the watch, and the others are grey.
 
 **The card on the watch.** For a moment with Show card, for as long as you like by holding a finger, or always. Text only, as big as fits, in any alphabet.
 
@@ -154,7 +154,7 @@ Android warns that accessibility apps get "full control", because in general the
 
 ## Limits
 
-- Button presses need AnkiDroid's review screen in front. With the screen off, only decks that are read aloud can be reviewed, and flags, marks and whole-note actions aren't available.
+- Button presses need AnkiDroid's review screen in front. With the screen off, only decks that are read aloud or ticked for the watch can be reviewed, and flags, marks and whole-note actions aren't available.
 - Undo, bury, suspend, mark and flags are looked for on AnkiDroid's top bar, then in its ⋮ menu. Menus differ between AnkiDroid versions, so these are less certain than the grades. Showing Undo on the top bar is quicker.
 - Deck names in other alphabets, such as Greek or Russian, are spelled out in Latin letters on the watch, because its own fonts have no others. Japanese ones come out as if they were Chinese. On Android 9 and older they show as empty boxes. The cards themselves are fine.
 - The Android Auto display hasn't been tried in a real car. It and some newer details have only been tested on a computer. Tested on the author's watch and phone: grades, undo, opening by itself, starting from the watch, reviewing with the screen off, and showing the card for a moment.

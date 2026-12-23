@@ -257,7 +257,7 @@ final class Start {
 
     /** Whether the deck can start with the phone locked. */
     private static boolean byEar(Context c, Deck d) {
-        return Inputs.pocket(c) && Decks.isOn(c, d.name);
+        return Inputs.pocket(c) && Decks.locked(c, d.name);
     }
 
     /** The decks for the watch's list: those with cards due, as many levels as there is room for. */

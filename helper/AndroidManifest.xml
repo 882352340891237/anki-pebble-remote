@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.reviewremote.helper"
-    android:versionCode="32"
-    android:versionName="0.21.1">
+    android:versionCode="33"
+    android:versionName="0.22.0">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -59,6 +59,18 @@
 
         <!-- The card display in Android Auto. Off until its setting switches it on. -->
         <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
+        <!-- Quick settings tile: reading aloud on or off. -->
+        <service
+            android:name=".AloudTile"
+            android:label="Read cards aloud"
+            android:icon="@drawable/ic_voice"
+            android:exported="true"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <service android:name=".CarDisplay" android:exported="true" android:enabled="false">
             <intent-filter>
                 <action android:name="android.media.browse.MediaBrowserService" />

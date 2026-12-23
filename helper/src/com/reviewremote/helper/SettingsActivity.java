@@ -168,6 +168,17 @@ public class SettingsActivity extends Page {
         });
         display("Hold to keep the card showing", "Hold a finger on the watch without sliding. Hold again to stop.", Inputs.DISP_HOLD_CARD);
         display("Show the card after starting on the watch", "When you pick the deck on the watch, not on the phone", Inputs.DISP_START_CARD);
+        link("Decks for the watch", "Reviewed on the watch with the phone locked, silently unless also read aloud",
+                ReadingActivity.class, ReadingActivity.WATCH_DECKS);
+        buttons("Smallest card text", new String[] {"Small", "Medium", "Large"}, Inputs.textSize(this), new Picked() {
+            @Override
+            public void picked(int index) {
+                Inputs.setTextSize(SettingsActivity.this, index);
+                pushToWatch();
+            }
+        });
+        note("Short cards get bigger text by themselves. A larger smallest size means more cards need scrolling.");
+        group("Long cards");
         display("Scroll long cards by themselves", "A line every 2 seconds. Hold a finger and slide to scroll at any time.", Inputs.DISP_AUTOSCROLL);
         group("Battery");
         display("Light up with each press", "Also for taps and swipes, and when a card arrives", Inputs.DISP_LIGHT);

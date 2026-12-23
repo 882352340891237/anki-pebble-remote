@@ -333,3 +333,12 @@ Watch app 0.21.1 and helper 0.21.1. Install both together.
 - Long cards are no longer cut off with "...". The phone sends the whole card (up to about 1,000 letters a side), and on the watch a long card scrolls: hold a finger still until it buzzes, then slide. Small arrows on the lines above and below the text show there is more. Scrolling never grades a card, and on the watch it no longer scrolls the phone.
 - With "Scroll by" set to a swipe, a swipe up or down scrolls a long card on the watch by about a page.
 - New setting, off unless you switch it on: "Scroll long cards by themselves", a line every 2 seconds after a short pause. Sliding by hand stops it until the next card. Watches without a touch screen can use it to see the rest of a long card.
+
+## 0.22.0 (24 December 2026)
+
+Watch app 0.22.0 and helper 0.22.0. Install both together.
+
+- Phone app: one switch for all reading aloud, at the top of the first screen and as a quick settings tile, so it can be reached from inside AnkiDroid. Off: nothing is said, and music keeps playing without a pause, whatever the decks and other settings say. Switched back on, the deck ticks are as they were.
+- Phone app: "Decks for the watch" under Watch screen. Decks ticked there can be gone through on the watch with the phone locked: start them on the watch, or turn the screen off during a review. They are silent unless they are also read aloud, or reading aloud is switched off. Beside each deck it says roughly how many of its cards need their picture, from a sample; the ticks are yours. None are ticked at first, and decks read aloud work as before.
+- Watch: a setting for the smallest card text, Small (as before), Medium or Large. Short cards still get bigger text by themselves. A larger smallest size means more cards need scrolling.
+

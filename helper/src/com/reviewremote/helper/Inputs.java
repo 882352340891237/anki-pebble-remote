@@ -102,6 +102,17 @@ public final class Inputs {
     public static final int DISP_HOLD_CARD = 16;
     public static final int DISP_START_CARD = 32;
     public static final int DISP_AUTOSCROLL = 64;
+    /** Bits 7 and 8: the smallest card text, 0 small (Gothic 18), 1 medium (24), 2 large (28). */
+    private static final int DISP_TEXT_SHIFT = 7, DISP_TEXT = 3 << DISP_TEXT_SHIFT;
+
+    public static int textSize(Context c) {
+        return (display(c) & DISP_TEXT) >> DISP_TEXT_SHIFT;
+    }
+
+    public static void setTextSize(Context c, int size) {
+        int v = display(c) & ~DISP_TEXT | (size << DISP_TEXT_SHIFT);
+        prefs(c).edit().putInt("display", v ^ DISP_ON).apply();
+    }
     /** These are on by default. They are kept the other way round, so that settings saved before they existed fit. */
     private static final int DISP_ON = DISP_HOLD_CARD | DISP_START_CARD;
 
@@ -258,6 +269,19 @@ public final class Inputs {
     }
 
     /** Whether cards are also read aloud while AnkiDroid is on screen. */
+    /**
+     * The one switch for all reading aloud, on the first screen and in quick settings. Off: nothing is
+     * said and the music is left alone, whatever the decks and the other settings say.
+     */
+    public static boolean muted(Context c) {
+        return prefs(c).getBoolean("muted", false);
+    }
+
+    public static void setMuted(Context c, boolean on) {
+        prefs(c).edit().putBoolean("muted", on).apply();
+        Scripts.forget();
+    }
+
     public static boolean aloud(Context c) {
         return prefs(c).getBoolean("aloud", true);
     }

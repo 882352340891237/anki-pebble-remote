@@ -7,7 +7,7 @@ import java.util.Set;
 
 /** The helper's first screen: whether everything works, and the way to each group of settings. */
 public class MainActivity extends Page {
-    private Row status, controls, buzz, watch, opening, aloud, car;
+    private Row status, controls, buzz, watch, opening, aloud, car, voice;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -19,6 +19,14 @@ public class MainActivity extends Page {
     void build() {
         group(null);
         status = link("", null, SettingsActivity.class, SettingsActivity.SETUP);
+        // The one switch for all reading aloud. Also a quick settings tile, to reach it from AnkiDroid.
+        voice = toggle("Read cards aloud", null, !Inputs.muted(this), new Ticked() {
+            @Override
+            public void ticked(boolean on) {
+                Inputs.setMuted(MainActivity.this, !on);
+                refresh();
+            }
+        });
         group(null);
         controls = link("Controls", null, SettingsActivity.class, SettingsActivity.CONTROLS).badge(R.drawable.ic_controls, R.color.accent, R.color.on_accent);
         buzz = link("Buzz", null, SettingsActivity.class, SettingsActivity.BUZZ).badge(R.drawable.ic_buzz, R.color.accent, R.color.on_accent);
@@ -53,6 +61,10 @@ public class MainActivity extends Page {
                 : (d & Inputs.DISP_HOLD_CARD) != 0 ? "Hold a finger on it to see the card" : "Doesn't show the card");
         opening.below(new String[] {"Opens when a review starts", "Opens with AnkiDroid", "Opens only from the watch"}[Inputs.openWhen(this)]);
         aloud.below(reading());
+        boolean muted = Inputs.muted(this);
+        voice.set(!muted);  // also when the tile changed it
+        voice.below(muted ? "Off: nothing is read aloud, and music plays on. Decks ticked for the watch still work."
+                : "On for the decks you chose. Also a quick settings tile.");
         car.below(new String[] {"Off", "Shows the card in big text", "Shows the card as a song title"}[CarDisplay.mode(this)]);
     }
 
@@ -70,7 +82,7 @@ public class MainActivity extends Page {
     }
 
     private String reading() {
-        if (!Inputs.aloud(this) && !Inputs.pocket(this)) return "Off";
+        if (Inputs.muted(this) || !Inputs.aloud(this) && !Inputs.pocket(this)) return "Off";
         if (!Pocket.allowed(this)) return "Needs access to your cards";
         Set<String> on = Decks.on(this);
         if (on.isEmpty()) return "No decks chosen yet";

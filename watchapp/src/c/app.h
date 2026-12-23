@@ -32,7 +32,8 @@ enum { DISP_LIGHT = 1,         // backlight on presses (see dark_after_press)
        DISP_CARDS = 8,         // always show the card (4 was used by old versions)
        DISP_HOLD_KEEP = 16,    // a hold on the screen (no slide) keeps the card showing, or stops it
        DISP_START_KEEP = 32,   // a review started from the watch starts with the card showing
-       DISP_AUTOSCROLL = 64 }; // a long card scrolls by itself, slowly (sliding always scrolls it)
+       DISP_AUTOSCROLL = 64,   // a long card scrolls by itself, slowly (sliding always scrolls it)
+       DISP_TEXT = 128 | 256 };  // the smallest card text, 0-2 (see card_min_tier)
 
 // Kept on the watch. 0 to 12 are the input labels; 107 was used up to 0.20.0.
 enum { PERSIST_VIBES = 100, PERSIST_DISPLAY = 101, PERSIST_VIBE_LEVEL = 102, PERSIST_SCROLL = 103,

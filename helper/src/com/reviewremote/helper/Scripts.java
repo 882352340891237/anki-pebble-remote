@@ -123,7 +123,7 @@ final class Scripts {
         String[] f = row(c, uri, "question_simple", "answer_pure", "deck_id", "original_deck_id");
         if (f == null) return null;
         String home = home(f[2], f[3]), deck = Decks.name(c, home);
-        if (deck == null || !Decks.isOn(c, deck)) return null;
+        if (deck == null || !Decks.isOn(c, deck) || Inputs.muted(c)) return null;
         String[] note = row(c, Uri.parse(ROOT + "notes/" + card.note), "mid", "flds");
         Said s = word(c, card, f[0], f[1], deck, note == null ? "0" : note[0]);
         if (s.questionSound || s.answerSound) {
@@ -133,6 +133,14 @@ final class Scripts {
                     && !f[0].contains("[sound:") && !f[1].contains("[sound:");
         }
         return s;
+    }
+
+    /** Whether a card is gone through on the watch alone: its deck is ticked for that and not read aloud. */
+    static synchronized boolean silent(Context c, Pocket.Card card) {
+        String[] f = row(c, Uri.parse(ROOT + "notes/" + card.note + "/cards/" + card.ord), "deck_id", "original_deck_id");
+        if (f == null) return false;
+        String deck = Decks.name(c, home(f[0], f[1]));
+        return deck != null && Decks.isWatch(c, deck) && (!Decks.isOn(c, deck) || Inputs.muted(c));
     }
 
     /** Any card as plain text: {its deck (see path), question, answer}, or null. */
