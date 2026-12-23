@@ -144,7 +144,7 @@ public class MainActivity extends Activity {
         });
         checkText = text("");
 
-        text("Which decks to read aloud. The phone's own voices read the card's text, in English or in the "
+        text("Which decks to read aloud. The phone's own voices read the card's text, in your language or in the "
                 + "language of the deck's name (such as French or Spanish). Nothing is added to your cards.");
         decksText = text("");
         button("Choose decks", new Runnable() {
