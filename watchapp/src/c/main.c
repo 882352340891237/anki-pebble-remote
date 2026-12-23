@@ -859,6 +859,7 @@ static void deck_heading(char *out, int size, const char *tag, int count, GFont 
   static char path[96];
   int n = 0;
   for (const char *p = tag; *p && n < (int)sizeof(path) - 5; p++) {
+    if (p[0] == ' ' && (unsigned char)p[1] == 0xC2 && (unsigned char)p[2] == 0xB7) break;  // " · answer" is obvious here
     if (p[0] == ':' && p[1] == ':') { path[n++] = '>'; p++; }
     else path[n++] = *p;
   }

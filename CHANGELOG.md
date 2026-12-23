@@ -241,4 +241,5 @@ Watch app 0.19.1.
 - Short cards in the tap glance get big text too, with a new in-between size used when a word is too long for the biggest.
 - The status note sits clear of the bottom edge.
 - A short card that fits on one line at a big Bitham size stays on one line, instead of being split over two lines at the biggest size.
+- The card view no longer shows " · answer" after the deck name when it was opened from the tap glance.
 - When nothing is due anywhere, the watch says "All reviews done" in the middle (not as a problem). When every deck needs the phone unlocked, the list says so, and an unreadable deck list says "Can't read your decks".
