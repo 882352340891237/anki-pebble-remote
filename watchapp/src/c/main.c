@@ -172,6 +172,7 @@ static bool s_left_known;
 // Pace from the phone's own counts: each time the cards left go down, that's a card done (a card
 // marked Again comes back and doesn't count, which is right for a time-to-go guess).
 static int s_done;                 // cards left gone down by, this session
+static int s_eta = -1;             // AnkiDroid's own minutes to go, if the phone sends it (-1 = no)
 static int s_left_total = -1;      // last total seen, -1 = none yet this session
 static time_t s_drop_at;           // when the total last went down (or was first seen)
 static bool s_answer_shown;        // our guess at whether the phone shows the answer side
@@ -254,6 +255,7 @@ static void left_changed(int total) {
 
 // A rough time to go in minutes, from the cards left and the pace; -1 if there's nothing to go on.
 static int minutes_to_go(void) {
+  if (s_eta >= 0) return s_eta > 999 ? 999 : s_eta;  // AnkiDroid's own estimate wins
   if (!s_left_known) return -1;
   int ss = (int)(time(NULL) - s_session_start);
   int pace = pace_secs(ss < 0 ? 0 : ss);
@@ -485,6 +487,8 @@ static void inbox_received(DictionaryIterator *it, void *ctx) {
       if (c) c++;
     }
     if (s_left_known) left_changed(s_left[0] + s_left[1] + s_left[2]);
+    Tuple *e = dict_find(it, MESSAGE_KEY_ETA_MIN);
+    s_eta = e ? (int)e->value->int32 : -1;
     redraw();
   }
   t = dict_find(it, MESSAGE_KEY_DECK_NAME);
