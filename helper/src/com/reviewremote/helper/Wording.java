@@ -43,14 +43,17 @@ final class Wording {
             + "id indonesian,vi vietnamese,ro romanian,hu hungarian magyar,ca catalan català,ja japanese kanji 日本語,"
             + "zh chinese mandarin hsk 中文,ko korean 한국어,ru russian русский,uk ukrainian,el greek,ar arabic,he hebrew,"
             + "hi hindi,th thai,fa farsi,mi reo").split(",");
+    /** The user's own language, in the EN slot. Only English has a word list; see {@link #setHome}. */
+    private String home = "en";
+    private boolean homeEnglish = true;
     /** The code of the language in the ES slot, for the card being worded. */
     private String other = "es";
     private boolean isSpanish = true, languageDeck;
 
     /** The language a deck teaches, going by its name, or null. "mi" has its own rules (see miWords). */
-    static String taught(String deck) {
+    private String taught(String deck) {
         String l = named(deck);
-        return "mi".equals(l) ? null : l;
+        return homeEnglish && "mi".equals(l) ? null : l;
     }
 
     private static String plainLetters(String s) {
@@ -58,9 +61,13 @@ final class Wording {
     }
 
     /** The same with "mi" included. */
-    static String named(String deck) {
+    synchronized String named(String deck) {
         Set<String> words = new HashSet<>(Arrays.asList(deck.toLowerCase(Locale.ROOT).replace("latin america", "").split("[^\\p{L}]+")));
-        for (Map.Entry<String, String> l : LANGUAGE_NAMES.entrySet()) if (words.contains(l.getKey())) return l.getValue();
+        for (Map<String, String> names : Arrays.asList(LANGUAGE_NAMES, homeNames)) {
+            for (Map.Entry<String, String> l : names.entrySet()) {
+                if (words.contains(l.getKey()) && !l.getValue().equals(home)) return l.getValue();
+            }
+        }
         return null;
     }
 
@@ -73,7 +80,7 @@ final class Wording {
             addLanguage(n[0]);
         }
         // Every other language that Android knows by a name of one word.
-        for (String code : Locale.getISOLanguages()) if (code.length() == 2 && !code.equals("en")) addLanguage(code);
+        for (String code : Locale.getISOLanguages()) if (code.length() == 2) addLanguage(code);
         // These are more often a country or an English word.
         for (String n : "tonga nauru kongo ido".split(" ")) LANGUAGE_NAMES.remove(n);
     }
@@ -93,8 +100,79 @@ final class Wording {
         boolean questionPicture, answerPicture;
     }
 
+    // ---- a home language other than English
+
+    /** How typical each letter triple is of a language (see tools/make_letters.py). Empty while home is English. */
+    private final Map<String, byte[]> letters = new HashMap<>();
+    /** The languages' names in the user's own language: "Englisch". */
+    private Map<String, String> homeNames = new LinkedHashMap<>();
+    /** Languages in other alphabets. Of those that share one, the first is meant unless the deck or the user says otherwise. */
+    private static final List<List<String>> ALPHABETS = Arrays.asList(
+            Arrays.asList("ru", "uk", "bg", "sr", "mk", "be", "kk", "ky", "mn", "tg"), Arrays.asList("ar", "fa", "ur", "ps", "ug", "sd"),
+            Arrays.asList("hi", "mr", "ne", "sa"), Arrays.asList("he", "yi"), Arrays.asList("el"), Arrays.asList("th"),
+            Arrays.asList("ja"), Arrays.asList("zh"), Arrays.asList("ko"));
+
+    /** The languages that can be the user's own. */
+    static final List<String> HOMES = Arrays.asList(("en ar bg bs ca cs da de el es fa fi fr he hi hr hu id is it ja ko lt lv "
+            + "mk ms nb nl pl pt ro ru sk sl sr sv th tl tr uk ur vi zh").split(" "));
+
+    /**
+     * Sets the user's own language. With English, words are looked up in the word lists. Any other is
+     * told from the deck's language by its letters, using the file made by tools/make_letters.py.
+     */
+    synchronized void setHome(String code, InputStream file) throws IOException {
+        home = code;
+        homeEnglish = code.equals("en");
+        letters.clear();
+        homeNames = new LinkedHashMap<>();
+        DataInputStream in = new DataInputStream(file);
+        try {
+            byte[] name = new byte[4];
+            while (!homeEnglish && in.read(name, 0, 1) == 1) {
+                in.readFully(name, 1, 3);
+                byte[] table = new byte[TRIPLES];
+                in.readFully(table);
+                letters.put(new String(name, "US-ASCII").trim(), table);
+            }
+        } finally {
+            in.close();
+        }
+        if (homeEnglish) return;
+        for (String l : new LinkedHashSet<>(LANGUAGE_NAMES.values())) {
+            String n = new Locale(l).getDisplayLanguage(new Locale(home)).toLowerCase(Locale.ROOT);
+            homeNames.put(n, l);
+            homeNames.put(plainLetters(n), l);
+        }
+    }
+
+    private static boolean otherAlphabet(String code) {
+        for (List<String> a : ALPHABETS) if (a.contains(code)) return true;
+        return false;
+    }
+
+    /** One word: the deck's language (+) or the user's own (-). */
+    private double byLetters(String w) {
+        if (!languageDeck) return -3;
+        if (otherAlphabet(home)) return 3;  // these words are in Latin letters
+        if (otherAlphabet(other)) return -3;
+        if (w.length() < 2) return 0;
+        byte[] theirs = table(other), mine = table(home);
+        String s = "^" + w + "$";
+        double sum = 0;
+        for (int i = 0; i + 3 <= s.length(); i++) {
+            int at = (fnv(s.substring(i, i + 3)) & 0x7fffffff) % TRIPLES;
+            sum += (theirs == null ? 0 : theirs[at]) - (mine == null ? 0 : mine[at]);
+        }
+        return Math.max(-3.5, Math.min(3.5, sum / 20));
+    }
+
+    private byte[] table(String code) {
+        return letters.get("bs hr sr".contains(code) ? "sh" : code);
+    }
+
+    private static final int TRIPLES = 16384;
     private final int[] spanish, english;
-    private final byte[] triples = new byte[16384];
+    private final byte[] triples = new byte[TRIPLES];
 
     Wording(InputStream words) throws IOException {
         DataInputStream in = new DataInputStream(words);
@@ -132,7 +210,7 @@ final class Wording {
         q = questionPart(q, labels);
         a = answerPart(a, q, labels);
 
-        boolean mi = "mi".equals(named(deck));
+        boolean mi = homeEnglish && "mi".equals(named(deck));
         int lq = language(q, mi), la = language(a, mi);
         if (languageDeck) {
             // A word that fits both ("sin", "hotel") is what this side usually is, or else the
@@ -462,14 +540,14 @@ final class Wording {
      * a sentence they are a gap to fill in. Only for language decks: elsewhere "print()" is just that.
      */
     private String empty(String l, Matcher m, boolean question) {
-        if (!question || !languageDeck || m.group(1) == null) return null;
+        if (!question || !languageDeck || !homeEnglish || m.group(1) == null) return null;
         String before = l.substring(0, m.start()).trim(), after = BRACKETS.matcher(l.substring(m.end())).replaceAll("").trim();
         if (!before.isEmpty() && after.matches(".*\\p{L}.*[.?!]")) return " \u0003 ";
         return emptyBrackets.isEmpty() ? null : "\u0002" + emptyBrackets;
     }
 
     /** Text outside brackets, without brackets that have lost their other half. */
-    private static String loose(String s) {
+    private String loose(String s) {
         return symbols(s.replaceAll("[()\\[\\]]", ", "));
     }
 
@@ -632,10 +710,10 @@ final class Wording {
         return l;
     }
 
-    /** The words of a rule are read as English, apart from the card's text. */
+    /** The words of a rule are read in the user's own language, apart from the card's text. */
     private static String mine(String s) {
         s = s.replaceAll("^[\\s,]+|[\\s,]+$", "");
-        return s.isEmpty() ? "" : "\u0010\u0002" + s + "\u0010";
+        return s.isEmpty() ? "" : "\u0010\u0014" + s + "\u0010";
     }
 
     /** Which brackets have another half. */
@@ -690,6 +768,7 @@ final class Wording {
                 kind = kind == null ? one : kind + " or " + one;
             }
         }
+        if (kind != null && !homeEnglish && !other.equals("en")) return null;  // these words are English
         if (kind != null) return question ? "\u0002" + kind : null;  // \u0002: always English
         if (hint || ENGLISH_NOTE.matcher(in).matches()) {
             // "(not casa)" rules out a word on the other side.
@@ -722,24 +801,26 @@ final class Wording {
         return "el " + noun + ", la " + (kind.equals("nm/f") ? her : noun) + rest;
     }
 
+    /** What to look for and what to say. ENGLISH and SPANISH ones are only for cards in that language, WORDS only if home is English. */
+    private static final String ENGLISH = "en", SPANISH = "es", WORDS = "words";
     private static final String[][] SYMBOLS = {
         {"[\u201c\u201d\u201e\u00ab\u00bb\"]", ""}, {"[\u2018\u2019]", "'"},
-        {"(?i)\\be\\.?g\\.?(?=[\\s,:(]|$)", "for example"}, {"(?i)\\bi\\.e\\.?(?=[\\s,:]|$)", "that is"},
-        {"(?i)\\bsth\\b\\.?", "something"}, {"(?i)\\bsmth\\b\\.?", "something"}, {"(?i)\\b(sb|smb)\\b\\.?", "somebody"},
-        {"(?i)\\bs\\.o\\.", "someone"}, {"\\bw/o\\b", "without"}, {"\\bw/(?= |\\p{L})", "with "},
-        {"(?i)\\balgn\\b\\.?", "alguien"}, {"\\bUds?\\.", "ustedes"}, {"(?i)\\bLatAm\\b", "Latin America"},
-        {"(?i)\\blit\\.(?=\\s)", "literally"}, {"(?i)\\bapprox\\b\\.?", "approximately"}, {"!{2,}", "!"},
-        {"\\b([Ee]l)/[Ll]a (\\p{L}+)o/a\\b", "$1 $2o, la $2a"}, {"\\b([Ee]l)/[Ll]a (\\p{L}+)", "$1 $2, la $2"},
+        {"(?i)\\be\\.?g\\.?(?=[\\s,:(]|$)", "for example", ENGLISH}, {"(?i)\\bi\\.e\\.?(?=[\\s,:]|$)", "that is", ENGLISH},
+        {"(?i)\\bsth\\b\\.?", "something", ENGLISH}, {"(?i)\\bsmth\\b\\.?", "something", ENGLISH}, {"(?i)\\b(sb|smb)\\b\\.?", "somebody", ENGLISH},
+        {"(?i)\\bs\\.o\\.", "someone", ENGLISH}, {"\\bw/o\\b", "without", ENGLISH}, {"\\bw/(?= |\\p{L})", "with ", ENGLISH},
+        {"(?i)\\balgn\\b\\.?", "alguien", SPANISH}, {"\\bUds?\\.", "ustedes", SPANISH}, {"(?i)\\bLatAm\\b", "Latin America", ENGLISH},
+        {"(?i)\\blit\\.(?=\\s)", "literally", ENGLISH}, {"(?i)\\bapprox\\b\\.?", "approximately", ENGLISH}, {"!{2,}", "!"},
+        {"\\b([Ee]l)/[Ll]a (\\p{L}+)o/a\\b", "$1 $2o, la $2a", SPANISH}, {"\\b([Ee]l)/[Ll]a (\\p{L}+)", "$1 $2, la $2", SPANISH},
         // o/a endings: "nosotros/as" is "nosotros, nosotras"
-        {"(\\p{L}+)(os)/as\\b", "$1$2, $1as"}, {"(\\p{L}+)o/-?a\\b", "$1o, $1a"}, {"(\\p{L}+)or/-?a\\b", "$1or, $1ora"},
-        {"(\\p{L}+)@s\\b", "$1os"},
+        {"(\\p{L}+)(os)/as\\b", "$1$2, $1as", SPANISH}, {"(\\p{L}+)o/-?a\\b", "$1o, $1a", SPANISH}, {"(\\p{L}+)or/-?a\\b", "$1or, $1ora", SPANISH},
+        {"(\\p{L}+)@s\\b", "$1os", SPANISH},
         // blanks and pauses
         {"_{2,}", " \u0003 "}, {"\\[\\s*(\\.\\.\\.|\u2026)\\s*\\]", " \u0003 "}, {"\\[\u2026([^\\]\u2026]+)\u2026\\]", " $1 "},
         {"\\.{2,}|\u2026", ", "},
         // arrows and maths
-        {"\\s*(->|=>|\u2192|\u21d2|\u27f6)\\s*", " \u0004 "}, {"(^|[\\s(\\[])=\\s+", "$1 \u0005 "}, {"(\\d)\\+(?=\\s|$)", "$1 plus"}, {"\\s*÷\\s*", " \u000f "}, {"\\s*\u2260\\s*", " \u0006 "},
-        {"\\s\\+\\s", " \u0007 "}, {"\\s*\u2248\\s*", ", about "}, {"(^|\\s)~\\s*(?=\\d)", "$1about "},
-        {"(\\d)\\s*[x\u00d7]\\s*(?=\\d)", "$1 times "}, {"\\s&\\s", " \u0008 "},
+        {"\\s*(->|=>|\u2192|\u21d2|\u27f6)\\s*", " \u0004 "}, {"(^|[\\s(\\[])=\\s+", "$1 \u0005 "}, {"(\\d)\\+(?=\\s|$)", "$1 plus", WORDS}, {"\\s*÷\\s*", " \u000f "}, {"\\s*\u2260\\s*", " \u0006 "},
+        {"\\s\\+\\s", " \u0007 "}, {"\\s*\u2248\\s*", ", about ", WORDS}, {"(^|\\s)~\\s*(?=\\d)", "$1about ", WORDS},
+        {"(\\d)\\s*[x\u00d7]\\s*(?=\\d)", "$1 times ", WORDS}, {"\\s&\\s", " \u0008 "},
         {"\\s*\u00b7\\s*|\\s*\u2022\\s*", ", "}, {"(^|\\s)-(?=\\p{L})", "$1"}, {"(?<=\\p{L})-(?=\\s|$)", ""}, {"\\s[/|]\\s", " \u000e "}, {"(?<=\\p{L})/(?=\\p{L})", ", "},
         {"\\s[\u2013\u2014-]\\s", ", "}, {"^[-*\u2013\u2014]\\s*", ""},
         {"[*#´^\\\\<>\\{\\}~|]", " "},
@@ -749,8 +830,8 @@ final class Wording {
         for (int i = 0; i < SYMBOLS.length; i++) SYMBOL[i] = Pattern.compile(SYMBOLS[i][0]);
     }
 
-    private static String symbols(String l) {
-        for (int i = 0; i < SYMBOL.length; i++) l = SYMBOL[i].matcher(l).replaceAll(SYMBOLS[i][1]);
+    private String symbols(String l) {
+        for (int i = 0; i < SYMBOL.length; i++) if (homeEnglish || SYMBOLS[i].length < 3 || SYMBOLS[i][2].equals(home) || SYMBOLS[i][2].equals(other)) l = SYMBOL[i].matcher(l).replaceAll(SYMBOLS[i][1]);
         // Emoji, dingbats and other signs with no sound.
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < l.length(); ) {
@@ -765,10 +846,10 @@ final class Wording {
         return b.toString();
     }
 
-    /** The control characters used above, in each language. */
+    /** The control characters used above, in English and Spanish, and as signs for the voices of other languages. */
     private static final String[][] SAID = {
-        {"\u0004", ", ", ", "}, {"\u0005", "is", "es"}, {"\u0006", "is not", "no es"},
-        {"\u0007", "plus", "más"}, {"\b", "and", "y"}, {"\u000f", "divided by", "dividido por"},
+        {"\u0004", ", ", ", ", ", "}, {"\u0005", "is", "es", "="}, {"\u0006", "is not", "no es", "\u2260"},
+        {"\u0007", "plus", "más", "+"}, {"\b", "and", "y", "&"}, {"\u000f", "divided by", "dividido por", "\u00f7"},
     };
 
     // ------------------------------------------------------------------ 3. languages
@@ -779,7 +860,7 @@ final class Wording {
     /** Splits a piece where the language changes, and adds the parts. */
     private void add(String text, int lang, boolean mi, boolean mixed, List<String> out) {
         // Said in English, so that it doesn't sound like a part of the sentence.
-        if (text.indexOf('\u0003') >= 0) text = text.replace("\u0003", "\u0010\u0002blank\u0010");
+        if (text.indexOf('\u0003') >= 0) text = text.replace("\u0003", homeEnglish ? "\u0010\u0002blank\u0010" : "\u0010");
         if (text.indexOf('\u0010') >= 0) {  // pauses
             for (String t : text.split("\u0010")) add(t, lang, mi, mixed, out);
             return;
@@ -792,8 +873,8 @@ final class Wording {
             }
             return;
         }
-        boolean english = text.startsWith("\u0002");
-        text = tidy(english ? text.substring(1) : text);
+        String voice = text.startsWith("\u0002") ? "en" : text.startsWith("\u0014") ? home : null;
+        text = tidy(voice != null ? text.substring(1) : text);
         if (!SOUND.matcher(text).find()) return;
         boolean start = out.get(out.size() - 1).equals("p:0");
         if (start) out.remove(out.size() - 1);
@@ -801,11 +882,11 @@ final class Wording {
         int at = 0;
         Matcher m = SCRIPT.matcher(text);
         while (m.find()) {
-            words(text.substring(at, m.start()), lang, mi, mixed, english, start && at == 0, out);
+            words(text.substring(at, m.start()), lang, mi, mixed, voice, start && at == 0, out);
             out.add(script(m.group(), text) + ":" + tidy(m.group()));
             at = m.end();
         }
-        words(at == 0 ? text : text.substring(at), lang, mi, mixed, english, start && at == 0, out);
+        words(at == 0 ? text : text.substring(at), lang, mi, mixed, voice, start && at == 0, out);
     }
 
     /** Runs of text in another alphabet (Greek only from 3 letters: a single one is maths). */
@@ -821,19 +902,29 @@ final class Wording {
         for (int i = 0; i < run.length() && !Character.isLetter(cp); i += Character.charCount(cp)) cp = run.codePointAt(i);
         switch (Character.UnicodeScript.of(cp)) {
             case HAN: case HIRAGANA: case KATAKANA:
-                return other.equals("ja") || all.matches("(?s).*[\\p{IsHiragana}\\p{IsKatakana}].*") ? "ja" : "zh";
+                return other.equals("ja") || home.equals("ja") && !other.equals("zh") || all.matches("(?s).*[\\p{IsHiragana}\\p{IsKatakana}].*") ? "ja" : "zh";
             case HANGUL: return "ko";
-            case CYRILLIC: return other.equals("uk") ? "uk" : "ru";
+            case CYRILLIC: return sharing("ru");
             case GREEK: return "el";
-            case ARABIC: return "ar";
-            case HEBREW: return "he";
-            case DEVANAGARI: return "hi";
+            case ARABIC: return sharing("ar");
+            case HEBREW: return sharing("he");
+            case DEVANAGARI: return sharing("hi");
             default: return "th";
         }
     }
 
-    private void words(String text, int lang, boolean mi, boolean mixed, boolean english, boolean start, List<String> out) {
+    /** Which of the languages that share this one's alphabet it is. */
+    private String sharing(String first) {
+        for (List<String> a : ALPHABETS) {
+            if (a.get(0).equals(first)) return a.contains(other) ? other : a.contains(home) ? home : first;
+        }
+        return first;
+    }
+
+    /** Adds text in Latin letters. voice is the language it has to be read in, or null to find out. */
+    private void words(String text, int lang, boolean mi, boolean mixed, String voice, boolean start, List<String> out) {
         if (!SOUND.matcher(text).find()) return;
+        boolean english = voice != null;  // or the user's own language, which has the same number
         if (english) lang = EN;
         // Sentences and "a: b" can each be in their own language.
         String[] pieces = text.replace("\u000e", "\n, ").split("(?<=[.?!;:])\\s+(?=\\S)|\n");
@@ -848,13 +939,14 @@ final class Wording {
             String s = said.get(i);
             int l = langs.get(i);
             for (String[] c : SAID) {
-                String say = l == ES && isSpanish ? c[2] : c[1];
+                String code = l == ES ? other : l == EN ? home : "en";
+                String say = code.equals("es") ? c[2] : code.equals("en") ? c[1] : c[3];
                 // "÷ divided by" already says it.
-                if (!say.startsWith("is") && !say.equals("es")) s = s.replaceAll(c[0] + "\\s+" + say + "\\b", c[0]);
+                if (Character.isLetter(say.charAt(0)) && !say.startsWith("is") && !say.equals("es")) s = s.replaceAll(c[0] + "\\s+" + say + "\\b", c[0]);
                 s = s.replace(c[0], say);
             }
             s = tidy(l == ES ? quiet(s) : s);
-            if (SOUND.matcher(s).find()) out.add((l == ES ? other : CODE[l]) + ":" + s);
+            if (SOUND.matcher(s).find()) out.add((l == ES ? other : l != EN ? CODE[l] : voice != null ? voice : home) + ":" + s);
         }
     }
 
@@ -879,7 +971,7 @@ final class Wording {
 
     /** The language of one piece: its own if that is clear, else the side's. */
     private int pick(String p, int lang, boolean mi, boolean start) {
-        if (MACRON.matcher(p).find()) return MI;
+        if (homeEnglish && isSpanish && MACRON.matcher(p).find()) return MI;  // other languages have macrons too
         if (mi) {
             int k = miWords(p);
             if (k > 0) return MI;
@@ -928,6 +1020,7 @@ final class Wording {
     private double wordScore(String word) {
         String w = strip(word);
         if (w.isEmpty()) return 0;
+        if (!homeEnglish) return byLetters(w);
         if (!isSpanish) {
             if (w.matches(".*[^\\x00-\\x7f'].*")) return 3.5;
             if (w.length() == 1) return 0;
@@ -970,7 +1063,7 @@ final class Wording {
     /** Clearly in the other language, and not a word of this one: +1 yes, -1 no, 0 can't tell. */
     private int isForeign(String word, int lang, boolean first) {
         String w = strip(word);
-        if (w.length() < 2 || w.indexOf('\'') >= 0) return 0;
+        if (w.length() < 2 || w.indexOf('\'') >= 0 || !homeEnglish) return 0;
         if (!isSpanish) return lang == EN && w.matches(".*[^\\x00-\\x7f].*") ? 1 : 0;
         Set<String> mine = lang == ES ? ES_SMALL : EN_SMALL, theirs = lang == ES ? EN_SMALL : ES_SMALL;
         if (mine.contains(w)) return theirs.contains(w) ? 0 : -1;

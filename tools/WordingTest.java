@@ -17,8 +17,41 @@ public class WordingTest {
                 + "\n   want " + wantQ + "  >>  " + wantA);
     }
 
+    /** Decks for people whose own language isn't English. */
+    private static void otherHomes(String letters) throws Exception {
+        w.setHome("de", new FileInputStream(letters));
+        for (String deck : new String[] {"English::A1", "Englisch::A1"}) {
+            check(deck, "das Fenster", "window", "de:das Fenster", "en:window");
+            check(deck, "to run", "laufen, rennen", "en:to run", "de:laufen, rennen");
+            check(deck, "She <b>went</b> home early. (gehen)", "Sie ging früh nach Hause.",
+                    "en:She went home early.|p:150|de:gehen", "de:Sie ging früh nach Hause.");
+            check(deck, "a = b", "gleich", "en:a is b", "de:gleich");
+            check(deck, "The sky is <span class=\"cloze\">[...]</span>", "The sky is <span class=\"cloze\">blue</span>",
+                    "en:The sky is", "en:The sky is blue");
+        }
+        check("Polnisch", "okno", "Fenster", "pl:okno", "de:Fenster");
+        check("Polish", "Dziękuję bardzo", "Vielen Dank", "pl:Dziękuję bardzo", "de:Vielen Dank");
+        check("Lettisch", "māja", "Haus", "lv:māja", "de:Haus");
+        check("Russisch", "окно", "Fenster", "ru:окно", "de:Fenster");
+        check("Erdkunde", "Was ist die Hauptstadt von Frankreich?", "Paris",
+                "de:Was ist die Hauptstadt von Frankreich?", "de:Paris");
+        check("Erdkunde", "5 + 3", "8", "de:5 + 3", "de:8");
+        w.setHome("ru", new FileInputStream(letters));
+        check("Английский", "to give up (фразовый глагол)", "сдаваться",
+                "en:to give up|p:150|ru:фразовый глагол", "ru:сдаваться");
+        w.setHome("ja", new FileInputStream(letters));
+        check("英語", "window", "窓", "en:window", "ja:窓");
+        check("韓国語", "창문", "窓", "ko:창문", "ja:窓");
+        check("Chinese", "窗户", "まど", "zh:窗户", "ja:まど");
+        w.setHome("fr", new FileInputStream(letters));
+        check("Italien", "il ragazzo mangia la mela", "le garçon mange la pomme",
+                "it:il ragazzo mangia la mela", "fr:le garçon mange la pomme");
+        w.setHome("en", new FileInputStream(letters));
+    }
+
     public static void main(String[] args) throws Exception {
         w = new Wording(new FileInputStream(args[0]));
+        otherHomes(args[1]);  // first, so that the rest also checks that nothing of it stays behind
         String es = "Spanish::Test", en = "Science";
         check(es, "la ventana", "window", "es:la ventana", "en:window");
         check(es, "mesa (nf)", "table", "es:la mesa", "en:table");

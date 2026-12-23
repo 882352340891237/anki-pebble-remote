@@ -678,7 +678,7 @@ final class Pocket {
             // AnkiDroid is playing the card's own recording: say only what isn't in it, afterwards.
             if (tts != null) tts.stop();
             letCool();  // our own silence would look like a recording that never ends
-            later = withoutRecorded(script);
+            later = withoutRecorded(script, Inputs.home(context));
             laterTries = 0;
             if (later != null) main.postDelayed(afterSound, 700);
             return;
@@ -861,16 +861,16 @@ final class Pocket {
     };
 
     /**
-     * A recording on a card is nearly always the foreign text, so what is left is the English.
+     * A recording on a card is nearly always the foreign text, so what is left is the user's own language.
      * Returns null if that is nothing, or only a word kind such as "verb".
      */
-    static String withoutRecorded(String script) {
+    static String withoutRecorded(String script, String home) {
         StringBuilder b = new StringBuilder();
         boolean foreign = false;
         for (String p : script.split("\\|")) {
-            boolean english = p.startsWith("en:") || p.startsWith("en+:");
-            if (!english && !p.startsWith("p:")) foreign = true;
-            else if (english) b.append(b.length() == 0 ? "" : "|p:300|").append(p);
+            boolean own = p.startsWith(home + ":") || p.startsWith(home + "+:");
+            if (!own && !p.startsWith("p:")) foreign = true;
+            else if (own) b.append(b.length() == 0 ? "" : "|p:300|").append(p);
         }
         return foreign && b.length() > 0 ? b.toString() : null;
     }
@@ -1064,8 +1064,8 @@ final class Pocket {
                 text = likeSpanish(text);
             }
             if (!language(tts, kind)) {
-                log("no " + new Locale(kind).getDisplayLanguage(Locale.ENGLISH) + " voice on this phone, so English");
-                language(tts, "en");
+                log("no " + new Locale(kind).getDisplayLanguage(Locale.ENGLISH) + " voice on this phone, so the user's own language");
+                if (!language(tts, Inputs.home(context))) language(tts, "en");
             }
             if (tts.speak(text, TextToSpeech.QUEUE_ADD, new Bundle(), id) == TextToSpeech.ERROR && !restarted) {
                 // Android sometimes stops the speech engine in a long session: start it again, once.

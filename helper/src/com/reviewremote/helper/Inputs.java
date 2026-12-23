@@ -229,6 +229,15 @@ public final class Inputs {
         prefs(c).edit().putInt("car", mode).apply();
     }
 
+    /** The code of the language the user knows, which their decks explain things in. */
+    public static String home(Context c) {
+        return prefs(c).getString("home", "en");
+    }
+
+    public static void setHome(Context c, String code) {
+        prefs(c).edit().putString("home", code).apply();
+    }
+
     /** The user's own shorthand on cards (see Wording.shorthand). */
     public static String shorthand(Context c) {
         return prefs(c).getString("shorthand", "");

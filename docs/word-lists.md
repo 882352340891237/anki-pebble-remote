@@ -1,5 +1,7 @@
 # Word lists
 
+`helper/assets/letters.bin` is made by `tools/make_letters.py` from the word frequencies of [wordfreq](https://github.com/rspeer/wordfreq) by Robyn Speer, whose data is under CC BY-SA 4.0. It holds only how common groups of three letters are in each language, not the words.
+
 `helper/assets/words.bin` is made by `tools/make_words.py` from Debian's packages wspanish (public domain list), wbritish and wamerican (SCOWL). Their notices:
 
 ```

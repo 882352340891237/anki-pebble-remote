@@ -82,27 +82,28 @@ If a press doesn't work, the watch buzzes twice and says why.
 
 ## Use it for any language
 
-A deck that mixes English with another language, such as Swedish, Korean or Polish, can be read with the right voice for each part. There's no recording to make and no field to fill in. The phone works it out each time a card comes up:
+A deck that mixes your own language with another, such as Swedish, Korean or Polish, can be read with the right voice for each part. There's no recording to make and no field to fill in. The phone works it out each time a card comes up:
 
 1. **It cleans up the card.** Pictures, hidden text, labels that are on every card, and notes below a line are left out. Abbreviations and symbols become words.
 2. **It works out the deck's language** from the deck's name. "Swedish::Food" is Swedish. Nearly every language works by its English name, and many also by their own ("Deutsch", "Italiano").
 3. **It splits each side into parts**: lines, sentences, and text in brackets.
-4. **It gives each part a language.** Other alphabets (Japanese, Chinese, Korean, Cyrillic, Greek, Arabic, Hebrew, Hindi and Thai) are recognised in any deck. For the rest it looks the words up in an English word list. In a Swedish deck, "bread" is in the list, so it's English, and "bröd" isn't, so it's Swedish.
+4. **It gives each part a language.** Other alphabets (Japanese, Chinese, Korean, Cyrillic, Greek, Arabic, Hebrew, Hindi and Thai) are recognised in any deck. For the rest it looks the words up in an English word list. In a Swedish deck, "bread" is in the list, so it's English, and "bröd" isn't, so it's Swedish. If your own language isn't English, it goes by how typical the letters of each word are of the two languages.
 5. **It settles the unclear ones.** A word such as "hotel" could be either. It remembers which language each side of that kind of card usually is, and goes by that.
 6. **It passes each part to the phone's text-to-speech** with its language, and the phone switches voices in between.
 
 **The voices are yours.** The helper has none of its own. It uses the engine chosen under **Text-to-speech** in Android's settings, so you can install any engine you like, pick its voices and set its speed there. There's no place in the helper for an API key. A paid online voice works if an app offers it to Android as a text-to-speech engine, and its key goes in that app.
 
-**Without internet** the helper works as usual, because it never goes online itself. The voices need to be ones that are downloaded to the phone. If there is no voice for a language, those parts are read with the English one.
+**Without internet** the helper works as usual, because it never goes online itself. The voices need to be ones that are downloaded to the phone. If there is no voice for a language, those parts are read with the one for your own language.
 
 **To set up a new language:**
 
 1. In Android's Text-to-speech settings, install a voice for it.
-2. Put the language's English name in the deck's name, or in that of a deck above it, such as "Swedish" or "Languages::Swedish".
-3. Tick the deck under **Choose decks** in the helper.
-4. Tap **Test voice and check setup**. It tries the voice of every language in your deck names.
+2. If your own language isn't English, choose it under **My language** in the helper.
+3. Put the language's English name in the deck's name, or in that of a deck above it, such as "Swedish" or "Languages::Swedish".
+4. Tick the deck under **Choose decks** in the helper.
+5. Tap **Test voice and check setup**. It tries the voice of every language in your deck names.
 
-**What it can't do yet:** one side of the cards has to be English, because telling languages apart relies on the English word list. A deck between two other languages, such as German and Italian, won't be split properly. Each deck has one language besides English, not counting the other alphabets.
+**What it can't do yet:** each deck has one language besides your own, not counting the other alphabets. If your own language isn't English, a single short word can get the wrong voice, most often when the two languages are alike, such as Danish and Swedish. Two languages that share another alphabet, such as Russian and Ukrainian, are read with one voice.
 
 ## How it works
 

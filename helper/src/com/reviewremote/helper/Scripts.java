@@ -96,6 +96,25 @@ final class Scripts {
         recent.clear();
     }
 
+    /** Puts every setting back, those that the wording uses included. */
+    static synchronized void reset(Context c) {
+        Inputs.resetAll(c);
+        wording = null;
+        recent.clear();
+    }
+
+    /** Uses and keeps the language the user knows. */
+    static synchronized void home(Context c, String code) {
+        Inputs.setHome(c, code);
+        wording = null;
+        recent.clear();
+    }
+
+    /** The code of the language a deck teaches, going by its name, or null. */
+    static synchronized String language(Context c, String deck) {
+        return wording(c).named(deck);
+    }
+
     private static Said make(Context c, Pocket.Card card) {
         Uri uri = Uri.parse(ROOT + "notes/" + card.note + "/cards/" + card.ord);
         String[] f = row(c, uri, "question_simple", "answer_pure", "deck_id", "original_deck_id");
@@ -172,14 +191,17 @@ final class Scripts {
     private static Wording wording(Context c) {
         try {
             if (wording == null) {
-                wording = new Wording(c.getAssets().open("words.bin"));
-                wording.shorthand(Inputs.shorthand(c));
-                wording.brackets = Inputs.brackets(c);
-                wording.emptyBrackets = Inputs.emptyBrackets(c) ? Wording.DISSIMILAR : "";
+                Wording w = new Wording(c.getAssets().open("words.bin"));
+                String home = Inputs.home(c);
+                if (!home.equals("en")) w.setHome(home, c.getAssets().open("letters.bin"));
+                w.shorthand(Inputs.shorthand(c));
+                w.brackets = Inputs.brackets(c);
+                w.emptyBrackets = Inputs.emptyBrackets(c) && home.equals("en") ? Wording.DISSIMILAR : "";
+                wording = w;
             }
             return wording;
         } catch (IOException e) {
-            throw new IllegalStateException("the word list is missing", e);
+            throw new IllegalStateException("a word list is missing", e);
         }
     }
 

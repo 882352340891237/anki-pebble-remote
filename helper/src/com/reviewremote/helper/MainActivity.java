@@ -31,6 +31,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -174,6 +176,15 @@ public class MainActivity extends Activity {
 
     /** How the text of a card is put in words. */
     private void addWording() {
+        final String home = Inputs.home(this);
+        text("The language you know, which your decks explain things in. The language a deck teaches comes from "
+                + "the deck's name, such as \"Swedish\".");
+        button("My language:  " + new Locale(home).getDisplayLanguage(Locale.ENGLISH), new Runnable() {
+            @Override
+            public void run() {
+                pickHome();
+            }
+        });
         text("When a card lists several meanings and one is in brackets, such as \"(regular), usual\":");
         radios(new String[] {"Stress the one in brackets", "Read them all the same", "Leave out the one in brackets"},
                 Inputs.brackets(this), new Picked() {
@@ -183,7 +194,7 @@ public class MainActivity extends Activity {
             }
         });
         text("A meaning in bold or underlined among others that aren't is always stressed.");
-        check("Say \"" + Wording.DISSIMILAR + "\" for empty brackets () on vocabulary cards. For other words, "
+        if (home.equals("en")) check("Say \"" + Wording.DISSIMILAR + "\" for empty brackets () on vocabulary cards. For other words, "
                 + "add () to My shorthand", Inputs.emptyBrackets(this), new Ticked() {
             @Override
             public void ticked(boolean on) {
@@ -773,7 +784,7 @@ public class MainActivity extends Activity {
         return out.append("Other languages are tested once a deck named after them is on.").toString();
     }
 
-    /** English, and the languages of the decks that are read aloud, going by their names. */
+    /** The user's own language, and those of the decks that are read aloud, going by their names. */
     private Set<String> deckLanguages() {
         List<String> decks = new ArrayList<>(Decks.on(this));
         try {
@@ -782,12 +793,34 @@ public class MainActivity extends Activity {
             Remote.log(this, "Couldn't get the deck names: " + e);
         }
         Set<String> out = new LinkedHashSet<>();
-        out.add("en");
+        out.add(Inputs.home(this));
         for (String d : decks) {
-            String code = Wording.named(d);
+            String code = Scripts.language(this, d);
             if (code != null) out.add(code);
         }
         return out;
+    }
+
+    private void pickHome() {
+        final List<String> codes = new ArrayList<>(Wording.HOMES);
+        Collections.sort(codes, new Comparator<String>() {
+            @Override
+            public int compare(String a, String b) {
+                return new Locale(a).getDisplayLanguage(Locale.ENGLISH).compareTo(new Locale(b).getDisplayLanguage(Locale.ENGLISH));
+            }
+        });
+        String[] items = new String[codes.size()];
+        for (int i = 0; i < items.length; i++) {
+            Locale l = new Locale(codes.get(i));
+            items[i] = l.getDisplayLanguage(Locale.ENGLISH) + (codes.get(i).equals("en") ? "" : " (" + l.getDisplayLanguage(l) + ")");
+        }
+        new AlertDialog.Builder(this).setTitle("My language").setItems(items, new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface d, int which) {
+                Scripts.home(MainActivity.this, codes.get(which));
+                recreate();
+            }
+        }).show();
     }
 
     /** The list of the user's own signs and what to say for them. */
@@ -854,7 +887,7 @@ public class MainActivity extends Activity {
                 .setPositiveButton("Reset", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
-                        Inputs.resetAll(MainActivity.this);
+                        Scripts.reset(MainActivity.this);
                         CarDisplay.apply(MainActivity.this);
                         pushToWatch();
                         recreate();  // builds the page again, so that every box and choice shows its default
