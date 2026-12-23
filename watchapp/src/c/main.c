@@ -127,13 +127,11 @@ static int s_scroll = SCROLL_HOLD;
 static int s_vibe_level = 1;       // 0 light, 1 medium, 2 strong (set in the helper)
 // Display settings (bit mask, set in the helper). Default 0 saves battery: no backlight on presses,
 // and the screen only redraws when something happens (no ticking seconds).
-enum { DISP_LIGHT = 1, DISP_LIVE = 2, DISP_QUIET = 4, DISP_CARDS = 8,
+enum { DISP_LIGHT = 1, DISP_LIVE = 2, DISP_CARDS = 8,
        DISP_HOLD_KEEP = 16,    // a hold on the screen (no slide) keeps the card showing, or stops it
        DISP_START_KEEP = 32 }; // a review started from the watch starts with the card showing
-// Quiet screen (DISP_QUIET): presses don't change the screen while it's dark. A tap on the screen
-// wakes it (backlight on) and shows the latest; the screen then follows presses for WAKE_MS.
-#define WAKE_MS 6000
-static time_t s_awake_until;
+// (Bit 4 was the "quiet screen". Removed: PebbleOS lights the backlight on every button press
+// anyway, and apps can't stop that, so keeping the screen still saved next to nothing.)
 #define PERSIST_DISPLAY 101
 static int s_display = 0;
 static int s_last_card = -1;       // seconds spent on the previous card, -1 = none yet
@@ -216,21 +214,8 @@ static GColor label_color(const char *l) {
 
 // ------------------------------------------------------------------ sending
 
-static bool screen_asleep(void) {
-  // Only with touch: without a screen to tap there would be no way to wake it.
-  return (s_display & DISP_QUIET) && s_touch && time(NULL) >= s_awake_until;
-}
-
-// Redraws for feedback (flashes, status); skipped while the quiet screen is asleep.
-static void redraw(void) {
-  if (!screen_asleep()) layer_mark_dirty(s_canvas);
-}
-
-static void wake_screen(void) {
-  s_awake_until = time(NULL) + WAKE_MS / 1000;
-  light_enable_interaction();
-  layer_mark_dirty(s_canvas);
-}
+// Redraws for feedback (flashes, status).
+static void redraw(void) { layer_mark_dirty(s_canvas); }
 
 static void flash_off(void *data) {
   s_flash_timer = NULL;
@@ -512,7 +497,6 @@ static void single_tap_fire(void *data) { s_tap_timer = NULL; send_input(IN_TAP)
 // A tap waits briefly for a second tap only if both single and double tap do something.
 static void on_tap(void) {
   static uint32_t last;
-  if (screen_asleep()) { wake_screen(); return; }  // the first tap on a dark screen only wakes it
   uint32_t t = now_ms();
   bool dbl = s_labels[IN_DOUBLE_TAP][0] != '\0', single = s_labels[IN_TAP][0] != '\0';
   if (dbl && last && t - last < DOUBLE_TAP_MS) {
@@ -1149,7 +1133,6 @@ static void init(void) {
   if (persist_exists(PERSIST_VIBE_LEVEL)) s_vibe_level = persist_read_int(PERSIST_VIBE_LEVEL);
   if (persist_exists(PERSIST_DISPLAY)) s_display = persist_read_int(PERSIST_DISPLAY);
   s_session_start = s_card_start = time(NULL);
-  s_awake_until = time(NULL) + WAKE_MS / 1000;  // just opened: show the first answer from the phone
   // The phone may close and reopen the remote (AnkiDroid left the screen for a moment): carry on
   // the same session if it was left less than 10 minutes ago.
   if (persist_exists(PERSIST_LEFT_AT) && time(NULL) - persist_read_int(PERSIST_LEFT_AT) < SESSION_KEEP_S) {
