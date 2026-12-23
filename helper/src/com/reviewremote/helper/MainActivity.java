@@ -32,6 +32,7 @@ import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -751,22 +752,40 @@ public class MainActivity extends Activity {
         if (status != TextToSpeech.SUCCESS) {
             return "✗ This phone's text-to-speech didn't start. Look for Text-to-speech in the phone's settings.";
         }
-        String out = "";
-        if (Pocket.language(testVoice, "en")) {
-            testVoice.speak("This is the English voice. And in Spanish:", TextToSpeech.QUEUE_ADD, null, "en");
-            out += "✓ English voice found.\n";
-        } else {
-            out += "✗ No English voice on this phone.\n";
+        StringBuilder out = new StringBuilder();
+        for (String code : deckLanguages()) {
+            Locale l = new Locale(code);
+            String name = l.getDisplayLanguage(Locale.ENGLISH);
+            if (!Pocket.language(testVoice, code)) {
+                out.append("✗ No ").append(name).append(" voice. Install one in the phone's Text-to-speech settings.\n");
+                continue;
+            }
+            // Each voice says the name of its own language.
+            testVoice.speak(l.getDisplayLanguage(l), TextToSpeech.QUEUE_ADD, null, code);
+            String from = code.equals("es") ? Pocket.accent(testVoice) : "";
+            if (from.isEmpty() || from.equals("ES") == Inputs.spain(this)) {
+                out.append("✓ ").append(name).append(" voice found.\n");
+            } else {
+                out.append("✗ The Spanish voice on this phone has the other accent (").append(from).append("). Install Spanish (")
+                        .append(Inputs.spain(this) ? "Spain" : "United States").append(") in the phone's Text-to-speech settings.\n");
+            }
         }
-        if (Pocket.language(testVoice, "es")) {
-            testVoice.speak("Gracias. Son las cinco y diez en Zaragoza.", TextToSpeech.QUEUE_ADD, null, "es");
-            String from = Pocket.accent(testVoice);
-            boolean right = from.isEmpty() || from.equals("ES") == Inputs.spain(this);
-            out += right ? "✓ Spanish voice found" + (from.equals("ES") ? ", from Spain." : ".")
-                    : "✗ The Spanish voice on this phone has the other accent (" + from + "). Install Spanish ("
-                    + (Inputs.spain(this) ? "Spain" : "United States") + ") in the phone's Text-to-speech settings.";
-        } else {
-            out += "✗ No Spanish voice. Install one in the phone's Text-to-speech settings.";
+        return out.append("Other languages are tested once a deck named after them is on.").toString();
+    }
+
+    /** English, and the languages of the decks that are read aloud, going by their names. */
+    private Set<String> deckLanguages() {
+        List<String> decks = new ArrayList<>(Decks.on(this));
+        try {
+            if (Pocket.allowed(this)) for (String d : Decks.all(this)) if (Decks.isOn(this, d)) decks.add(d);
+        } catch (RuntimeException e) {
+            Remote.log(this, "Couldn't get the deck names: " + e);
+        }
+        Set<String> out = new LinkedHashSet<>();
+        out.add("en");
+        for (String d : decks) {
+            String code = Wording.named(d);
+            if (code != null) out.add(code);
         }
         return out;
     }

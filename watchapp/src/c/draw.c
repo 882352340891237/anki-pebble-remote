@@ -236,6 +236,7 @@ static bool latin1_only(const char *t) {
 // Bitham only has Latin-1 letters, so other cards start at Gothic 28.
 // Bitham 30 has no light weight, so at that size both are bold (the answer still in green).
 #define CARD_TIERS 5
+#define CARD_EDGES 16  // left margin, and room on the right for the button marks
 
 #define CARD_BITHAM 2  // tiers below this use Bitham
 
@@ -344,7 +345,7 @@ static void draw_glance(GContext *ctx, int w, int h) {
   graphics_fill_rect(ctx, GRect(0, 0, w, h), 0, GCornerNone);
 
   // Card text first (it scrolls under the header and footer), then the header and footer on top.
-  int top = 24, foot = app.touch ? 20 : 0, tw = w - 14, view = h - top - foot;  // the hints are all about touch
+  int top = 24, foot = app.touch ? 20 : 0, tw = w - CARD_EDGES, view = h - top - foot;  // the hints are all about touch
   // Short cards get big text: take the biggest size at which the whole card fits without
   // scrolling. Long cards fall back to the smallest, Gothic 24, and scroll.
   GFont f_q = NULL, f_a = NULL;
@@ -438,7 +439,7 @@ static bool all_grey(void) {
 
 static void draw_decks(GContext *ctx, int w, int h) {
   draw_header(ctx, w, "Choose a deck");
-  int row = 30, rows = (h - 24 - 20) / row;
+  int row = 30, rows = (h - 24 - (start_problem() ? 28 : 20)) / row;  // a note needs more room than the hint
   int vis[MAX_DECKS], nv = 0, sel = 0;
   for (int n = 0; n < app.deck_count; n++) {
     if (!deck_shown(n)) continue;
@@ -540,7 +541,7 @@ static void draw_card_mode(GContext *ctx, int w, int h, bool footer) {
   draw_card_header(ctx, w, true);
   draw_button_marks(ctx, w, h, true);
   draw_dot(ctx);
-  int tw = w - 14;
+  int tw = w - CARD_EDGES;
   int top = 24, view = h - top - 22;
   GFont fq = NULL, fa = NULL;
   GSize qs = GSize(0, 0), as = GSize(0, 0);
@@ -566,7 +567,7 @@ static void draw_card_mode(GContext *ctx, int w, int h, bool footer) {
 static const char *glance_hint(void) {
   if (((app.display & DISP_CARDS) || app.follow) && app.card_hidden && app.review_open && app.touch) return "Tap>card";
   if (label_is(app.labels[IN_TAP], "Show card")) return "Tap>card";
-  if (label_is(app.labels[IN_DOUBLE_TAP], "Show card")) return "Double tap>card";
+  if (label_is(app.labels[IN_DOUBLE_TAP], "Show card")) return "2 taps>card";
   if (label_is(app.labels[IN_FLICK], "Show card")) return "Flick>card";
   return NULL;
 }
@@ -620,7 +621,9 @@ static void canvas_draw(GContext *ctx, int w, int h) {
   const char *hint = glance_hint();
   if (hint) {  // how to see the card, under the status dot, right-aligned
     int hw = draw_how(ctx, 0, -1000, w, hint, GColorLightGray, NULL, GColorLightGray, false);  // measure (off screen)
-    draw_how(ctx, w - 6 - hw, 12, w, hint, GColorLightGray, NULL, GColorLightGray, false);
+    // Small screens have no room for it beside the clock: at the bottom then, unless a note is there.
+    if (big) draw_how(ctx, w - 6 - hw, 12, w, hint, GColorLightGray, NULL, GColorLightGray, false);
+    else if (app.status == ST_READY && !app.touch) draw_how(ctx, -1, h - 19, w, hint, GColorLightGray, NULL, GColorLightGray, false);
   }
 
   // Button labels: click label above, "hold" label below, lined up with the three buttons.
@@ -657,7 +660,7 @@ static void canvas_draw(GContext *ctx, int w, int h) {
   if (live) snprintf(sess_t, sizeof(sess_t), "%d:%02d", ss / 60 % 1000, ss % 60);
   else snprintf(sess_t, sizeof(sess_t), "%d", ss / 60);
   int m = minutes_to_go();
-  bool guess = m >= 0;
+  bool guess = m >= 0 && (big || app.status == ST_READY);  // on small screens a note takes its place
   if (guess) snprintf(togo_t, sizeof(togo_t), "%d", m);
   int y = h * 22 / 100;
   // What's left in the deck, AnkiDroid's colours; nothing if the phone hasn't said.
@@ -667,7 +670,7 @@ static void canvas_draw(GContext *ctx, int w, int h) {
     graphics_context_set_text_color(ctx, GColorLightGray);
     graphics_draw_text(ctx, "cards left", f_small, GRect(7, y + (big ? 30 : 22), lw, 16), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
   }
-  y = h * 50 / 100 + (big ? 8 : 4);
+  y = h * 50 / 100 + (big ? 5 : 4);
   graphics_context_set_text_color(ctx, GColorWhite);
   graphics_draw_text(ctx, sess_t, f_time, GRect(6, y, lw, 24), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
   graphics_context_set_text_color(ctx, GColorLightGray);

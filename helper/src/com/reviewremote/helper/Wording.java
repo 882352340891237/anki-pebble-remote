@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -41,7 +42,7 @@ final class Wording {
             + "nb norwegian norsk,da danish dansk,fi finnish suomi,pl polish polski,cs czech čeština,tr turkish türkçe,"
             + "id indonesian,vi vietnamese,ro romanian,hu hungarian magyar,ca catalan català,ja japanese kanji 日本語,"
             + "zh chinese mandarin hsk 中文,ko korean 한국어,ru russian русский,uk ukrainian,el greek,ar arabic,he hebrew,"
-            + "hi hindi,th thai,mi reo").split(",");
+            + "hi hindi,th thai,fa farsi,mi reo").split(",");
     /** The code of the language in the ES slot, for the card being worded. */
     private String other = "es";
     private boolean isSpanish = true, languageDeck;
@@ -56,16 +57,31 @@ final class Wording {
         return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
     }
 
-    private static String named(String deck) {
-        Set<String> words = new HashSet<>(Arrays.asList(deck.toLowerCase(Locale.ROOT).split("[^\\p{L}]+")));
+    /** The same with "mi" included. */
+    static String named(String deck) {
+        Set<String> words = new HashSet<>(Arrays.asList(deck.toLowerCase(Locale.ROOT).replace("latin america", "").split("[^\\p{L}]+")));
+        for (Map.Entry<String, String> l : LANGUAGE_NAMES.entrySet()) if (words.contains(l.getKey())) return l.getValue();
+        return null;
+    }
+
+    /** Names a deck can have for its language, and the code. */
+    private static final Map<String, String> LANGUAGE_NAMES = new LinkedHashMap<>();
+    static {
         for (String l : DECK_LANGUAGES) {
             String[] n = l.split(" ");
-            for (int i = 1; i < n.length; i++) if (words.contains(n[i])) return n[0];
-            // The phone's own name for it, with and without accents.
-            String name = new Locale(n[0]).getDisplayLanguage(Locale.ENGLISH).toLowerCase(Locale.ROOT);
-            if (words.contains(name) || words.contains(plainLetters(name))) return n[0];
+            for (int i = 1; i < n.length; i++) LANGUAGE_NAMES.put(n[i], n[0]);
+            addLanguage(n[0]);
         }
-        return null;
+        // Every other language that Android knows by a name of one word.
+        for (String code : Locale.getISOLanguages()) if (code.length() == 2 && !code.equals("en")) addLanguage(code);
+        // These are more often a country or an English word.
+        for (String n : "tonga nauru kongo ido".split(" ")) LANGUAGE_NAMES.remove(n);
+    }
+
+    /** Its English name, with and without accents. */
+    private static void addLanguage(String code) {
+        String name = new Locale(code).getDisplayLanguage(Locale.ENGLISH).toLowerCase(Locale.ROOT);
+        for (String n : new String[] {name, plainLetters(name)}) if (!LANGUAGE_NAMES.containsKey(n)) LANGUAGE_NAMES.put(n, code);
     }
 
     /** A card in words. question or answer is null if that side has nothing to read. */

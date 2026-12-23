@@ -1063,7 +1063,10 @@ final class Pocket {
                 kind = "es";
                 text = likeSpanish(text);
             }
-            if (!language(tts, kind)) log("no " + new Locale(kind).getDisplayLanguage(Locale.ENGLISH) + " voice on this phone");
+            if (!language(tts, kind)) {
+                log("no " + new Locale(kind).getDisplayLanguage(Locale.ENGLISH) + " voice on this phone, so English");
+                language(tts, "en");
+            }
             if (tts.speak(text, TextToSpeech.QUEUE_ADD, new Bundle(), id) == TextToSpeech.ERROR && !restarted) {
                 // Android sometimes stops the speech engine in a long session: start it again, once.
                 log("the voice had stopped, starting it again");

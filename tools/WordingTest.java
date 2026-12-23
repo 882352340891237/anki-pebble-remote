@@ -49,6 +49,13 @@ public class WordingTest {
         check(en, "\\(\\frac{a}{b} + x^2\\)", "10<sup>3</sup> m", "en:a over b plus x squared", "en:10 cubed m");
         // Other languages, from the deck's name or the alphabet
         check("French::Food", "bread", "le pain", "en:bread", "fr:le pain");
+        // Languages that only the phone's own list names
+        check("Swahili", "book", "kitabu", "en:book", "sw:kitabu");
+        check("Languages::Icelandic", "hús", "house", "is:hús", "en:house");
+        check("Capitals::Tonga", "capital city", "Nukualofa", "en:capital city", "en:Nukualofa");
+        check("Latin America", "Which city is Bogotá?", "a capital", "en:Which city is Bogotá?", "en:a capital");
+        // Another alphabet is recognised in any deck.
+        check("Random", "спасибо", "thank you", "ru:спасибо", "en:thank you");
         check("Deutsch", "das Brötchen", "bread roll", "de:das Brötchen", "en:bread roll");
         check("Japanese", "<ruby>猫<rt>ねこ</rt></ruby>", "cat", "ja:猫", "en:cat");
         check("Languages", "Cat in Russian: кошка", "ok", "en:Cat in Russian|ru:кошка", "en:ok");
