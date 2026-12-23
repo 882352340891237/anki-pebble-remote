@@ -1,10 +1,10 @@
 # Anki Pebble Remote
 
-Grade **AnkiDroid** flashcards from a Pebble watch. The card stays on your phone's screen, or is read aloud with the phone in your pocket, and the watch's buttons, swipes and taps grade it. It was made for reviewing on a treadmill.
+Use a Pebble watch as a hands-free remote for **AnkiDroid** reviews: the card stays on your phone screen, and the watch's buttons, swipes and taps grade it. Made for reviewing hands-free, so I can review on a treadmill without my 8BitDo controller, or even with multi-language TTS while my phone screen is off and I'm walking.
 
 ![Review Remote on a Pebble Time 2](screenshots/emery-ready.png)
 
-It needs an Android phone (Android 8 or newer) with AnkiDroid set to English. The apps are called **Review Remote** on the watch and the phone. This is a personal project, tested on one Pebble Time 2 and one phone, and it isn't on the Pebble app store yet. See [Limits](#limits) for what hasn't been tried.
+You need an Android phone (Android 8 or newer) with AnkiDroid set to English. The apps are called **Review Remote** on the watch and the phone. I've only tested it on my own Pebble Time 2 and phone, and it isn't on the Pebble app store yet. See [Limits](#limits) for what I haven't tried.
 
 ## Download
 
@@ -24,7 +24,7 @@ If Android says the setting is **restricted**, go to Settings > Apps > Review Re
 
 ## Make your own version
 
-If you'd like to use this, the author's advice is to point an AI coding tool (such as Claude) at this repository and have it build a version around how *you* review: with the buttons on Bluetooth headphones, another watch, other gestures, or AnkiDroid in another language. This one was made that way, and [AGENTS.md](AGENTS.md) explains the code to such tools. You're welcome to use the builds here as they are, too.
+If you want to use this, I'd point an AI coding tool (such as Claude) at this repository and have it make your own version, built around how *you* review: with the buttons on Bluetooth headphones, another watch, other gestures, or AnkiDroid in another language. That's how I made this one, and [AGENTS.md](AGENTS.md) explains the code to such tools. You're welcome to use the builds here as they are, too.
 
 ## See it in action
 
@@ -69,7 +69,7 @@ If a press doesn't work, the watch buzzes twice and says why.
 - It can replace AnkiDroid's own text-to-speech. For recordings, turn on "Don't play audio automatically" in AnkiDroid's deck options.
 - To set it up, tap **Allow access to AnkiDroid's cards** in the helper, then **Choose decks**. **Test voice and check setup** says what's missing.
 
-**Android Auto (not yet tried in a car).** Shows the card beside the map. The helper explains how to turn it on.
+**Android Auto (I haven't tried it in a car yet).** Shows the card beside the map. The helper explains how to turn it on.
 
 ## How it works
 
@@ -94,7 +94,7 @@ Android warns that accessibility apps get "full control", because in general the
 
 - Button presses need AnkiDroid's review screen in front. With the screen off, only decks that are read aloud can be reviewed, and flags, marks and whole-note actions aren't available.
 - Undo, bury, suspend, mark and flags are looked for on AnkiDroid's top bar, then in its ⋮ menu. Menus differ between AnkiDroid versions, so these are less certain than the grades. Showing Undo on the top bar is quicker.
-- Tested on a real watch and phone: grades, undo, opening by itself, starting from the watch, reviewing with the screen off, and the card glance. Android Auto and some newer details have only been tested on a computer.
+- I've tested grades, undo, opening by itself, starting from the watch, reviewing with the screen off and the card glance on my watch and phone. Android Auto and some newer details have only been tested on a computer.
 - The older Pebbles have no touch screen, so there a long card can't be scrolled on the watch.
 - With the screen off, the last grade is held back so that it can be undone. The cards left follow when you flip the next card.
 
@@ -106,7 +106,7 @@ Android warns that accessibility apps get "full control", because in general the
 
 ## Made with Claude
 
-This project was vibe coded. Claude (Anthropic's AI model) wrote all of it, code and docs, in conversation with its owner, who decided what it should do and tested it on a real watch and phone. No line was written by hand. Read the code with that in mind.
+I vibe coded this with Claude (Anthropic's AI model). I said what I wanted, tested it on my watch and phone, and gave feedback. Claude did the research and wrote the code and these docs. Read the code with that in mind.
 
 ## Licence and credits
 
