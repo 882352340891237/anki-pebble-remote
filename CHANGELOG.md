@@ -188,3 +188,9 @@ Watchapp 0.17.1, helper 0.17.1.
 - Small coloured marks beside the card show what each button does.
 - Removed the option to keep the watch screen still while it's dark: the watch lights up with every button press anyway.
 - The backlight setting now says what it does: it is for taps, swipes and arriving cards.
+
+## 0.17.2 (23 December 2026)
+
+Watchapp 0.17.2 (the helper stays 0.17.1).
+
+- The Undo mark beside the card is now a narrow upright U-turn arrow, tucked against the edge.

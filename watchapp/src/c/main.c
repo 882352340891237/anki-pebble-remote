@@ -881,15 +881,19 @@ static void draw_decks(GContext *ctx, int w, int h) {
 // Where the Up, Select and Down buttons are, as heights on the screen.
 static int button_y(int i, int h) { static const int pc[3] = { 26, 50, 73 }; return h * pc[i] / 100; }
 
-// A small U-turn arrow for Undo at the screen's right edge, centred on y.
+// A narrow upright U-turn arrow for Undo, pressed against the screen's right edge and centred on
+// y: shaped like an "n", the tail rises on the left, bends over, and the right leg comes down to an
+// arrowhead that ends below where the tail starts, so the two don't touch.
 static void draw_undo_mark(GContext *ctx, int w, int y) {
+  int l = w - 12, r = w - 5, top = y - 3;  // legs at x = l and r, the bend centred above top
   graphics_context_set_stroke_color(ctx, GColorLightGray);
   graphics_context_set_stroke_width(ctx, 2);
-  graphics_draw_arc(ctx, GRect(w - 12, y - 6, 10, 12), GOvalScaleModeFitCircle, 0, DEG_TO_TRIGANGLE(180));
-  graphics_draw_line(ctx, GPoint(w - 7, y - 6), GPoint(w - 12, y - 6));   // top arm, ends in the head
-  graphics_draw_line(ctx, GPoint(w - 7, y + 5), GPoint(w - 10, y + 5));   // bottom arm
-  graphics_draw_line(ctx, GPoint(w - 12, y - 6), GPoint(w - 9, y - 9));   // arrow head
-  graphics_draw_line(ctx, GPoint(w - 12, y - 6), GPoint(w - 9, y - 3));
+  graphics_draw_arc(ctx, GRect(l, top - 4, r - l + 1, 9), GOvalScaleModeFitCircle,
+                    DEG_TO_TRIGANGLE(-90), DEG_TO_TRIGANGLE(90));
+  graphics_draw_line(ctx, GPoint(l, top), GPoint(l, y + 3));       // tail
+  graphics_draw_line(ctx, GPoint(r, top), GPoint(r, y + 8));       // leg down to the head
+  graphics_draw_line(ctx, GPoint(r, y + 9), GPoint(r - 3, y + 6)); // arrow head, pointing down
+  graphics_draw_line(ctx, GPoint(r, y + 9), GPoint(r + 3, y + 6));
   graphics_context_set_stroke_width(ctx, 1);
 }
 
