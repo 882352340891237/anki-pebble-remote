@@ -206,7 +206,7 @@ final class Wording {
         Spoken s = new Spoken();
         s.questionPicture = PICTURE.matcher(visible(questionHtml)).find();
         s.answerPicture = PICTURE.matcher(visible(answerHtml)).find();
-        List<String> q = lines(questionHtml), a = lines(answerHtml);
+        List<String> q = lines(questionHtml, true, homeEnglish), a = lines(answerHtml, true, homeEnglish);
         q = questionPart(q, labels);
         a = answerPart(a, q, labels);
 
@@ -326,12 +326,12 @@ final class Wording {
     }
 
     static List<String> lines(String html) {
-        return lines(html, true);
+        return lines(html, true, true);
     }
 
     /** Both sides as plain text to look at, without the repeated question or the template's labels. */
     static String[] plain(String questionHtml, String answerHtml, Set<String> labels) {
-        List<String> q = lines(questionHtml, false), a = lines(answerHtml, false);
+        List<String> q = lines(questionHtml, false, false), a = lines(answerHtml, false, false);
         q = questionPart(q, labels);
         a = answerPart(a, q, labels);
         return new String[] {join(q), join(a)};
@@ -346,7 +346,8 @@ final class Wording {
         return b.toString();
     }
 
-    private static List<String> lines(String html, boolean spoken) {
+    /** spoken: to be read aloud. inWords: formulas in English words, not with signs. */
+    private static List<String> lines(String html, boolean spoken, boolean inWords) {
         String s = visible(html);
         s = spoken ? blanks(s) : PICTURE_TAG.matcher(s).replaceAll(" [picture] ");
         s = SUPER.matcher(s).replaceAll("^{$1}");
@@ -360,7 +361,7 @@ final class Wording {
         s = FORMULA_END.matcher(s).replaceAll("\\\\)");
         s = ANY_TAG.matcher(s).replaceAll("");
         s = entities(s);
-        s = spoken ? maths(s) : signs(s);
+        s = inWords ? maths(s) : signs(s);
         if (spoken) s = READING.matcher(s).replaceAll("");
         List<String> out = new ArrayList<>();
         for (String l : s.split("\n")) {
@@ -910,12 +911,12 @@ final class Wording {
         {"(^|[\\s(])<\\s*(?=[-\u2212]?\\d)", "$1less than ", WORDS}, {"(^|[\\s(])>\\s*(?=[-\u2212]?\\d)", "$1more than ", WORDS},
         {"\\s*\u2191\\s*(?=[\\p{L}\\d])|(?<=[\\p{L}\\d] ?)\u2191\\s*", " increased ", WORDS}, {"\\s*\u2193\\s*(?=[\\p{L}\\d])|(?<=[\\p{L}\\d] ?)\u2193\\s*", " decreased ", WORDS}, {"(?<=\\b[A-G])\u266f", " sharp", WORDS}, {"(?<=\\b[A-G])\u266d", " flat", WORDS},
         {"(?<=\\d ?)(" + UNIT + ")/(" + UNIT + ")\\b", "$1 per $2", WORDS}, {"\\s&\\s", " \u0008 "},
-        {"\\s*\u00b7\\s*|\\s*\u2022\\s*", ", "}, {"(^|\\s)-(?=\\p{L})", "$1"}, {"(?<=\\p{L})-(?=\\s|$)", ""}, {"\\s[/|]\\s", " \u000e "}, {"(?<=\\p{L})/(?=\\p{L})", ", "},
+        {"\\s*\u00b7\\s*|\\s*\u2022\\s*", ", "}, {"(^|\\s)-(?=\\p{L})", "$1"}, {"(?<=\\p{L})-(?=\\s|$)", ""}, {"\\s[/|]\\s", " \u000e "}, {"(?<=\\p{L})(?<!\\d ?\\p{L}{1,4})/(?=\\p{L})", ", "},
         // minus: "-2", "x = -2", "7 - 5 = ?" (but not "10 - 20 days")
         {"(^|[(=<>\u0005\u0006\u0007,]\\s*|\\p{L}\\s+)[-\u2212](?=[.\\d])", "$1 \u0015 "}, {"\\s*\u2212\\s*", " \u0015 "},
         {"(?<=\\d) - (?=\\d.*[=\u0005])", " \u0015 "}, {"\\s*\u221a\\s*(?=[\\p{L}\\d(])", " the square root of ", WORDS},
         {"\\s[\u2013\u2014-]\\s", ", "}, {"^[-*\u2013\u2014]\\s*", ""},
-        {"[*#´^\\\\<>\\{\\}~|]", " "},
+        {"[*#´^\\\\\\{\\}~|]|[<>](?!\\s*[-\u2212]?\\d)", " "},
     };
     private static final Pattern[] SYMBOL = new Pattern[SYMBOLS.length];
     static {
@@ -932,6 +933,8 @@ final class Wording {
             boolean sign = t == Character.OTHER_SYMBOL && cp != '\u00b0' || t == Character.SURROGATE
                     || t == Character.PRIVATE_USE || cp >= 0x1f000 || cp >= 0x2190 && cp < 0x2c00
                     || cp >= 0x3000 && cp < 0x3040 || cp == 0xfe0f || cp == 0x200d;
+            // Most voices know these in their own language.
+            if (sign && !homeEnglish && "\u2264\u2265\u2248\u221a\u221e".indexOf(cp) >= 0) sign = false;
             if (sign) b.append(' ');
             else b.appendCodePoint(cp);
         }
@@ -985,7 +988,7 @@ final class Wording {
 
     /** Runs of text in another alphabet (Greek only from 3 letters: a single one is maths). */
     private static final Pattern SCRIPT = Pattern.compile(
-            "[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\u30fc]([\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\u30fc\\s\\p{P}\\p{N}]*[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\u30fc])?"
+            "(?:\\p{N}[\\p{N}.,]{0,12})?[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\u30fc]([\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\u30fc\\s\\p{P}\\p{N}]*[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\u30fc])?"
             + "|\\p{IsHangul}([\\p{IsHangul}\\s\\p{P}\\p{N}]*\\p{IsHangul})?|\\p{IsCyrillic}([\\p{IsCyrillic}\\p{M}\\s\\p{P}\\p{N}]*[\\p{IsCyrillic}\\p{M}])?"
             + "|\\p{IsGreek}{3}([\\p{IsGreek}\\s\\p{P}\\p{N}]*\\p{IsGreek})?|\\p{IsArabic}([\\p{IsArabic}\\p{M}\\s\\p{P}\\p{N}]*[\\p{IsArabic}\\p{M}])?"
             + "|\\p{IsHebrew}([\\p{IsHebrew}\\p{M}\\s\\p{P}\\p{N}]*[\\p{IsHebrew}\\p{M}])?|\\p{IsDevanagari}([\\p{IsDevanagari}\\p{M}\\s\\p{P}\\p{N}]*[\\p{IsDevanagari}\\p{M}])?"
@@ -1039,7 +1042,7 @@ final class Wording {
                 if (Character.isLetter(say.charAt(0)) && !say.startsWith("is") && !say.equals("es")) s = s.replaceAll(c[0] + "\\s+" + say + "\\b", c[0]);
                 s = s.replace(c[0], say);
             }
-            s = tidy(l == ES ? quiet(s) : s);
+            s = tidy(l == ES ? quiet(s) : s).replaceAll("\u2212\\s+(?=[.\\d])", "-");  // voices know "-2", not "\u2212 2"
             if (SOUND.matcher(s).find()) out.add((l == ES ? other : l != EN ? CODE[l] : voice != null ? voice : home) + ":" + s);
         }
     }

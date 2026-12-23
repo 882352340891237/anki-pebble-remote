@@ -160,6 +160,7 @@ public class WordingTest {
             bad++;
             System.out.println("FAILED signs: " + f[0] + " >> " + f[1]);
         }
+        check("Japanese", "\u7d42\u6226", "1945\u5e74", "ja:\u7d42\u6226", "ja:1945\u5e74");
         // Plain text for the watch
         String[] t = Wording.plain("The <b>sky</b> is " + gap + "[...]" + end + "<br><img src='a.png'>",
                 "The <b>sky</b> is " + gap + "blue" + end, Collections.<String>emptySet());
