@@ -41,6 +41,7 @@ public final class Remote {
             lastTap = System.currentTimeMillis();
             Pocket.pressed(key.label);
             Pocket.clicked(TapService.flipped);
+            if (!TapService.flipped) Start.count(c, Start.SETTLE_MS);
         }
         lastProblem = r;
         return r == TapService.OK;

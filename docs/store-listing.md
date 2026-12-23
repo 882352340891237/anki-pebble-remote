@@ -21,7 +21,7 @@ Turn your Pebble into a remote for AnkiDroid reviews, like a small Bluetooth gam
 - Card glance (optional): tap to see the current card on the watch. Short cards get big text, long ones scroll.
 - Hands-free (optional): the phone reads each card aloud in its own language while you grade with the watch, even with the phone in your pocket and the screen off. Works with your own decks; notes, cloze gaps and formulas are read in words.
 - Opens on the watch by itself, with a buzz, when you start a review, and closes when AnkiDroid does.
-- Big clock, card count and session timers. Buzz settings and strength. Battery saver on by default.
+- Big clock, cards left (new, learning, review) and session timers. Buzz settings and strength. Battery saver on by default.
 
 **Needs the free phone helper app (Android only).** PebbleOS can't act as a Bluetooth keyboard, so a small helper on the phone presses AnkiDroid's own buttons for you, using Android's Accessibility feature. It only reads AnkiDroid's screen and has no internet access. Download it and follow the setup steps at:
 https://github.com/882352340891237/anki-pebble-remote

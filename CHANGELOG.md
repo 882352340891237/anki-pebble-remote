@@ -207,3 +207,11 @@ Watchapp 0.17.3 (the helper stays 0.17.1).
 Watchapp 0.17.4 (the helper stays 0.17.1).
 
 - The Undo arrow's tail is a little longer.
+
+## 0.18.0 (23 December 2026)
+
+Helper 0.18.0.
+
+- The watch gets the new, learning and review cards left in the open deck, as AnkiDroid counts them, after every grade and undo.
+- A card on the watch comes with its deck's full name, so that the parent decks can be shown too.
+- The text of the backlight setting now says what it does.

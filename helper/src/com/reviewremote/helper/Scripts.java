@@ -8,6 +8,7 @@ import android.net.Uri;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -27,6 +28,8 @@ final class Scripts {
     private Scripts() {}
 
     private static final String ROOT = "content://com.ichi2.anki.flashcards/";
+    /** Longest deck name sent with a card. The watch has room for a word more. */
+    private static final int PATH_BYTES = 76;
     /** Cards kept in memory, and for how long, so that an edited card is noticed. */
     private static final int KEEP = 20;
     private static final long KEEP_MS = 10 * 60 * 1000;
@@ -118,8 +121,15 @@ final class Scripts {
         String deck = Decks.name(c, f[3] != null && !f[3].equals("0") ? f[3] : f[2]);
         String[] note = row(c, Uri.parse(ROOT + "notes/" + card.note), "mid");
         String[] t = Wording.plain(f[0], f[1], labels(c, note == null ? "0" : note[0], card.ord));
-        String name = deck == null ? "" : deck.substring(deck.lastIndexOf("::") < 0 ? 0 : deck.lastIndexOf("::") + 2);
-        return new String[] {name.length() > 30 ? name.substring(0, 29).trim() + "\u2026" : name, t[0], t[1]};
+        return new String[] {path(deck == null ? "" : deck), t[0], t[1]};
+    }
+
+    /** The deck's full name, without its outer parents if it is too long for the watch. */
+    static String path(String deck) {
+        while (deck.getBytes(StandardCharsets.UTF_8).length > PATH_BYTES && deck.contains("::")) {
+            deck = deck.substring(deck.indexOf("::") + 2);
+        }
+        return WatchLink.fit(deck, PATH_BYTES);
     }
 
     /** Words a card whose text is already known. Also learns which languages its sides are in. */

@@ -2,7 +2,7 @@
 
 Use a Pebble watch as a hands-free remote for **AnkiDroid** reviews: the card stays on your phone screen, and the watch's buttons, swipes and taps grade it. Made for reviewing on a treadmill without holding a game controller.
 
-*Phone helper 0.17.1, watch app 0.17.4. A personal project, shared as it is: tested on a Pebble Time 2 with an Android phone (grades, undo, auto-open, reviewing with the screen off, the card glance), while the newest features are not all tried on a device yet. Not on the Pebble app store yet. The apps are called "Review Remote" on the watch and phone. Not affiliated with Anki, AnkiDroid or Core Devices.*
+*Phone helper 0.18.0, watch app 0.17.4. A personal project, shared as it is: tested on a Pebble Time 2 with an Android phone (grades, undo, auto-open, reviewing with the screen off, the card glance), while the newest features are not all tried on a device yet. Not on the Pebble app store yet. The apps are called "Review Remote" on the watch and phone. Not affiliated with Anki, AnkiDroid or Core Devices.*
 
 ![Review Remote on a Pebble Time 2](screenshots/emery-ready.png)
 
@@ -35,7 +35,7 @@ Or get both from the **[latest release](https://github.com/882352340891237/anki-
 - Every button, hold, tap, swipe and double tap can be changed. Actions: Show answer, Again, Hard, Good, Easy, Undo, Replay audio, Scroll up/down, Bury card or note, Suspend card or note, Mark note, Red/Orange/Green/Blue flag, Show card.
 - Scroll long cards from the watch: hold a finger until it buzzes, then slide.
 - Opens on the watch by itself, with a buzz, when you start a review, and goes back to the watchface when AnkiDroid is closed (both can be changed).
-- The watch shows a big clock, a card count, the card and session timers, and a banner that says what's wrong if a press didn't work.
+- The watch shows a big clock, the new, learning and review cards left, the card and session timers, and a banner that says what's wrong if a press didn't work.
 - Buzz settings for each kind of press, buzz strength, and a battery saver (on by default).
 
 **Start a review from the watch**
@@ -71,7 +71,7 @@ Anki Pebble Remote was vibe coded: the whole thing, from the research into how t
 ## In plain words
 
 - PebbleOS has no keyboard or game controller (Bluetooth HID) mode, so the remote has two parts:
-  1. **Watchapp** (`release/anki-pebble-remote.pbw`): buttons, holds, taps, double taps and swipes. It shows the time, what each button does, a card count, the card and session timers, and buzzes as you set.
+  1. **Watchapp** (`release/anki-pebble-remote.pbw`): buttons, holds, taps, double taps and swipes. It shows the time, what each button does, the cards left, the card and session timers, and buzzes as you set.
   2. **Android helper** (`release/anki-pebble-remote-helper.apk`): receives each press and does it in AnkiDroid.
 - The helper presses AnkiDroid's own on-screen buttons (Show answer, Again, Hard, Good, Easy, Undo) using Android's Accessibility feature ("tap mode"). Nothing else to install, and it keeps working after a phone restart. AnkiDroid must be in English.
 - **Key mode** (real key presses through the free Shizuku app, like a Bluetooth keyboard or game controller, with "copy a button from your controller") is kept on the [`shizuku-key-mode`](../../tree/shizuku-key-mode) branch for later. It isn't in the current release.
@@ -160,7 +160,7 @@ Start a review in AnkiDroid. The remote opens on the watch by itself with one sh
 - Bury, suspend, mark and flag press AnkiDroid's toolbar or ⋮ menu items by name. Menus differ between AnkiDroid versions, so these are less certain than the grade buttons.
 - Auto-open recognises the review screen by name (Reviewer) or by its Show answer and grade buttons, so it should work with AnkiDroid's classic and newer study screens. The helper's log shows the screen names it sees, which helps if it doesn't trigger.
 - If you're in another watchapp when a review starts, the remote takes over the screen.
-- The card count and timers on the watch are a best guess from the keys you press. They don't read AnkiDroid.
+- The timers on the watch are a best guess from the keys you press. The cards left come from AnkiDroid, if you allow access to its cards. With the screen off your last grade is held back for Undo, so they follow when you flip the next card.
 - Any Android phone with Android 8 or newer. Not for iPhone (AnkiDroid is Android only anyway).
 
 ## For developers

@@ -157,6 +157,7 @@ public class ListenerService extends Service {
             public void run() {
                 try {
                     Start.refreshName(ListenerService.this);
+                    Start.countAgain(ListenerService.this);
                     Pocket.showAgain();
                 } catch (RuntimeException e) {
                     Remote.log(ListenerService.this, "Couldn't get the deck's name: " + e);

@@ -44,6 +44,10 @@ public final class WatchLink {
     public static final int KEY_REVIEW_OPEN = 28;
     public static final int KEY_START_DECK = 29;
     public static final int KEY_DECKS = 30;
+    /** Cards left in the open deck, "new,learning,review", or "" if not known. */
+    public static final int KEY_COUNTS = 31;
+    /** Room on the watch for the deck's name above a card, in bytes. */
+    private static final int TAG_TEXT = 90;
     /** The watch keeps this much of each text, in bytes. */
     private static final int CARD_TEXT = 239;
 
@@ -96,7 +100,7 @@ public final class WatchLink {
 
     static Bundle card(String tag, String question, String answer) {
         Bundle dict = new Bundle();
-        putText(dict, KEY_CARD_TAG, fit(tag));
+        putText(dict, KEY_CARD_TAG, fit(tag, TAG_TEXT));
         putText(dict, KEY_CARD_Q, fit(question));
         putText(dict, KEY_CARD_A, fit(answer));
         return dict;

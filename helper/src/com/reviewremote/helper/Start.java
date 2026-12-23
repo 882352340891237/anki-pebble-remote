@@ -15,6 +15,10 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -90,11 +94,91 @@ final class Start {
                     told = now;
                     WatchLink.putInt(dict, WatchLink.KEY_REVIEW_OPEN, now);
                 }
+                if (told == 1) {
+                    String left = counts(c);
+                    lastCounts = left;
+                    WatchLink.putText(dict, WatchLink.KEY_COUNTS, left);
+                }
                 // Going to the start screen, the deck last opened may be another one by now.
                 if (told == 0) WatchLink.putText(dict, WatchLink.KEY_DECK_NAME, name(c));
                 sendAll(c, dict);
             }
         }).start();
+    }
+
+    // ---- cards left in the open deck
+
+    /** Time for AnkiDroid to work through a press on its screen. */
+    static final long SETTLE_MS = 500;
+
+    private static final ScheduledExecutorService counter = Executors.newSingleThreadScheduledExecutor();
+    private static ScheduledFuture<?> counting;
+    /** What the watch shows, so that nothing is sent twice. Null: not known. */
+    private static volatile String lastCounts;
+
+    /** The remote was opened, so it doesn't have the numbers yet. */
+    static void countAgain(Context c) {
+        lastCounts = null;
+        count(c, 0);
+    }
+
+    /** A card may have been graded: sends the watch the cards left, after a while. */
+    static synchronized void count(final Context c, final long wait) {
+        if (!ListenerService.remoteOpen) return;
+        if (counting != null) counting.cancel(false);
+        counting = counter.schedule(new Runnable() {
+            @Override
+            public void run() {
+                // A slow grade: look once more.
+                if (!sendCounts(c) && wait > 0) again(c);
+            }
+        }, wait, TimeUnit.MILLISECONDS);
+    }
+
+    private static synchronized void again(final Context c) {
+        counting = counter.schedule(new Runnable() {
+            @Override
+            public void run() {
+                sendCounts(c);
+            }
+        }, 3 * SETTLE_MS, TimeUnit.MILLISECONDS);
+    }
+
+    /** False if the numbers are still the same. */
+    private static boolean sendCounts(Context c) {
+        try {
+            if (!ListenerService.remoteOpen || !TapService.reviewOpen()) return true;
+            String now = counts(c);
+            if (now.equals(lastCounts)) return false;
+            lastCounts = now;
+            Bundle dict = new Bundle();
+            WatchLink.putText(dict, WatchLink.KEY_COUNTS, now);
+            sendAll(c, dict);
+        } catch (RuntimeException e) {
+            Remote.log(c, "Couldn't send the cards left: " + e);
+        }
+        return true;
+    }
+
+    /**
+     * New, learning and review cards left in the deck that is open, as AnkiDroid shows them, or "".
+     * For the open deck they come in this order; in the list of all decks new cards come last.
+     */
+    static String counts(Context c) {
+        if (!Pocket.allowed(c)) return "";
+        Cursor q = null;
+        try {
+            q = c.getContentResolver().query(SELECTED, new String[] {"deck_count"}, null, null, null);
+            if (q == null || !q.moveToNext()) return "";
+            List<String> n = new ArrayList<>();
+            Matcher m = NUMBER.matcher(String.valueOf(q.getString(0)));
+            while (m.find()) n.add(m.group());
+            return n.size() == 3 ? n.get(0) + "," + n.get(1) + "," + n.get(2) : "";
+        } catch (RuntimeException e) {
+            return "";
+        } finally {
+            if (q != null) q.close();
+        }
     }
 
     /** Looks up the deck that Start opens, and tells the watch if its name has changed. */
@@ -134,7 +218,7 @@ final class Start {
             q = c.getContentResolver().query(uri, new String[] {"deck_id", "deck_name", "deck_count"}, null, null, null);
             while (q != null && q.moveToNext()) {
                 int due = 0;
-                Matcher m = NUMBER.matcher(String.valueOf(q.getString(2)));  // [learning, review, new]
+                Matcher m = NUMBER.matcher(String.valueOf(q.getString(2)));  // the order differs, see counts()
                 while (m.find()) due += Integer.parseInt(m.group());
                 out.add(new Deck(Long.parseLong(q.getString(0)), q.getString(1), due));
             }
@@ -283,6 +367,9 @@ final class Start {
                 told = 1;
             }
             WatchLink.putInt(dict, WatchLink.KEY_REVIEW_OPEN, 1);
+            WatchLink.putText(dict, WatchLink.KEY_COUNTS, "");  // not the last deck's
+            lastCounts = "";
+            count(c, 3 * SETTLE_MS);
             // In case AnkiDroid didn't get there after all.
             new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
                 @Override

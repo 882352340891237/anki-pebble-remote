@@ -321,6 +321,7 @@ final class Pocket {
         if (tts == null) startVoice();
         lastStart = "It started and read a card.";
         Start.changed(context);
+        Start.count(context, 0);
         log("screen off, carrying on by ear");
         // If the answer was already showing, carry on from there.
         boolean answered = seenSide == TapService.ANSWER && top.get(0).same(seen);
@@ -404,7 +405,9 @@ final class Pocket {
         if (action == null) return false;
         stayAwake();
         try {
-            return act(action);
+            boolean done = act(action);
+            Start.count(context, 0);
+            return done;
         } catch (RuntimeException e) {
             log("AnkiDroid didn't answer: " + e);
             return false;
@@ -747,7 +750,7 @@ final class Pocket {
                 try {
                     String[] t = c == null ? new String[] {"", "No more cards for now.", ""} : Scripts.plain(context, c);
                     if (t == null) return;
-                    if (car) CarDisplay.show(context, t[0], t[1], answer ? t[2] : "");
+                    if (car) CarDisplay.show(context, DeckTree.shortName(t[0]), t[1], answer ? t[2] : "");
                     if (!watch) return;
                     for (String p : WatchLink.pebbleApps(context)) {
                         WatchLink.send(context, p, null, WatchLink.card(t[0], t[1], answer ? t[2] : ""));

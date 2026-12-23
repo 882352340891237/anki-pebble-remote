@@ -158,6 +158,8 @@ public class TapService extends AccessibilityService {
 
     /** Whether AnkiDroid's review screen was showing at the last check. */
     private boolean reviewShowing;
+    /** The side that was showing at the last check while the remote was open. */
+    private int lastSide;
     /** When AnkiDroid last sent any event, and when the review screen was last checked. */
     private long lastAnkiEvent, lastCheck;
 
@@ -185,6 +187,7 @@ public class TapService extends AccessibilityService {
         if (type == AccessibilityEvent.TYPE_VIEW_CLICKED) {
             // Our own presses are reported by Remote; this is a finger (or a controller).
             if (now - lastOwnClick > 1500) {
+                Start.count(this, Start.SETTLE_MS);
                 Pocket.clicked(String.valueOf(event.getText()).toLowerCase(Locale.ROOT).contains("show answer"));
             }
             return;
@@ -213,6 +216,12 @@ public class TapService extends AccessibilityService {
             boolean change = reviewShowing != showing;
             reviewShowing = showing;
             if (change) Start.changed(this);
+        }
+        if (showing && ListenerService.remoteOpen) {
+            // Grades given by a gesture on the phone send no click.
+            int side = side();
+            if (side == QUESTION && side != lastSide) Start.count(this, Start.SETTLE_MS);
+            lastSide = side;
         }
 
         // Closed with Back on the watch: leave it closed until you go to the review screen again.
