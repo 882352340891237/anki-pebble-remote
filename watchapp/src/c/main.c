@@ -106,6 +106,7 @@ static void deinit(void) {
   persist_write_data(PERSIST_PACE, app.pace, sizeof(app.pace));
   tick_timer_service_unsubscribe();
   inputs_off();
+  picture_clear();
   window_destroy(s_window);
 }
 

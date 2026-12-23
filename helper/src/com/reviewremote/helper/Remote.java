@@ -59,6 +59,16 @@ public final class Remote {
                 .putLong("heard", System.currentTimeMillis()).apply();
     }
 
+    /** Remembers how much room the watch has for a card: width x 1000 + height, in dots. */
+    static void setCardRoom(Context c, int room) {
+        c.getSharedPreferences("log", Context.MODE_PRIVATE).edit().putInt("room", Math.max(0, room)).apply();
+    }
+
+    /** The same, or 0 if the watch app is too old to show pictures. */
+    static int cardRoom(Context c) {
+        return c.getSharedPreferences("log", Context.MODE_PRIVATE).getInt("room", 0);
+    }
+
     /** When the watch last talked to the helper, 0 if never. */
     static long lastHeard(Context c) {
         return c.getSharedPreferences("log", Context.MODE_PRIVATE).getLong("heard", 0);

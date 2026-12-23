@@ -6,6 +6,7 @@
 //   decks.c  the deck list
 //   pace.c   how long the cards left will take
 //   draw.c   everything on the screen
+//   picture.c  cards in letters the watch doesn't have, drawn by the phone
 #pragma once
 #include <pebble.h>
 
@@ -65,6 +66,7 @@ typedef struct {
   // ---- The card. A glance ("Show card") lasts until a press. The card view stays: with DISP_CARDS, or
   // with `follow`, which a hold switches and a review started from the watch can start with.
   char card_tag[96], card_q[256], card_a[256];  // deck, question, answer ("" while it isn't showing)
+  int picture_h;        // the card is a picture of this height (see picture.c), or 0: it is text
   bool glance;
   int glance_y, glance_max;                     // how far it is scrolled, and can be
   bool follow;
@@ -127,4 +129,12 @@ void left_changed(int total);
 void pace_reset(void);
 int minutes_to_go(void);  // -1 = nothing to go on yet
 // draw.c
+#define CARD_EDGES 16   // left margin, and room on the right for the button marks
+#define CARD_TOP 24     // where a card starts, below the header
+#define CARD_BOTTOM 22  // room for the footer
+#define LINE_COLOR PBL_IF_COLOR_ELSE(GColorDarkGray, GColorWhite)  // dark grey lines are invisible in black and white
 void canvas_update(Layer *layer, GContext *ctx);
+// picture.c
+void picture_part(const uint8_t *d, int n);
+void picture_clear(void);
+void picture_draw(GContext *ctx, int x, int y);

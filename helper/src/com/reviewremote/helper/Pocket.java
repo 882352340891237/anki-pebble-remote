@@ -749,7 +749,7 @@ final class Pocket {
                     if (car) CarDisplay.show(context, DeckTree.shortName(t[0]), t[1], answer ? t[2] : "");
                     if (!watch) return;
                     for (String p : WatchLink.pebbleApps(context)) {
-                        WatchLink.send(context, p, null, WatchLink.card(t[0], t[1], answer ? t[2] : ""));
+                        WatchLink.sendCard(context, p, null, t[0], t[1], answer ? t[2] : "");
                     }
                 } catch (RuntimeException e) {
                     log("couldn't show the card: " + e);

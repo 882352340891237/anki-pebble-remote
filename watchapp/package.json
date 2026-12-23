@@ -61,7 +61,8 @@
       "REVIEW_OPEN": 28,
       "START_DECK": 29,
       "DECKS": 30,
-      "COUNTS": 31
+      "COUNTS": 31,
+      "CARD_PICTURE": 32
     },
     "resources": {
       "media": [
