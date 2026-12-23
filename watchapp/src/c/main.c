@@ -182,6 +182,50 @@ static bool is_grade(const char *l) {
 }
 
 // Keeps a rough card count and per-card timer. Like AnkiDroid's grade keys and the tap mode, a
+// ---- Remembered pace, for an instant "min to go": seconds per card for the last few decks,
+// plus one for all decks together (slot 0, key 0). Each is a running average that leans on recent
+// cards; a card that took over 2 minutes counts as 2 minutes, so a pause doesn't skew it.
+#define PERSIST_PACE 109
+#define PACE_SLOTS 8
+#define PACE_CAP_S 120
+typedef struct { uint32_t key; uint16_t tenths; uint16_t n; } Pace;
+static Pace s_pace[PACE_SLOTS];
+
+static uint32_t deck_key(void) {
+  uint32_t h = 5381;
+  for (const char *p = s_card_tag; *p; p++) {
+    if (p[0] == ' ' && (unsigned char)p[1] == 0xC2) break;  // stop at " · question"
+    h = h * 33 + (unsigned char)*p;
+  }
+  return h ? h : 1;  // 0 is the all-decks slot
+}
+
+static Pace *pace_slot(uint32_t key, bool make) {
+  for (int i = 0; i < PACE_SLOTS; i++) if (s_pace[i].key == key && (s_pace[i].n || key == 0)) return &s_pace[i];
+  if (!make) return NULL;
+  int old = 1;  // reuse the least-used deck slot (slot 0 stays all decks)
+  for (int i = 2; i < PACE_SLOTS; i++) if (s_pace[i].n < s_pace[old].n) old = i;
+  s_pace[old] = (Pace){ .key = key, .tenths = 0, .n = 0 };
+  return &s_pace[old];
+}
+
+static void pace_add(Pace *p, int secs) {
+  if (secs > PACE_CAP_S) secs = PACE_CAP_S;
+  if (secs < 1) secs = 1;
+  int t = secs * 10, k = p->n < 10 ? p->n + 1 : 10;  // a plain average at first, then the last ~10 weigh most
+  p->tenths = (uint16_t)((p->tenths * (k - 1) + t) / k);
+  if (p->n < 60000) p->n++;
+}
+
+// Seconds per card to use for the estimate, or -1 if there's nothing to go on yet.
+static int pace_secs(int session_secs) {
+  Pace *d = s_card_tag[0] ? pace_slot(deck_key(), false) : NULL;
+  if (d && d->n >= 3) return (d->tenths + 5) / 10;
+  if (s_pace[0].n >= 3) return (s_pace[0].tenths + 5) / 10;
+  if (s_cards >= 3) return session_secs / s_cards;
+  return -1;
+}
+
 // grade pressed while the question shows first flips the card; the next grade answers it.
 static void note_sent(int input) {
   const char *l = s_labels[input];
@@ -207,6 +251,10 @@ static void note_sent(int input) {
     s_cards++;
     s_last_card = (int)(time(NULL) - s_card_start);
     s_card_start = time(NULL);
+    s_pace[0].key = 0;
+    pace_add(&s_pace[0], s_last_card);
+    if (s_card_tag[0]) pace_add(pace_slot(deck_key(), true), s_last_card);
+    if (s_pace[0].n % 10 == 0) persist_write_data(PERSIST_PACE, s_pace, sizeof(s_pace));  // not only at exit
   }
 }
 
@@ -1267,9 +1315,10 @@ static void canvas_draw(Layer *layer, GContext *ctx, int w, int h) {
   if (live) snprintf(sess_t, sizeof(sess_t), "%d:%02d", ss / 60 % 1000, ss % 60);
   else snprintf(sess_t, sizeof(sess_t), "%d", ss / 60);
   int left = s_left_known ? s_left[0] + s_left[1] + s_left[2] : -1;
-  bool guess = left >= 0 && s_cards >= 3 && ss > 0;
+  int pace = left >= 0 ? pace_secs(ss) : -1;
+  bool guess = pace > 0;
   if (guess) {
-    int m = (int)((int64_t)left * ss / s_cards + 59) / 60;
+    int m = (left * pace + 59) / 60;
     snprintf(togo_t, sizeof(togo_t), "%d", m > 999 ? 999 : m);
   }
   int y = h * 22 / 100;
@@ -1358,6 +1407,7 @@ static void init(void) {
     s_last_card = persist_read_int(PERSIST_LAST_CARD);
     s_follow = persist_exists(PERSIST_FOLLOW) && persist_read_bool(PERSIST_FOLLOW);
   }
+  if (persist_exists(PERSIST_PACE)) persist_read_data(PERSIST_PACE, s_pace, sizeof(s_pace));
 
   s_window = window_create();
   window_set_background_color(s_window, GColorBlack);
@@ -1438,6 +1488,7 @@ static void deinit(void) {
   persist_write_int(PERSIST_SESSION_START, (int32_t)s_session_start);
   persist_write_int(PERSIST_LAST_CARD, s_last_card);
   persist_write_bool(PERSIST_FOLLOW, s_follow);
+  persist_write_data(PERSIST_PACE, s_pace, sizeof(s_pace));
   tick_timer_service_unsubscribe();
   if (s_touch) touch_service_unsubscribe();
   if (s_flick) accel_tap_service_unsubscribe();

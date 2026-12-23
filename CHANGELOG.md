@@ -220,6 +220,15 @@ Watchapp 0.18.0, helper 0.18.0.
 - A card on the watch comes with its deck's full name, so that the parent decks can be shown too.
 - The text of the backlight setting now says what it does.
 
+## 0.19.1 (23 December 2026)
+
+Watch app 0.19.1.
+
+- "Min to go" shows from the first card: the watch remembers your pace for each deck (the last 8 decks), and for all decks together as a fallback. Cards over 2 minutes count as 2, so a pause doesn't throw it off. On first use it still waits for 3 cards.
+- A selected grey deck is readable (light text on grey). No deck name shows when nothing is due.
+- Short cards in the tap glance get big text too, with a new in-between size used when a word is too long for the biggest.
+- The status note sits clear of the bottom edge.
+
 ## 0.19.0 (23 December 2026)
 
 Helper 0.19.0, watch app 0.19.0.
