@@ -782,7 +782,7 @@ static void draw_glance(GContext *ctx, int w, int h) {
   graphics_fill_rect(ctx, GRect(0, 0, w, h), 0, GCornerNone);
 
   // Card text first (it scrolls under the header and footer), then the header and footer on top.
-  int top = 24, foot = 20, tw = w - 18, view = h - top - foot;
+  int top = 24, foot = 20, tw = w - 14, view = h - top - foot;
   // Short cards get big text: take the biggest size at which the whole card fits without
   // scrolling. Long cards fall back to the smallest, Gothic 24, and scroll.
   static const char *const Q_FONTS[] = { FONT_KEY_BITHAM_30_BLACK, FONT_KEY_GOTHIC_28_BOLD, FONT_KEY_GOTHIC_24_BOLD };
@@ -901,20 +901,19 @@ static void draw_decks(GContext *ctx, int w, int h) {
 // Where the Up, Select and Down buttons are, as heights on the screen.
 static int button_y(int i, int h) { static const int pc[3] = { 26, 50, 73 }; return h * pc[i] / 100; }
 
-// A narrow upright U-turn arrow for Undo, pressed against the screen's right edge and centred on
-// y: shaped like an "n", the tail rises on the left, bends over, and the right leg comes down to an
-// arrowhead that ends below where the tail starts, so the two don't touch.
+// A thin upright U-turn arrow for Undo, pressed against the screen's right edge and centred on
+// y, 1 px lines in white: shaped like an "n", the tail rises on the right, bends over, and the left
+// leg comes down to an arrowhead (pointing back) that ends below where the tail starts.
 static void draw_undo_mark(GContext *ctx, int w, int y) {
-  int l = w - 12, r = w - 5, top = y - 3;  // legs at x = l and r, the bend centred above top
-  graphics_context_set_stroke_color(ctx, GColorLightGray);
-  graphics_context_set_stroke_width(ctx, 2);
-  graphics_draw_arc(ctx, GRect(l, top - 4, r - l + 1, 9), GOvalScaleModeFitCircle,
-                    DEG_TO_TRIGANGLE(-90), DEG_TO_TRIGANGLE(90));
-  graphics_draw_line(ctx, GPoint(l, top), GPoint(l, y + 3));       // tail
-  graphics_draw_line(ctx, GPoint(r, top), GPoint(r, y + 8));       // leg down to the head
-  graphics_draw_line(ctx, GPoint(r, y + 9), GPoint(r - 3, y + 6)); // arrow head, pointing down
-  graphics_draw_line(ctx, GPoint(r, y + 9), GPoint(r + 3, y + 6));
-  graphics_context_set_stroke_width(ctx, 1);
+  int l = w - 6, r = w - 2, top = y - 5;
+  graphics_context_set_stroke_color(ctx, GColorWhite);
+  graphics_draw_line(ctx, GPoint(l + 1, top), GPoint(r - 1, top));     // the bend
+  graphics_draw_pixel(ctx, GPoint(l, top + 1));
+  graphics_draw_pixel(ctx, GPoint(r, top + 1));
+  graphics_draw_line(ctx, GPoint(r, top + 2), GPoint(r, y + 2));        // tail
+  graphics_draw_line(ctx, GPoint(l, top + 2), GPoint(l, y + 7));        // leg down to the head
+  graphics_draw_line(ctx, GPoint(l, y + 7), GPoint(l - 2, y + 5));      // arrow head
+  graphics_draw_line(ctx, GPoint(l, y + 7), GPoint(l + 2, y + 5));
 }
 
 // What each button does while the card shows: a thin coloured line on the edge beside it
@@ -951,7 +950,7 @@ static void draw_card_mode(GContext *ctx, int w, int h) {
   draw_header(ctx, s_follow ? w - 12 : w, tag);
   if (s_follow) draw_pin(ctx, w - 9, 6);
   draw_button_marks(ctx, w, h);
-  int tw = w - 18;
+  int tw = w - 14;
   int top = 24, view = h - top - 22;
   static const char *const Q_FONTS[] = { FONT_KEY_GOTHIC_28_BOLD, FONT_KEY_GOTHIC_24_BOLD, FONT_KEY_GOTHIC_18_BOLD };
   static const char *const A_FONTS[] = { FONT_KEY_GOTHIC_24, FONT_KEY_GOTHIC_24, FONT_KEY_GOTHIC_18 };

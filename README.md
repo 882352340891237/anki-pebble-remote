@@ -2,7 +2,7 @@
 
 Use a Pebble watch as a hands-free remote for **AnkiDroid** reviews: the card stays on your phone screen, and the watch's buttons, swipes and taps grade it. Made for reviewing on a treadmill without holding a game controller.
 
-*Phone helper 0.17.1, watch app 0.17.2. A personal project, shared as it is: tested on a Pebble Time 2 with an Android phone (grades, undo, auto-open, reviewing with the screen off, the card glance), while the newest features are not all tried on a device yet. Not on the Pebble app store yet. The apps are called "Review Remote" on the watch and phone. Not affiliated with Anki, AnkiDroid or Core Devices.*
+*Phone helper 0.17.1, watch app 0.17.3. A personal project, shared as it is: tested on a Pebble Time 2 with an Android phone (grades, undo, auto-open, reviewing with the screen off, the card glance), while the newest features are not all tried on a device yet. Not on the Pebble app store yet. The apps are called "Review Remote" on the watch and phone. Not affiliated with Anki, AnkiDroid or Core Devices.*
 
 ![Review Remote on a Pebble Time 2](screenshots/emery-ready.png)
 
