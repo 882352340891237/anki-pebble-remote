@@ -250,6 +250,7 @@ Helper 0.20.0, watch app 0.20.0 (not yet built).
 
 - Watch: each deck in the list shows its cards left on the right.
 - Watch: Back during a review opens the deck list with the open deck selected; picking it again carries on. Back at the top of the list closes the app.
+- Watch: "min to go" also shows on the card view's bottom line, where you look during a review (before, only the review screen without the card had it). The pace now comes from the phone's own cards-left counts going down, not from the watch guessing which presses were grades, which could leave it showing nothing.
 - Watch: when reviewing on the watch, a dot by the clock shows the last press in its grade's colour (grey for Undo), once the phone has it.
 - Closed on the watch, the remote stays closed while you stay in AnkiDroid. When you come back to a review from the home screen or another app, it opens again.
 - The deck list comes with each deck's cards left (new, learning and review together), as in AnkiDroid's own list.

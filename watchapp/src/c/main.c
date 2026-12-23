@@ -169,6 +169,12 @@ static int s_cards;                // grades sent this session (best guess, see 
 // review (green). From the helper (COUNTS = "new,learning,review"); "" = unknown, shown as nothing.
 static int s_left[3];
 static bool s_left_known;
+// Pace from the phone's own counts: each time the cards left go down, that's a card done (a card
+// marked Again comes back and doesn't count, which is right for a time-to-go guess).
+static int s_done;                 // cards left gone down by, this session
+static int s_eta = -1;             // AnkiDroid's own minutes to go, if the phone sends it (-1 = no)
+static int s_left_total = -1;      // last total seen, -1 = none yet this session
+static time_t s_drop_at;           // when the total last went down (or was first seen)
 static bool s_answer_shown;        // our guess at whether the phone shows the answer side
 static time_t s_session_start, s_card_start;
 
@@ -223,8 +229,39 @@ static int pace_secs(int session_secs) {
   Pace *d = s_card_tag[0] ? pace_slot(deck_key(), false) : NULL;
   if (d && d->n >= 3) return (d->tenths + 5) / 10;
   if (s_pace[0].n >= 3) return (s_pace[0].tenths + 5) / 10;
-  if (s_cards >= 3) return session_secs / s_cards;
+  if (s_done >= 3) return session_secs / s_done;
   return -1;
+}
+
+static void left_changed(int total) {
+  time_t now = time(NULL);
+  if (s_left_total < 0 || total > s_left_total + 5) {  // first count, or another deck: start timing here
+    s_left_total = total; s_drop_at = now; return;
+  }
+  int d = s_left_total - total;
+  s_left_total = total;
+  if (d <= 0) return;  // same or one more (an undo, or a card due again)
+  if (d > 5) { s_drop_at = now; return; }  // a jump: a bury, a deck change; not a pace sample
+  int each = (int)(now - s_drop_at) / d;
+  s_drop_at = now;
+  s_done += d;
+  s_pace[0].key = 0;
+  for (int i = 0; i < d; i++) {
+    pace_add(&s_pace[0], each);
+    if (s_card_tag[0]) pace_add(pace_slot(deck_key(), true), each);
+  }
+  if (s_pace[0].n % 10 < (unsigned)d) persist_write_data(PERSIST_PACE, s_pace, sizeof(s_pace));  // not only at exit
+}
+
+// A rough time to go in minutes, from the cards left and the pace; -1 if there's nothing to go on.
+static int minutes_to_go(void) {
+  if (s_eta >= 0) return s_eta > 999 ? 999 : s_eta;  // AnkiDroid's own estimate wins
+  if (!s_left_known) return -1;
+  int ss = (int)(time(NULL) - s_session_start);
+  int pace = pace_secs(ss < 0 ? 0 : ss);
+  if (pace <= 0) return -1;
+  int m = ((s_left[0] + s_left[1] + s_left[2]) * pace + 59) / 60;
+  return m > 999 ? 999 : m;
 }
 
 // grade pressed while the question shows first flips the card; the next grade answers it.
@@ -252,10 +289,6 @@ static void note_sent(int input) {
     s_cards++;
     s_last_card = (int)(time(NULL) - s_card_start);
     s_card_start = time(NULL);
-    s_pace[0].key = 0;
-    pace_add(&s_pace[0], s_last_card);
-    if (s_card_tag[0]) pace_add(pace_slot(deck_key(), true), s_last_card);
-    if (s_pace[0].n % 10 == 0) persist_write_data(PERSIST_PACE, s_pace, sizeof(s_pace));  // not only at exit
   }
 }
 
@@ -410,6 +443,7 @@ static void inbox_received(DictionaryIterator *it, void *ctx) {
     s_card_a[0] = s_card_tag[0] = '\0';
     if (a && a->type == TUPLE_CSTRING) strncpy(s_card_a, a->value->cstring, sizeof(s_card_a) - 1);
     if (g && g->type == TUPLE_CSTRING) strncpy(s_card_tag, g->value->cstring, sizeof(s_card_tag) - 1);
+    s_answer_shown = s_card_a[0] != '\0';  // the phone says which side shows: keeps the grade count right
     s_glance_y = 0;
     if (!s_deck_list && !(((s_display & DISP_CARDS) || s_follow) && s_review_open && !s_card_hidden)) {
       s_glance = true;  // card mode shows it anyway; otherwise it's a glance
@@ -452,6 +486,9 @@ static void inbox_received(DictionaryIterator *it, void *ctx) {
       if (!c && i < 2) s_left_known = false;
       if (c) c++;
     }
+    if (s_left_known) left_changed(s_left[0] + s_left[1] + s_left[2]);
+    Tuple *e = dict_find(it, MESSAGE_KEY_ETA_MIN);
+    s_eta = e ? (int)e->value->int32 : -1;
     redraw();
   }
   t = dict_find(it, MESSAGE_KEY_DECK_NAME);
@@ -1232,19 +1269,39 @@ static void draw_button_marks(GContext *ctx, int w, int h, bool card_sides) {
 
 // The bottom line in card view: "Hold: card on" (on in green) while the card stays showing, or
 // "Hold: toggle card off".
+// The card view's bottom line: the time to go on the left (where you look during a review) and
+// "Hold -> toggle card on/off" on the right, whichever of them there is.
 static void draw_card_footer(GContext *ctx, int w, int h) {
   bool hold = s_touch && (s_display & DISP_HOLD_KEEP);
-  if (!hold) return;
+  int m = minutes_to_go();
+  if (!hold && m < 0) return;
   graphics_context_set_stroke_color(ctx, GColorDarkGray);
   graphics_draw_line(ctx, GPoint(4, h - 20), GPoint(w - 5, h - 20));
-  draw_how(ctx, -1, h - 19, w, "Hold>toggle card ", GColorLightGray, s_follow ? "on" : "off",
-           s_follow ? PBL_IF_COLOR_ELSE(GColorGreen, GColorWhite) : GColorLightGray, s_follow);
+  int hw = 0;
+  const char *st = s_follow ? "on" : "off";
+  GColor sc = s_follow ? PBL_IF_COLOR_ELSE(GColorGreen, GColorWhite) : GColorLightGray;
+  if (hold) hw = draw_how(ctx, 0, -1000, w, "Hold>toggle card ", GColorLightGray, st, sc, s_follow);  // measure
+  if (m >= 0) {
+    static char t[20];
+    GFont f = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
+    snprintf(t, sizeof(t), "%d min to go", m);
+    int tw = text_size(t, f, 200).w;
+    if (hold && 6 + tw + 10 + hw > w - 6) { snprintf(t, sizeof(t), "%d min", m); tw = text_size(t, f, 200).w; }
+    if (!hold || 6 + tw + 10 + hw <= w - 6) {
+      graphics_context_set_text_color(ctx, GColorWhite);
+      graphics_draw_text(ctx, t, f, GRect(6, h - 19, tw + 4, 18), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+      if (hold) { draw_how(ctx, w - 6 - hw, h - 19, w, "Hold>toggle card ", GColorLightGray, st, sc, s_follow); return; }
+      return;
+    }
+  }
+  draw_how(ctx, -1, h - 19, w, "Hold>toggle card ", GColorLightGray, st, sc, s_follow);
 }
 
 // The dot for the last press, just right of the small clock.
 static void draw_dot(GContext *ctx) {
   if (s_dot < 0 || !s_labels[s_dot][0]) return;
   const char *l = s_labels[s_dot];
+  (void)l;  // black-and-white watches: no colour to look up
   GColor c = PBL_IF_COLOR_ELSE(label_color(l), GColorWhite);
 #ifdef PBL_COLOR
   if (label_is(l, "Undo") || gcolor_equal(c, GColorWhite)) c = GColorLightGray;
@@ -1391,13 +1448,9 @@ static void canvas_draw(Layer *layer, GContext *ctx, int w, int h) {
   bool live = s_display & DISP_LIVE;
   if (live) snprintf(sess_t, sizeof(sess_t), "%d:%02d", ss / 60 % 1000, ss % 60);
   else snprintf(sess_t, sizeof(sess_t), "%d", ss / 60);
-  int left = s_left_known ? s_left[0] + s_left[1] + s_left[2] : -1;
-  int pace = left >= 0 ? pace_secs(ss) : -1;
-  bool guess = pace > 0;
-  if (guess) {
-    int m = (left * pace + 59) / 60;
-    snprintf(togo_t, sizeof(togo_t), "%d", m > 999 ? 999 : m);
-  }
+  int m = minutes_to_go();
+  bool guess = m >= 0;
+  if (guess) snprintf(togo_t, sizeof(togo_t), "%d", m);
   int y = h * 22 / 100;
   // What's left in the deck, AnkiDroid's colours; nothing if the phone hasn't said.
   if (s_left_known) {
