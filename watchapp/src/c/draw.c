@@ -444,6 +444,8 @@ static void draw_start(GContext *ctx, int w, int h, bool big) {
 // Deck list, a collapsed tree: Up/Down choose, Select opens a parent (and starts it once open)
 // or starts a deck, Back closes the open parent. Grey decks can't start now (phone locked and the
 // deck isn't read aloud); grey parents still open.
+#define GREY_DECK PBL_IF_COLOR_ELSE(GColorDarkGray, GColorWhite)
+
 static bool all_grey(void) {
   for (int i = 0; i < app.deck_count; i++) if (!app.decks[i].grey) return false;
   return app.deck_count > 0;
@@ -472,7 +474,7 @@ static void draw_decks(GContext *ctx, int w, int h) {
     }
     int x = 6 + 12 * (app.decks[n].depth > 4 ? 4 : app.decks[n].depth);
     GColor ink = on ? PBL_IF_COLOR_ELSE(GColorWhite, GColorBlack) : GColorWhite;
-    if (app.decks[n].grey) ink = on ? PBL_IF_COLOR_ELSE(GColorLightGray, GColorDarkGray) : GColorDarkGray;
+    if (app.decks[n].grey) ink = on ? PBL_IF_COLOR_ELSE(GColorLightGray, GColorBlack) : GREY_DECK;
     if (deck_has_kids(n)) {  // > closed, v open
       int cy = y + row / 2;
       graphics_context_set_stroke_color(ctx, ink);
@@ -493,13 +495,15 @@ static void draw_decks(GContext *ctx, int w, int h) {
       snprintf(due, sizeof(due), "%d", app.decks[n].due);
       GFont fd = fonts_get_system_font(FONT_KEY_GOTHIC_18);
       int dw = text_size(due, fd, 100).w;
-      graphics_context_set_text_color(ctx, on ? ink : app.decks[n].grey ? GColorDarkGray : GColorLightGray);
+      graphics_context_set_text_color(ctx, on ? ink : app.decks[n].grey ? GREY_DECK : GColorLightGray);
       graphics_draw_text(ctx, due, fd, GRect(w - 8 - dw - 2, y + 3, dw + 4, row), GTextOverflowModeFill,
                          GTextAlignmentRight, NULL);
       right = w - 8 - dw - 8;
     }
     graphics_context_set_text_color(ctx, ink);
-    graphics_draw_text(ctx, app.decks[n].name, f, GRect(x, y - 2, right - x, row), GTextOverflowModeTrailingEllipsis,
+    // Black and white watches have no grey that shows: thinner letters there.
+    GFont fn = PBL_IF_COLOR_ELSE(f, app.decks[n].grey ? fonts_get_system_font(FONT_KEY_GOTHIC_24) : f);
+    graphics_draw_text(ctx, app.decks[n].name, fn, GRect(x, y - 2, right - x, row), GTextOverflowModeTrailingEllipsis,
                        GTextAlignmentLeft, NULL);
   }
   int n = app.deck_sel;

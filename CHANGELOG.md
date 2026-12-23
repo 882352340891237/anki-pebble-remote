@@ -286,7 +286,7 @@ The card on the watch:
 
 The rest of the watch app:
 - Nothing overlaps or gets cut off any more on the smaller Pebbles, at wide times such as 22:48, or with thousands of cards left.
-- The lines between question, answer and header show on black and white Pebbles.
+- The lines between question, answer and header show on black and white Pebbles, and so do decks that can't start while the phone is locked.
 - Time spent leaves out the minutes that the remote was closed. Time to go no longer counts a change of deck as cards done.
 - "Check pocket mode" is now "Can't do that while locked". The dot is grey, not red, while waiting for the phone or with nothing to undo.
 
