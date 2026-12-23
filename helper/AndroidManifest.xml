@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.reviewremote.helper"
     android:versionCode="26"
-    android:versionName="0.17.0">
+    android:versionName="0.17.1">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 

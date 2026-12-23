@@ -55,13 +55,12 @@ public class MainActivity extends Activity {
     private CheckBox glanceBox;
     private final Button[] mapButtons = new Button[Inputs.COUNT];
     private final CheckBox[] vibeBoxes = new CheckBox[4];
-    private final CheckBox[] displayBoxes = new CheckBox[6];
-    private static final int[] DISPLAY_BITS = { Inputs.DISP_LIGHT, Inputs.DISP_LIVE, Inputs.DISP_QUIET,
+    private final CheckBox[] displayBoxes = new CheckBox[5];
+    private static final int[] DISPLAY_BITS = { Inputs.DISP_LIGHT, Inputs.DISP_LIVE,
         Inputs.DISP_CARDS, Inputs.DISP_HOLD_CARD, Inputs.DISP_START_CARD };
     private static final String[] DISPLAY_NAMES = {
-        "Turn on the backlight with each press",
+        "Turn on the backlight for taps and swipes, and when a card arrives",
         "Live timers (seconds tick on screen; uses more battery)",
-        "Keep the screen still while it's dark: a tap wakes it and shows the latest (touch watches)",
         "Review on the watch: always show each card on the watch screen",
         "Hold a finger on the watch (without sliding) to keep the card showing",
         "Keep the card showing when the review was started from the watch",
@@ -317,8 +316,8 @@ public class MainActivity extends Activity {
                 });
 
         heading("Watch screen and battery");
-        text("The first four are off by default to save battery: the watch stays dark when you press, and the screen "
-                + "only changes when you press (it shows the last card's time and session minutes).");
+        text("The first three are off by default to save battery: the screen only changes when you "
+                + "press (it shows the last card's time and session minutes). The watch itself turns on its backlight with every button press.");
         for (int i = 0; i < displayBoxes.length; i++) {
             final int bit = DISPLAY_BITS[i];
             CheckBox cb = new CheckBox(this);

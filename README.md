@@ -2,7 +2,7 @@
 
 Use a Pebble watch as a hands-free remote for **AnkiDroid** reviews: the card stays on your phone screen, and the watch's buttons, swipes and taps grade it. Made for reviewing on a treadmill without holding a game controller.
 
-*Phone helper 0.17.0, watch app 0.17.0. A personal project, shared as it is: tested on a Pebble Time 2 with an Android phone (grades, undo, auto-open, reviewing with the screen off, the card glance), while the newest features are not all tried on a device yet. Not on the Pebble app store yet. The apps are called "Review Remote" on the watch and phone. Not affiliated with Anki, AnkiDroid or Core Devices.*
+*Phone helper 0.17.1, watch app 0.17.1. A personal project, shared as it is: tested on a Pebble Time 2 with an Android phone (grades, undo, auto-open, reviewing with the screen off, the card glance), while the newest features are not all tried on a device yet. Not on the Pebble app store yet. The apps are called "Review Remote" on the watch and phone. Not affiliated with Anki, AnkiDroid or Core Devices.*
 
 ![Review Remote on a Pebble Time 2](screenshots/emery-ready.png)
 
@@ -36,7 +36,7 @@ Or get both from the **[latest release](https://github.com/882352340891237/anki-
 - Scroll long cards from the watch: hold a finger until it buzzes, then slide.
 - Opens on the watch by itself, with a buzz, when you start a review, and goes back to the watchface when AnkiDroid is closed (both can be changed).
 - The watch shows a big clock, a card count, the card and session timers, and a banner that says what's wrong if a press didn't work.
-- Buzz settings for each kind of press, buzz strength, a battery saver (on by default), and an option to keep the watch screen still while it's dark.
+- Buzz settings for each kind of press, buzz strength, and a battery saver (on by default).
 
 **Start a review from the watch**
 - With no review open, the watch shows a start screen: start the deck you last opened (or one you choose in the helper), or pick another from the decks that have cards to do.
@@ -148,7 +148,7 @@ Start a review in AnkiDroid. The remote opens on the watch by itself with one sh
 - **What each watch input does:** every button, hold, tap, swipe and double tap. Choices: Show answer, Again, Hard, Good, Easy, Undo, Replay audio, Scroll up/down, Bury card or note, Suspend card or note, Mark note, Red/Orange/Green/Blue flag, or nothing. **Reset** goes back to the defaults above.
 - **Scroll long cards:** hold a finger on the watch until it buzzes, then slide up or down (default); or plain up/down swipes; or off, and set any button to Scroll up / Scroll down.
 - **Watch buzz:** separately for button presses (off by default), holds (on), taps and swipes (on), and failed presses (on). Buzz strength: light, medium or strong.
-- **Watch screen and battery:** backlight on each press (off by default) and live timers (off by default: the screen then only changes when you press, and shows the last card's time and session minutes). Also here: always show each card, hold a finger to keep the card showing (on), and keep it showing when the review was started from the watch (on).
+- **Watch screen and battery:** backlight for taps and swipes and when a card arrives (off by default; the watch itself lights up with every button press), and live timers (off by default: the screen then only changes when you press, and shows the last card's time and session minutes). Also here: always show each card, hold a finger to keep the card showing (on), and keep it showing when the review was started from the watch (on).
 - **Open and close the remote by itself:** open when a review starts (default), when AnkiDroid opens, or never. Go back to the watchface as soon as AnkiDroid is closed or off the screen (default), after a minute away, or never. Turning the phone's screen off during a review keeps it open. If you close it with Back, it stays closed until you start a review again.
 
 ## Limits and things still untested

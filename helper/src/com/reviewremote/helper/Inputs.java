@@ -171,7 +171,7 @@ public final class Inputs {
     // Watch screen settings, a bit mask (watchapp main.c DISP_*). Default 0 saves battery.
     public static final int DISP_LIGHT = 1;
     public static final int DISP_LIVE = 2;
-    public static final int DISP_QUIET = 4;
+    // 4 was the quiet screen, up to 0.17.0. Saved settings can still have it.
     public static final int DISP_CARDS = 8;
     public static final int DISP_HOLD_CARD = 16;
     public static final int DISP_START_CARD = 32;
@@ -179,7 +179,7 @@ public final class Inputs {
     private static final int DISP_ON = DISP_HOLD_CARD | DISP_START_CARD;
 
     public static int display(Context c) {
-        return prefs(c).getInt("display", 0) ^ DISP_ON;
+        return prefs(c).getInt("display", 0) & ~4 ^ DISP_ON;
     }
 
     /** Whether the watch shows every card: always (a setting, default off), or since it asked for that. */
