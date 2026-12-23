@@ -768,7 +768,7 @@ static void draw_banner(GContext *ctx, int w, int h) {
                                                    GTextAlignmentCenter);
   int pad = 8, bh = 22, bw = ts.w + 2 * pad;
   if (bw > w - 8) bw = w - 8;
-  GRect r = GRect((w - bw) / 2, h - bh - 2, bw, bh);
+  GRect r = GRect((w - bw) / 2, h - bh - 5, bw, bh);
   graphics_context_set_fill_color(ctx, (s_status == ST_WAITING || s_status == ST_NO_UNDO)
       ? PBL_IF_COLOR_ELSE(GColorDarkGray, GColorWhite) : PBL_IF_COLOR_ELSE(GColorDarkCandyAppleRed, GColorWhite));
   graphics_fill_rect(ctx, r, bh / 2, GCornersAll);
@@ -915,11 +915,13 @@ static void draw_button_marks(GContext *ctx, int w, int h, bool card_sides);
 
 // Card text sizes, biggest first: the question bold, the answer the same size in its own colour.
 // Bitham only has Latin-1 letters, so other cards start at Gothic 28.
-#define CARD_TIERS 4
-static const char *const CARD_Q_FONTS[CARD_TIERS] = { FONT_KEY_BITHAM_42_BOLD, FONT_KEY_GOTHIC_28_BOLD,
-                                                      FONT_KEY_GOTHIC_24_BOLD, FONT_KEY_GOTHIC_18_BOLD };
-static const char *const CARD_A_FONTS[CARD_TIERS] = { FONT_KEY_BITHAM_42_LIGHT, FONT_KEY_GOTHIC_28,
-                                                      FONT_KEY_GOTHIC_24, FONT_KEY_GOTHIC_18 };
+// Bitham 30 has no light weight, so at that size both are bold (the answer still in green).
+#define CARD_TIERS 5
+#define CARD_BITHAM 2  // tiers below this use Bitham
+static const char *const CARD_Q_FONTS[CARD_TIERS] = { FONT_KEY_BITHAM_42_BOLD, FONT_KEY_BITHAM_30_BLACK,
+                                                      FONT_KEY_GOTHIC_28_BOLD, FONT_KEY_GOTHIC_24_BOLD, FONT_KEY_GOTHIC_18_BOLD };
+static const char *const CARD_A_FONTS[CARD_TIERS] = { FONT_KEY_BITHAM_42_LIGHT, FONT_KEY_BITHAM_30_BLACK,
+                                                      FONT_KEY_GOTHIC_28, FONT_KEY_GOTHIC_24, FONT_KEY_GOTHIC_18 };
 
 // True if every word fits on a line at this size (no word gets broken in the middle).
 static bool words_fit(const char *t, GFont f, int w) {
@@ -938,12 +940,12 @@ static bool words_fit(const char *t, GFont f, int w) {
 }
 
 // Bitham 42's p, g and y hang below the height the SDK measures: room for them.
-static int card_tail(int tier) { return tier == 0 ? 8 : 0; }
+static int card_tail(int tier) { return tier == 0 ? 8 : tier == 1 ? 4 : 0; }
 
 // Picks the biggest tier (from first to last) at which question and answer fit in view;
 // returns the last one if none does. Fills the fonts and sizes.
 static int card_fit(int first, int last, int tw, int view, GFont *fq, GFont *fa, GSize *qs, GSize *as, int *total) {
-  if (first == 0 && !(latin1_only(s_card_q) && latin1_only(s_card_a))) first = 1;
+  if (first < CARD_BITHAM && !(latin1_only(s_card_q) && latin1_only(s_card_a))) first = CARD_BITHAM;
   int i = first;
   for (; i <= last; i++) {
     *fq = fonts_get_system_font(CARD_Q_FONTS[i]);
@@ -970,7 +972,7 @@ static void draw_glance(GContext *ctx, int w, int h) {
   GFont f_q = NULL, f_a = NULL;
   GSize qs = GSize(0, 0), as = GSize(0, 0);
   int total = 0;
-  card_fit(0, 2, tw, view, &f_q, &f_a, &qs, &as, &total);  // smallest Gothic 24; longer cards scroll
+  card_fit(0, CARD_TIERS - 2, tw, view, &f_q, &f_a, &qs, &as, &total);  // smallest Gothic 24; longer cards scroll
   s_glance_max = total > view ? total - view : 0;
   if (s_glance_y > s_glance_max) s_glance_y = s_glance_max;
   int y = top - s_glance_y;
@@ -1019,7 +1021,7 @@ static void draw_start(GContext *ctx, int w, int h, bool big) {
   graphics_context_set_text_color(ctx, GColorLightGray);
   graphics_draw_text(ctx, blocked ? "No review open" : s_decks_asked && !s_deck_count ? "Getting your decks..." : "Opening...",
                      f_small, GRect(6, y, w - 12, 18), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
-  if (s_deck_name[0]) {
+  if (s_deck_name[0] && !blocked) {  // the deck being opened
     graphics_context_set_text_color(ctx, GColorWhite);
     graphics_draw_text(ctx, s_deck_name, fonts_get_system_font(big ? FONT_KEY_GOTHIC_28_BOLD : FONT_KEY_GOTHIC_24_BOLD),
                        GRect(6, y + 14, w - 12, big ? 64 : 56), GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
@@ -1057,7 +1059,7 @@ static void draw_decks(GContext *ctx, int w, int h) {
     }
     int x = 6 + 12 * (s_deck_depth[n] > 4 ? 4 : s_deck_depth[n]);
     GColor ink = on ? PBL_IF_COLOR_ELSE(GColorWhite, GColorBlack) : GColorWhite;
-    if (s_deck_grey[n]) ink = on ? PBL_IF_COLOR_ELSE(GColorBlack, GColorDarkGray) : GColorDarkGray;
+    if (s_deck_grey[n]) ink = on ? PBL_IF_COLOR_ELSE(GColorLightGray, GColorDarkGray) : GColorDarkGray;
     if (deck_has_kids(n)) {  // > closed, v open
       int cy = y + row / 2;
       graphics_context_set_stroke_color(ctx, ink);
