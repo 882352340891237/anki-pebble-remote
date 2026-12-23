@@ -246,8 +246,11 @@ Watch app 0.19.1.
 
 ## 0.20.0
 
-Helper 0.20.0.
+Helper 0.20.0, watch app 0.20.0 (not yet built).
 
+- Watch: each deck in the list shows its cards left on the right.
+- Watch: Back during a review opens the deck list with the open deck selected; picking it again carries on. Back at the top of the list closes the app.
+- Watch: when reviewing on the watch, a dot by the clock shows the last press in its grade's colour (grey for Undo), once the phone has it.
 - The deck list comes with each deck's cards left (new, learning and review together), as in AnkiDroid's own list.
 - The deck list can be asked for during a review, and leaves the review alone. The open deck is the one selected, and picking it again carries on with the review.
 - Fixed: with the phone locked, picking a deck that can't be read aloud stopped the review that was going on.
