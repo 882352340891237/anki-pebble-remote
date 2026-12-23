@@ -123,6 +123,24 @@ These are fixed rules, not AI. Add your own under **My shorthand**, such as `WOT
 
 If a card has its own audio, that plays and the app reads the rest. To have the app read everything, turn on **Don't play audio automatically** in AnkiDroid's deck options.
 
+## Compared with Anki-pebble
+
+[Anki-pebble](https://apps.repebble.com/anki-pebble_b0593b021ec14a9fb33207e5) by Wyoc also reviews AnkiDroid cards on a Pebble. It's good work and worth a look ([watch app](https://github.com/Wyoc/anki-pebble-watch), [phone app](https://github.com/Wyoc/anki-pebble-companion)).
+
+| | Anki-pebble | This app |
+|---|---|---|
+| Where you review | On the watch | On the phone, the watch or by ear |
+| Setup | One permission | Two for everything, and more settings |
+| Install | Pebble app store, plus an .apk from GitHub | Both files from GitHub |
+| Scroll a long card | Up and Down buttons | Slide a finger, or by itself |
+| Grade | Hold a button. Again is Back | Press, hold, swipe or tap. Can be changed |
+| Undo | No | Yes |
+| Reading aloud, Android Auto | No | Yes |
+
+Pick Anki-pebble to read cards on the watch with little to set up, or to scroll with buttons on a Pebble without touch. Pick this one to follow along on the phone, or to listen.
+
+This table comes from Anki-pebble's code and README (watch app 1.0.1). Its phone app hasn't been tried here.
+
 ## Limits
 
 - With the screen on, AnkiDroid's review screen must be in front.
