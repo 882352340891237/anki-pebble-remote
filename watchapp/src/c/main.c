@@ -908,7 +908,7 @@ static void draw_undo_mark(GContext *ctx, int w, int y) {
   int l = w - 5, r = w - 2, top = y - 7;  // the two sides sit close; the tail stops well above the head
   graphics_context_set_stroke_color(ctx, GColorWhite);
   graphics_draw_line(ctx, GPoint(l + 1, top), GPoint(r - 1, top));     // the bend
-  graphics_draw_line(ctx, GPoint(r, top + 1), GPoint(r, y - 2));        // tail, short
+  graphics_draw_line(ctx, GPoint(r, top + 1), GPoint(r, y + 3));        // tail, ends a little above the head
   graphics_draw_line(ctx, GPoint(l, top + 1), GPoint(l, y + 8));        // leg down to the head
   graphics_draw_line(ctx, GPoint(l, y + 8), GPoint(l - 2, y + 6));      // arrow head
   graphics_draw_line(ctx, GPoint(l, y + 8), GPoint(l + 2, y + 6));
