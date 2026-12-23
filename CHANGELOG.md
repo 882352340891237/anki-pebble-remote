@@ -195,3 +195,9 @@ Watchapp 0.17.2 (the helper stays 0.17.1).
 
 - The Undo mark beside the card is now a narrow upright U-turn arrow, tucked against the edge.
 - Battery: the watch's own software lights the screen on every button press. The remote now switches the light off again straight away, unless you turned on "backlight on presses", a card is showing, or you just tapped the screen to look.
+
+## 0.17.3 (23 December 2026)
+
+Watchapp 0.17.3 (the helper stays 0.17.1).
+
+- The Undo mark is a thin white arrow pointing back, narrow enough that the card text gets more room.
