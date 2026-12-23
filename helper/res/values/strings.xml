@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_service_label">Review Remote taps</string>
+    <string name="tap_service_description">Lets your Pebble press AnkiDroid\'s Show answer, Again, Hard, Good, Easy and Undo buttons while you review. It only reads the AnkiDroid screen when the watch sends a press, and it does not collect or send any data.</string>
+</resources>
