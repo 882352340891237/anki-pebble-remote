@@ -1532,6 +1532,19 @@ static void window_unload(Window *w) {
   layer_destroy(s_canvas);
 }
 
+#ifdef DEMO_SIMCOUNTS
+// Emulator test only: the cards left fall by one every 2 s, as if the phone sent COUNTS after
+// each grade, so "min to go" can be seen to appear after 3 cards.
+static int s_sim = 0;
+static void sim_counts(void *d) {
+  s_left[0] = 12 - s_sim; s_left[1] = 3; s_left[2] = 45; s_left_known = true;
+  left_changed(s_left[0] + s_left[1] + s_left[2]);
+  s_sim++;
+  layer_mark_dirty(s_canvas);
+  if (s_sim < 8) app_timer_register(2000, sim_counts, NULL);
+}
+#endif
+
 static void init(void) {
   for (int i = 0; i < N_INPUTS; i++) {
     if (persist_exists(i)) persist_read_string(i, s_labels[i], LABEL_LEN);
@@ -1601,6 +1614,9 @@ static void init(void) {
 #endif
 #ifdef DEMO_DOT
   s_dot = DEMO_DOT;
+#endif
+#ifdef DEMO_SIMCOUNTS
+  sim_counts(NULL);
 #endif
   s_display |= DISP_HOLD_KEEP | DISP_START_KEEP;
 #ifdef DEMO_FOLLOW

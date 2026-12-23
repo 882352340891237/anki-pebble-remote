@@ -244,9 +244,9 @@ Watch app 0.19.1.
 - The card view no longer shows " · answer" after the deck name when it was opened from the tap glance.
 - When nothing is due anywhere, the watch says "All reviews done" in the middle (not as a problem). When every deck needs the phone unlocked, the list says so, and an unreadable deck list says "Can't read your decks".
 
-## 0.20.0
+## 0.20.0 (23 December 2026)
 
-Helper 0.20.0, watch app 0.20.0 (not yet built).
+Helper 0.20.0, watch app 0.20.0.
 
 - Watch: each deck in the list shows its cards left on the right.
 - Watch: Back during a review opens the deck list with the open deck selected; picking it again carries on. Back at the top of the list closes the app.
