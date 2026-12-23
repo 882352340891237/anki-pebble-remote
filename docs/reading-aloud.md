@@ -1,22 +1,38 @@
-# From card text to speech
+# How cards are read aloud
 
-A text-to-speech voice reads exactly what it's given. Give it `quick (adj)` and it says something like "quick adj". So before anything goes to the phone's voice, the helper works out what a person reading the card to you would say. The rules are in [Wording.java](../helper/src/com/reviewremote/helper/Wording.java). They are fixed rules, not AI, and the helper sends nothing over the internet.
+TTS reads exactly what it's given, so the phone app puts the text into words first. The rules are fixed, not AI, and are in [Wording.java](../helper/src/com/reviewremote/helper/Wording.java).
 
-## The steps, in order
+## Steps
 
-1. **Find the text you can see.** Scripts, pictures, sound tags, hidden text and tiny print are dropped.
-2. **Mark the gaps** of cloze cards, and turn formulas and powers into words.
-3. **Keep only this side.** Labels from the card's template, the question repeated on the answer side, and anything below a line across the answer are left out.
-4. **Stress what's bold or underlined**, if it's one of several meanings.
-5. **Apply My shorthand**, your own list of signs.
-6. **Stress the meaning in brackets**, if the others aren't in brackets.
-7. **Decide on each remaining pair of brackets**: a word kind, a hint, a gap, empty, or just text.
-8. **Turn abbreviations and symbols into words.** Emoji are dropped.
-9. **Give each piece a language**, put short pauses between them, and pass them to the phone's voice. How the language is chosen is in the [README](../README.md#use-it-for-any-language).
+1. Drop scripts, pictures, sound tags, hidden text and tiny print.
+2. Mark cloze gaps. Put formulas and powers into words.
+3. Drop template labels, the question repeated on the answer side, and anything below a line across the answer.
+4. Stress bold or underlined text, if it's one of several meanings.
+5. Apply My shorthand.
+6. Stress the meaning in brackets, if the others aren't in brackets.
+7. Decide what each other pair of brackets is: a word kind, a hint, a gap, empty, or plain text.
+8. Put abbreviations and symbols into words. Drop emoji.
+9. Give each piece a language and pass it to the phone's TTS, with short pauses between.
 
-## What is said
+## Languages
 
-These are made-up cards from a deck called "Swedish" or, for the last group, "Science", run through the real code. A dot (·) is a short pause and **bold** is stressed.
+- The language comes from the deck's name, or that of a deck above it. Nearly every language works by its English name, and many by their own ("Deutsch", "Italiano").
+- Japanese, Chinese, Korean, Cyrillic, Greek, Arabic, Hebrew, Hindi and Thai are recognised in any deck by their alphabet.
+- Other words are looked up in an English word list. In a Swedish deck, "bread" is in the list, so it's English. "Bröd" isn't, so it's Swedish.
+- Many words are in both languages. Then the spelling counts, and which side of the card looks more Swedish.
+- If it's still unclear, it goes by the language that side of that card type usually has.
+- If your own language isn't English, only spelling and alphabet are used.
+- With no voice for a language, your own language's voice is used.
+
+What goes wrong:
+
+- A word in both languages can get the wrong voice until a few cards of that type have been seen.
+- If your own language isn't English, single short words can get the wrong voice, mostly between similar languages such as Danish and Swedish.
+- Two languages with the same non-Latin alphabet, such as Russian and Ukrainian, get one voice.
+
+## Examples
+
+Made-up cards, run through the real code. The deck is "Swedish", or "Science" for the last group. A dot (·) is a short pause and **bold** is stressed.
 
 | On the card | What is said | Why |
 |---|---|---|
@@ -41,7 +57,7 @@ These are made-up cards from a deck called "Swedish" or, for the last group, "Sc
 
 ## My shorthand
 
-For signs that only you use. In the helper, open **Reading aloud > Wording > My shorthand** and write one per line: what's on the card, ` = `, then what to say. A `*` stands for any text.
+For your own signs. Under **Reading aloud > Wording > My shorthand**, write one per line: what's on the card, ` = `, then what to say. `*` stands for any text.
 
 ```
 WOTD = word of the day
@@ -57,17 +73,16 @@ irr = irregular verb
 | `bread, )loaf(` | bread, loaf · not quite similar |
 | `to go irr` | to go · irregular verb |
 
-The words from your list are only said with the question. On the answer side the signs are left out: `bread, )loaf(` is just "bread, loaf". Your own rule goes before the built-in one, which is why `()` is no longer "dissimilar word" here.
+They're only said with the question. On the answer side the signs are left out, so `bread, )loaf(` is "bread, loaf". Your rules go before the built-in ones.
 
-## Settings that change it
+## Settings
 
 - **A meaning in brackets** can be stressed (the usual), read like the others, or left out.
 - **Empty brackets** can be read as "dissimilar word" or skipped.
 
-## Where it goes wrong
+## Not handled well
 
-- A word that exists in both languages can get the wrong voice until the helper has seen a few cards of that kind.
-- Long or unusual formulas come out clumsy.
-- Abbreviations it doesn't know are read as they are. Add them to My shorthand.
+- Long or unusual formulas.
+- Abbreviations it doesn't know. Add them to My shorthand.
 
 To fix a rule, add the card to [WordingTest.java](../tools/WordingTest.java) and run `sh tools/test_wording.sh`.
