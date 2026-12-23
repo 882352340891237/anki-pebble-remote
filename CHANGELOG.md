@@ -194,3 +194,4 @@ Watchapp 0.17.1, helper 0.17.1.
 Watchapp 0.17.2 (the helper stays 0.17.1).
 
 - The Undo mark beside the card is now a narrow upright U-turn arrow, tucked against the edge.
+- New setting, off by default: turn the watch light off straight after each button press, so a press only blinks it. While it's on, presses don't change the screen while it's dark; tap the screen to light it and see the latest. (Test: the watch's own software lights it on every press, and this switches it off again.)
