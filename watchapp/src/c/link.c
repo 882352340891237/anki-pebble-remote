@@ -218,7 +218,7 @@ void inbox_received(DictionaryIterator *it, void *ctx) {
   if (t) {
     app.status = t->value->int32;
     if (app.status != ST_READY) app.dot = -1;  // the press didn't work: no dot
-    if (app.status == ST_UNLOCK || app.status == ST_NO_DECK || app.status == ST_NONE_DUE) start_failed();
+    if (app.opening[0] && app.status != ST_READY) start_failed();
   }
   for (int i = 0; i < N_INPUTS; i++) {
     t = dict_find(it, MESSAGE_KEY_LABEL0 + i);

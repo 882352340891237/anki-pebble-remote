@@ -283,6 +283,8 @@ Watch app and helper: a review of the whole project for bugs, unclear words and 
 - Watch: holding a finger to show the card also works when every tap and swipe is set to "nothing" and scrolling is off.
 - Watch: no row of dashes at the bottom when swipes do nothing.
 - Android Auto: says "All done" when there are no more cards, not "Question".
+- Watch: in the deck list during a review, the selection no longer jumps back when the fresh list arrives, and a deck picked quickly no longer brings the list back over it.
+- Watch: if tap mode is off, picking a deck goes back to the list instead of staying on "Opening...".
 - Watch: the lines between question, answer and header show on black and white Pebbles.
 - Watch: nothing overlaps any more on the smaller Pebbles or with wide times such as 22:48.
 - Helper: the voice test tries the languages of your own decks, not always Spanish.

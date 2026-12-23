@@ -404,7 +404,7 @@ static void draw_start(GContext *ctx, int w, int h, bool big) {
     int ss = (int)(time(NULL) - app.session_start);
     if (app.cards > 0 && ss > 0) {
       static char line1[40], line2[32];
-      int mins = (ss + 30) / 60;
+      int mins = ss < 90 ? 1 : (ss + 30) / 60;
       snprintf(line1, sizeof(line1), "%d card%s in %d min", app.cards, app.cards == 1 ? "" : "s", mins);
       snprintf(line2, sizeof(line2), "%d s per card", ss / app.cards);
       int y = h - (big ? 64 : 54);
