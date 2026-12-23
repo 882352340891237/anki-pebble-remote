@@ -553,34 +553,51 @@ static void draw_dot(GContext *ctx) {
 }
 
 // Review on the watch: the card fills the screen, what the buttons do as marks on the right edge.
+// A long card scrolls (slide after a hold, see input.c): the text goes under the header and footer,
+// and small grey arrows in the middle say there is more above or below.
 static void draw_card_mode(GContext *ctx, int w, int h, bool footer) {
-  draw_card_header(ctx, w, true);
-  draw_button_marks(ctx, w, h, true);
-  draw_dot(ctx);
-  int tw = w - CARD_EDGES;
+  int tw = w - CARD_EDGES, top = CARD_TOP, view = h - top - CARD_BOTTOM;
   if (app.picture_h) {
+    app.card_max = app.card_y = 0;
     picture_draw(ctx, 6, CARD_TOP + 2);
-    if (footer) draw_card_footer(ctx, w, h);
-    return;
-  }
-  int top = CARD_TOP, view = h - top - CARD_BOTTOM;
-  GFont fq = NULL, fa = NULL;
-  GSize qs = GSize(0, 0), as = GSize(0, 0);
-  int total = 0;
-  card_fit(0, CARD_TIERS - 1, tw, view, &fq, &fa, &qs, &as, &total);
-  graphics_context_set_text_color(ctx, GColorWhite);
-  graphics_draw_text(ctx, app.card_q, fq, GRect(6, top, tw, view), GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
-  if (app.card_a[0]) {
-    int y = top + qs.h + 7;  // clear of the tails of g, p and y
-    if (y < top + view - 20) {
+  } else {
+    GFont fq = NULL, fa = NULL;
+    GSize qs = GSize(0, 0), as = GSize(0, 0);
+    int total = 0;
+    card_fit(0, CARD_TIERS - 1, tw, view, &fq, &fa, &qs, &as, &total);
+    app.card_max = total > view ? total - view : 0;
+    if (app.card_y > app.card_max) app.card_y = app.card_max;
+    int y = top - app.card_y;
+    graphics_context_set_text_color(ctx, GColorWhite);
+    graphics_draw_text(ctx, app.card_q, fq, GRect(6, y, tw, qs.h + 6), GTextOverflowModeWordWrap, GTextAlignmentLeft, NULL);
+    if (app.card_a[0]) {
+      y += qs.h + 7;  // clear of the tails of g, p and y
       graphics_context_set_stroke_color(ctx, LINE_COLOR);
       graphics_draw_line(ctx, GPoint(4, y), GPoint(tw + 6, y));
       graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE(GColorMintGreen, GColorWhite));
-      graphics_draw_text(ctx, app.card_a, fa, GRect(6, y + 2, tw, top + view - y - 2), GTextOverflowModeTrailingEllipsis,
+      graphics_draw_text(ctx, app.card_a, fa, GRect(6, y + 2, tw, as.h + 6), GTextOverflowModeWordWrap,
                          GTextAlignmentLeft, NULL);
     }
+    graphics_context_set_fill_color(ctx, GColorBlack);  // cover what scrolled out of the text area
+    graphics_fill_rect(ctx, GRect(0, 0, w, top - 1), 0, GCornerNone);
+    graphics_fill_rect(ctx, GRect(0, top + view, w, h - top - view), 0, GCornerNone);
   }
+  draw_card_header(ctx, w, true);
+  draw_button_marks(ctx, w, h, true);
+  draw_dot(ctx);
   if (footer) draw_card_footer(ctx, w, h);
+  // More above or below: a small arrow on the line under the header or over the footer.
+  int ax = tw / 2 + 6;
+  graphics_context_set_fill_color(ctx, GColorBlack);
+  if (app.card_y > 0) {
+    graphics_fill_rect(ctx, GRect(ax - 8, CARD_TOP - 6, 16, 9), 0, GCornerNone);
+    draw_triangle(ctx, GPoint(ax, CARD_TOP - 2), 2);
+  }
+  if (app.card_y < app.card_max) {
+    graphics_context_set_fill_color(ctx, GColorBlack);
+    graphics_fill_rect(ctx, GRect(ax - 8, h - CARD_BOTTOM - 2, 16, 9), 0, GCornerNone);
+    draw_triangle(ctx, GPoint(ax, h - CARD_BOTTOM + 2), 3);
+  }
 }
 
 // Which touch input shows the card, for the hint on the main screen (buttons and swipes already

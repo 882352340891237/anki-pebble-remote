@@ -55,7 +55,7 @@ public final class WatchLink {
     /** Room on the watch for the deck's name above a card, in bytes. */
     private static final int TAG_TEXT = 90;
     /** The watch keeps this much of each text, in bytes. */
-    private static final int CARD_TEXT = 239;
+    private static final int CARD_TEXT = 1000;
 
     /** Packages of the installed Pebble phone apps (the official app, microPebble...). */
     public static List<String> pebbleApps(Context c) {

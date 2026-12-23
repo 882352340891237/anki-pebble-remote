@@ -325,3 +325,11 @@ Helper 0.21.0 and watch app 0.21.0, with everything listed under 0.20.1. Install
 - The top of the first screen says "Ready", or what to fix, and a tap goes to the right place.
 - Decks to read aloud have their own screen. Ticks are saved straight away.
 - All settings, their defaults and what you had chosen stay the same.
+
+## 0.21.1 (24 December 2026)
+
+Watch app 0.21.1 and helper 0.21.1. Install both together.
+
+- Long cards are no longer cut off with "...". The phone sends the whole card (up to about 1,000 letters a side), and on the watch a long card scrolls: hold a finger still until it buzzes, then slide. Small arrows on the lines above and below the text show there is more. Scrolling never grades a card, and on the watch it no longer scrolls the phone.
+- With "Scroll by" set to a swipe, a swipe up or down scrolls a long card on the watch by about a page.
+- New setting, off unless you switch it on: "Scroll long cards by themselves", a line every 2 seconds after a short pause. Sliding by hand stops it until the next card. Watches without a touch screen can use it to see the rest of a long card.

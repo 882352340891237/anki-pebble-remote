@@ -101,6 +101,7 @@ public final class Inputs {
     public static final int DISP_CARDS = 8;
     public static final int DISP_HOLD_CARD = 16;
     public static final int DISP_START_CARD = 32;
+    public static final int DISP_AUTOSCROLL = 64;
     /** These are on by default. They are kept the other way round, so that settings saved before they existed fit. */
     private static final int DISP_ON = DISP_HOLD_CARD | DISP_START_CARD;
 

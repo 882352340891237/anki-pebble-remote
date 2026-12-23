@@ -31,7 +31,8 @@ enum { DISP_LIGHT = 1,         // backlight on presses (see dark_after_press)
        DISP_LIVE = 2,          // seconds tick; otherwise the screen only changes when something happens
        DISP_CARDS = 8,         // always show the card (4 was used by old versions)
        DISP_HOLD_KEEP = 16,    // a hold on the screen (no slide) keeps the card showing, or stops it
-       DISP_START_KEEP = 32 }; // a review started from the watch starts with the card showing
+       DISP_START_KEEP = 32,   // a review started from the watch starts with the card showing
+       DISP_AUTOSCROLL = 64 }; // a long card scrolls by itself, slowly (sliding always scrolls it)
 
 // Kept on the watch. 0 to 12 are the input labels; 107 was used up to 0.20.0.
 enum { PERSIST_VIBES = 100, PERSIST_DISPLAY = 101, PERSIST_VIBE_LEVEL = 102, PERSIST_SCROLL = 103,
@@ -65,10 +66,11 @@ typedef struct {
 
   // ---- The card. A glance ("Show card") lasts until a press. The card view stays: with DISP_CARDS, or
   // with `follow`, which a hold switches and a review started from the watch can start with.
-  char card_tag[96], card_q[256], card_a[256];  // deck, question, answer ("" while it isn't showing)
+  char card_tag[96], card_q[1024], card_a[1024];  // deck, question, answer ("" while it isn't showing)
   int picture_h;        // the card is a picture of this height (see picture.c), or 0: it is text
   bool glance;
   int glance_y, glance_max;                     // how far it is scrolled, and can be
+  int card_y, card_max;                         // the same for the card view
   bool follow;
   bool follow_pending;  // switch it on once the picked deck opens
   bool card_hidden;     // the card view is put away; a tap brings it back
@@ -115,6 +117,7 @@ void outbox_failed(DictionaryIterator *it, AppMessageResult reason, void *ctx);
 void inbox_received(DictionaryIterator *it, void *ctx);
 // input.c
 void glance_keep(void);
+void autoscroll_start(void);
 void click_config(void *ctx);
 void apply_inputs(void);
 void inputs_off(void);

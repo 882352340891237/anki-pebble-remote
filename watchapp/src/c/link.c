@@ -207,7 +207,8 @@ void inbox_received(DictionaryIterator *it, void *ctx) {
     if (a && a->type == TUPLE_CSTRING) strncpy(app.card_a, a->value->cstring, sizeof(app.card_a) - 1);
     if (g && g->type == TUPLE_CSTRING) strncpy(app.card_tag, g->value->cstring, sizeof(app.card_tag) - 1);
     s_answer_shown = app.card_a[0] != '\0';  // the phone says which side shows: keeps the grade count right
-    app.glance_y = 0;
+    app.glance_y = app.card_y = 0;
+    autoscroll_start();
     if (!app.deck_list && !app.opening[0] && !(((app.display & DISP_CARDS) || app.follow) && app.review_open && !app.card_hidden)) {
       app.glance = true;  // card mode shows it anyway; otherwise it's a glance
       glance_keep();

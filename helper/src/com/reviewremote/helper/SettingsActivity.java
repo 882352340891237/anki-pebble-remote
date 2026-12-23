@@ -168,6 +168,7 @@ public class SettingsActivity extends Page {
         });
         display("Hold to keep the card showing", "Hold a finger on the watch without sliding. Hold again to stop.", Inputs.DISP_HOLD_CARD);
         display("Show the card after starting on the watch", "When you pick the deck on the watch, not on the phone", Inputs.DISP_START_CARD);
+        display("Scroll long cards by themselves", "A line every 2 seconds. Hold a finger and slide to scroll at any time.", Inputs.DISP_AUTOSCROLL);
         group("Battery");
         display("Light up with each press", "Also for taps and swipes, and when a card arrives", Inputs.DISP_LIGHT);
         display("Show seconds in the session time", null, Inputs.DISP_LIVE);

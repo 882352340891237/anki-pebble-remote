@@ -145,6 +145,35 @@ static void hold_fire(void *data) {
   buzz(1);  // always: it's the cue that the hold took
 }
 
+// Scrolls the card that shows (glance or card view) by d pixels, within its length.
+static void card_scroll(int d) {
+  int *y = app.glance ? &app.glance_y : &app.card_y, max = app.glance ? app.glance_max : app.card_max;
+  int v = *y + d;
+  *y = v < 0 ? 0 : v > max ? max : v;
+  redraw();
+}
+
+// "Scroll long cards by themselves" (DISP_AUTOSCROLL, off unless switched on): after a pause, a line
+// every AUTO_MS until the end. Sliding by hand stops it until the next card.
+#define AUTO_WAIT_MS 4000
+#define AUTO_MS 2000
+#define AUTO_PX 24
+static AppTimer *s_auto_timer;
+static void auto_stop(void) { if (s_auto_timer) { app_timer_cancel(s_auto_timer); s_auto_timer = NULL; } }
+static void auto_step(void *d) {
+  s_auto_timer = NULL;
+  bool on = app.glance || card_mode();
+  int y = app.glance ? app.glance_y : app.card_y, max = app.glance ? app.glance_max : app.card_max;
+  if (!on || y >= max) return;
+  card_scroll(AUTO_PX);
+  if (app.glance) glance_keep();  // still reading: don't close it under them
+  s_auto_timer = app_timer_register(AUTO_MS, auto_step, NULL);
+}
+void autoscroll_start(void) {
+  auto_stop();
+  if (app.display & DISP_AUTOSCROLL) s_auto_timer = app_timer_register(AUTO_WAIT_MS, auto_step, NULL);
+}
+
 static void hold_cancel(void) {
   if (s_hold_timer) { app_timer_cancel(s_hold_timer); s_hold_timer = NULL; }
 }
@@ -160,11 +189,10 @@ static void glance_touch(const TouchEvent *e) {
   }
   if (!gdown) return;
   if (e->type == TouchEvent_PositionUpdate) {
-    int y = app.glance_y - (e->y - glast);
-    app.glance_y = y < 0 ? 0 : y > app.glance_max ? app.glance_max : y;
+    if (e->y != glast) auto_stop();
+    card_scroll(-(e->y - glast));
     glast = e->y;
     glance_keep();
-    redraw();
     return;
   }
   if (e->type == TouchEvent_Liftoff) {
@@ -193,14 +221,17 @@ static void touch_handler(const TouchEvent *e, void *ctx) {
   if (e->type == TouchEvent_Touchdown) {
     x0 = e->x; y0 = e->y; ylast = e->y; down = true; s_scrolling = false;
     hold_cancel();
-    if (app.scroll == SCROLL_HOLD || hold_keeps()) s_hold_timer = app_timer_register(SCROLL_HOLD_MS, hold_fire, NULL);
+    bool long_card = card_mode() && app.card_max > 0;  // a slide after the hold scrolls it, whatever the setting
+    if (app.scroll == SCROLL_HOLD || hold_keeps() || long_card) s_hold_timer = app_timer_register(SCROLL_HOLD_MS, hold_fire, NULL);
     return;
   }
   if (e->type == TouchEvent_PositionUpdate && down) {
     if (s_scrolling) {
       // Finger up scrolls the card down (further), like dragging on the phone.
       int d = e->y - ylast;
-      if (app.scroll == SCROLL_HOLD && abs(d) >= SCROLL_STEP_PX) {
+      if (card_mode() && app.card_max > 0) {  // the card is on the watch: scroll it there, never the phone
+        if (d) { auto_stop(); card_scroll(-d); ylast = e->y; s_scrolled = true; }
+      } else if (app.scroll == SCROLL_HOLD && abs(d) >= SCROLL_STEP_PX) {
         send_input(d < 0 ? IN_SCROLL_DOWN : IN_SCROLL_UP);
         ylast = e->y;
         s_scrolled = true;
@@ -225,7 +256,10 @@ static void touch_handler(const TouchEvent *e, void *ctx) {
   if (abs(dx) < 12 && abs(dy) < 12) on_tap();
   else if (abs(dx) >= 30 && abs(dx) > abs(dy)) send_input(dx < 0 ? IN_SWIPE_LEFT : IN_SWIPE_RIGHT);
   else if (abs(dy) >= 30 && abs(dy) > abs(dx)) {
-    if (app.scroll == SCROLL_SWIPE) send_input(dy < 0 ? IN_SCROLL_DOWN : IN_SCROLL_UP);
+    if (app.scroll == SCROLL_SWIPE && card_mode() && app.card_max > 0) {
+      auto_stop();
+      card_scroll(dy < 0 ? 80 : -80);  // a page, less a line or two
+    } else if (app.scroll == SCROLL_SWIPE) send_input(dy < 0 ? IN_SCROLL_DOWN : IN_SCROLL_UP);
     else send_input(dy < 0 ? IN_SWIPE_UP : IN_SWIPE_DOWN);
   }
 }

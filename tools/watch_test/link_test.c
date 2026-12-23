@@ -45,6 +45,7 @@ void tick_timer_service_subscribe(TimeUnits u, void (*f)(struct tm *, TimeUnits)
 void redraw(void) {}
 void tick(struct tm *t, TimeUnits u) {}
 void glance_keep(void) {}
+void autoscroll_start(void) {}
 void apply_inputs(void) {}
 void show_decks(const char *t) {}
 void picture_part(const uint8_t *d, int n) {}

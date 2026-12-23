@@ -50,7 +50,7 @@ Drawn in the Pebble emulator with made-up cards.
 | Down | Undo |
 | Swipe up / right / left / down (Time 2) | Good / Easy / Hard / Again |
 | Double tap (Time 2) | Undo |
-| Hold a finger, then slide (Time 2) | Scrolls a long card |
+| Hold a finger, then slide (Time 2) | Scrolls a long card: on the watch when the card shows there, otherwise on the phone |
 | Hold a finger without sliding (Time 2) | Shows the card on the watch, or hides it |
 | Back | The deck list, then out |
 
@@ -158,7 +158,7 @@ Android warns that accessibility apps get "full control", because in general the
 - Undo, bury, suspend, mark and flags are looked for on AnkiDroid's top bar, then in its ⋮ menu. Menus differ between AnkiDroid versions, so these are less certain than the grades. Showing Undo on the top bar is quicker.
 - Deck names in other alphabets, such as Greek or Russian, are spelled out in Latin letters on the watch, because its own fonts have no others. Japanese ones come out as if they were Chinese. On Android 9 and older they show as empty boxes. The cards themselves are fine.
 - The Android Auto display hasn't been tried in a real car. It and some newer details have only been tested on a computer. Tested on the author's watch and phone: grades, undo, opening by itself, starting from the watch, reviewing with the screen off, and showing the card for a moment.
-- The older Pebbles have no touch screen, so there a long card can't be scrolled on the watch.
+- The older Pebbles have no touch screen. There a long card can only scroll by itself, with "Scroll long cards by themselves" switched on.
 - With the screen off, the last grade is held back so that it can be undone. The cards left follow when you flip the next card.
 
 ## For developers

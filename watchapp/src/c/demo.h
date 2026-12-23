@@ -91,5 +91,9 @@ static void demo(void) {
 #ifdef DEMO_TOAST
   app.toast = DEMO_TOAST;
 #endif
+#ifdef DEMO_AUTOSCROLL   // "Scroll long cards by themselves" on
+  app.display |= DISP_AUTOSCROLL;
+  autoscroll_start();
+#endif
 #endif
 }
