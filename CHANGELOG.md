@@ -200,4 +200,4 @@ Watchapp 0.17.2 (the helper stays 0.17.1).
 
 Watchapp 0.17.3 (the helper stays 0.17.1).
 
-- The Undo mark is thinner and white, and points back, so the card text gets more room.
+- The Undo mark is a thin white arrow pointing back, narrow enough that the card text gets more room.
