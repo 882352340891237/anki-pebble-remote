@@ -274,6 +274,7 @@ Watch app and helper: a review of the whole project for bugs, unclear words and 
 - Watch: a note in the card view takes the place of the bottom line instead of covering half of it. The dot is grey, not red, while waiting for the phone.
 - Watch: changing to a deck with a similar number of cards left no longer counts as cards done in the time to go.
 - "Check pocket mode" is now "Can't do that while locked". With the phone locked, Undo with nothing to undo says so instead of showing as a fault.
+- Helper: "Red flag" can no longer press AnkiDroid's "Redo" instead.
 - Helper: clearer settings page. The privacy text says exactly when AnkiDroid's screen is looked at and where card text goes.
 - Helper: the log no longer loses lines.
 - README about half as long, with each thing said once.

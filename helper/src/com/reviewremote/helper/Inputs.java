@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * The watch inputs, the action each one does, and all the other settings.
  *
- * The watchapp sends only an input number (same numbers as watchapp/src/c/main.c). This class turns
+ * The watchapp sends only an input number (same numbers as watchapp/src/c/app.h). This class turns
  * that into an action (Again, Good, Undo...) using the choices made in MainActivity.
  */
 public final class Inputs {
@@ -82,7 +82,7 @@ public final class Inputs {
         prefs(c).edit().clear().putString("shorthand", mine).apply();
     }
 
-    // Watch buzz settings, a bit mask the watch understands (watchapp main.c VIBE_*).
+    // Watch buzz settings, a bit mask the watch understands (VIBE_* in its app.h).
     public static final int VIBE_CLICK = 1;
     public static final int VIBE_HOLD = 2;
     public static final int VIBE_TOUCH = 4;
@@ -94,7 +94,7 @@ public final class Inputs {
         return prefs(c).getInt("vibes", VIBES_DEFAULT);
     }
 
-    // Watch screen settings, a bit mask (watchapp main.c DISP_*). Default 0 saves battery.
+    // Watch screen settings, a bit mask (DISP_* in its app.h). Default 0 saves battery.
     public static final int DISP_LIGHT = 1;
     public static final int DISP_LIVE = 2;
     // 4 was the quiet screen, up to 0.17.0. Saved settings can still have it.

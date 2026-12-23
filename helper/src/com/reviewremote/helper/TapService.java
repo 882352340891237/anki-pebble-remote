@@ -16,6 +16,7 @@ import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -385,9 +386,7 @@ public class TapService extends AccessibilityService {
     /** True if a visible, greyed-out button is named by the word (text, id, description or tooltip). */
     private static boolean hasDisabled(AccessibilityNodeInfo n, String word) {
         if (n == null || cls(n).contains("WebView")) return false;
-        CharSequence t = n.getText();
-        boolean named = names(n, word) || (t != null && t.toString().toLowerCase(Locale.ROOT).startsWith(word));
-        if (named && n.isVisibleToUser() && !n.isEnabled()) return true;
+        if ((names(n, word) || startsWith(n.getText(), word)) && n.isVisibleToUser() && !n.isEnabled()) return true;
         for (int i = 0; i < n.getChildCount(); i++) {
             if (hasDisabled(n.getChild(i), word)) return true;
         }
@@ -529,14 +528,24 @@ public class TapService extends AccessibilityService {
 
     private static boolean names(AccessibilityNodeInfo n, String word) {
         String id = n.getViewIdResourceName();
-        if (id != null && id.toLowerCase(Locale.ROOT).contains(word)) return true;
-        CharSequence d = n.getContentDescription();
-        if (d != null && d.toString().toLowerCase(Locale.ROOT).startsWith(word)) return true;
-        if (Build.VERSION.SDK_INT >= 28) {
-            CharSequence t = n.getTooltipText();
-            if (t != null && t.toString().toLowerCase(Locale.ROOT).startsWith(word)) return true;
-        }
-        return false;
+        if (id != null && idHas(id, word)) return true;
+        return startsWith(n.getContentDescription(), word)
+                || Build.VERSION.SDK_INT >= 28 && startsWith(n.getTooltipText(), word);
+    }
+
+    /** Whether a label begins with these words (in lower case). Whole words: "red" isn't "Redo". */
+    static boolean startsWith(CharSequence label, String words) {
+        if (label == null) return false;
+        String l = label.toString().trim().toLowerCase(Locale.ROOT);
+        if (!l.startsWith(words)) return false;
+        String rest = l.substring(words.length());
+        return rest.isEmpty() || !Character.isLetter(rest.charAt(0)) || rest.equals("s");
+    }
+
+    /** Whether the word is one of those in a view's id, such as "undo" in "id/action_undo" or "id/undoButton". */
+    static boolean idHas(String id, String word) {
+        String words = id.substring(id.lastIndexOf('/') + 1).replaceAll("(?<=[a-z])(?=[A-Z])", "_").toLowerCase(Locale.ROOT);
+        return Arrays.asList(words.split("[^a-z]+")).contains(word);
     }
 
     /** Lists clickable things near the top of the screen (id / description / tooltip). */
@@ -574,8 +583,7 @@ public class TapService extends AccessibilityService {
         Rect r = new Rect();
         for (AccessibilityNodeInfo n : found) {
             if (!n.isVisibleToUser()) continue;
-            CharSequence t = n.getText() != null ? n.getText() : n.getContentDescription();
-            if (t == null || !t.toString().trim().toLowerCase(Locale.ROOT).startsWith(w)) continue;
+            if (!startsWith(n.getText() != null ? n.getText() : n.getContentDescription(), w)) continue;
             AccessibilityNodeInfo c = n;
             for (int up = 0; c != null && !c.isClickable() && up < 4; up++) c = c.getParent();
             if (c == null || !c.isClickable() || !c.isEnabled()) continue;

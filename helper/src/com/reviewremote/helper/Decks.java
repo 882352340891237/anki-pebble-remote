@@ -24,6 +24,8 @@ final class Decks {
     static final String TEST_DECK = "Pocket Test";
     private static final Uri ALL = Uri.parse("content://com.ichi2.anki.flashcards/decks");
     private static final long KEEP_MS = 10 * 60 * 1000;
+    /** Notes looked at in {@link #check}. */
+    private static final int SAMPLE = 80;
 
     private static final Map<String, String> names = new HashMap<>();
     private static long loaded;
@@ -104,8 +106,9 @@ final class Decks {
     }
 
     /**
-     * Words a sample of a deck's cards, and returns what is wrong with them, or null. That tells how many need their picture, and teaches
-     * {@link Scripts} which side is in which language before the first review.
+     * Words a sample of a deck's cards, and returns what is wrong with them, or null. That tells how
+     * many need their picture, and teaches {@link Scripts} which side is in which language before the
+     * first review.
      */
     static String check(Context c, String deck) {
         List<String> notes = new ArrayList<>(), kinds = new ArrayList<>();
@@ -144,6 +147,4 @@ final class Decks {
         return "✗ " + deck + ": " + Math.round(100f * pictures / cards)
                 + "% of the cards can't be read without their picture. Better left off.";
     }
-
-    private static final int SAMPLE = 80;
 }

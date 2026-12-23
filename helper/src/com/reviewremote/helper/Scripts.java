@@ -100,12 +100,12 @@ final class Scripts {
         Uri uri = Uri.parse(ROOT + "notes/" + card.note + "/cards/" + card.ord);
         String[] f = row(c, uri, "question_simple", "answer_pure", "deck_id", "original_deck_id");
         if (f == null) return null;
-        String deck = Decks.name(c, f[3] != null && !f[3].equals("0") ? f[3] : f[2]);
+        String home = home(f[2], f[3]), deck = Decks.name(c, home);
         if (deck == null || !Decks.isOn(c, deck)) return null;
         String[] note = row(c, Uri.parse(ROOT + "notes/" + card.note), "mid", "flds");
         Said s = word(c, card, f[0], f[1], deck, note == null ? "0" : note[0]);
         if (s.questionSound || s.answerSound) {
-            if (!Decks.autoplay(c, f[3] != null && !f[3].equals("0") ? f[3] : f[2])) s.questionSound = s.answerSound = false;
+            if (!Decks.autoplay(c, home)) s.questionSound = s.answerSound = false;
             // The card's text has the same sign for both kinds. A recording is a file named in the note.
             s.speech = note != null && note[1] != null && !note[1].contains("[sound:")
                     && !f[0].contains("[sound:") && !f[1].contains("[sound:");
@@ -113,15 +113,20 @@ final class Scripts {
         return s;
     }
 
-    /** Any card as plain text: {last part of its deck's name, question, answer}, or null. */
+    /** Any card as plain text: {its deck (see path), question, answer}, or null. */
     static synchronized String[] plain(Context c, Pocket.Card card) {
         String[] f = row(c, Uri.parse(ROOT + "notes/" + card.note + "/cards/" + card.ord),
                 "question_simple", "answer_pure", "deck_id", "original_deck_id");
         if (f == null) return null;
-        String deck = Decks.name(c, f[3] != null && !f[3].equals("0") ? f[3] : f[2]);
+        String deck = Decks.name(c, home(f[2], f[3]));
         String[] note = row(c, Uri.parse(ROOT + "notes/" + card.note), "mid");
         String[] t = Wording.plain(f[0], f[1], labels(c, note == null ? "0" : note[0], card.ord));
         return new String[] {path(deck == null ? "" : deck), t[0], t[1]};
+    }
+
+    /** The deck a card belongs to, also while it is lent to a filtered deck. */
+    private static String home(String deck, String original) {
+        return original != null && !original.equals("0") ? original : deck;
     }
 
     /** The deck's full name, without its outer parents if it is too long for the watch. */

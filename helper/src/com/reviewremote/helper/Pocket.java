@@ -258,8 +258,7 @@ final class Pocket {
         PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ReviewRemote:explain").acquire(15 * 1000);
         if (explainer != null) explainer.shutdown();
-        final TextToSpeech[] mine = new TextToSpeech[1];
-        mine[0] = new TextToSpeech(context, new TextToSpeech.OnInitListener() {
+        explainer = new TextToSpeech(context, new TextToSpeech.OnInitListener() {
             @Override
             public void onInit(int status) {
                 synchronized (Pocket.this) {
@@ -269,7 +268,6 @@ final class Pocket {
                 }
             }
         });
-        explainer = mine[0];
     }
 
     private boolean why(String reason) {
@@ -944,14 +942,12 @@ final class Pocket {
     private void startVoice() {
         ttsReady = false;
         stressed = false;
-        final TextToSpeech[] mine = new TextToSpeech[1];
-        mine[0] = new TextToSpeech(context, new TextToSpeech.OnInitListener() {
+        tts = new TextToSpeech(context, new TextToSpeech.OnInitListener() {
             @Override
             public void onInit(int status) {
                 voiceReady(status);
             }
         });
-        tts = mine[0];
         tts.setAudioAttributes(attributes());
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override
@@ -983,11 +979,11 @@ final class Pocket {
     }
 
     private synchronized void voiceReady(int status) {
-        if (tts == null) return;
         if (status != TextToSpeech.SUCCESS) {
             why("the phone's text-to-speech voice didn't start");
             return;
         }
+        if (tts == null) return;
         ttsReady = true;
         if (waiting != null) {
             String s = waiting;
