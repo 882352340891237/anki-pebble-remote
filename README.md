@@ -1,10 +1,17 @@
 # Anki Pebble Remote
 
-Use a Pebble watch as a hands-free remote for **AnkiDroid** reviews: the card stays on your phone screen, and the watch's buttons, swipes and taps grade it. Made for reviewing hands-free, so I can review on a treadmill without my 8BitDo controller, or even with multi-language TTS while my phone screen is off and I'm walking.
+Hands-free **AnkiDroid** reviews with a Pebble watch. This started as a remote and is now much more. Made for reviewing hands-free, so the author can review on a treadmill without their 8BitDo controller, or even with multi-language TTS while their phone screen is off and they're walking.
+
+- **Grade from the watch** with its buttons, swipes and taps, while the card stays on your phone.
+- **See the card on the watch**, for a moment or for the whole review, and pick the next deck there.
+- **Have your cards read aloud**, each part in its own language. Use it for [any language](#use-it-for-any-language) you're learning. Nothing is added to your cards.
+- **Bring your own text-to-speech.** It speaks with whichever engine and voices your phone is set to, so install the one you like best.
+- **Review with the phone's screen off.** The phone reads from your pocket and the watch grades.
+- **See and hear your cards in Android Auto**, beside the map.
 
 ![Review Remote on a Pebble Time 2](screenshots/emery-ready.png)
 
-You need an Android phone (Android 8 or newer) with AnkiDroid set to English. The apps are called **Review Remote** on the watch and the phone. I've only tested it on my own Pebble Time 2 and phone, and it isn't on the Pebble app store yet. See [Limits](#limits) for what I haven't tried.
+You need an Android phone (Android 8 or newer) with AnkiDroid set to English. The apps are called **Review Remote** on the watch and the phone. The author has only tested it on their own Pebble Time 2 and phone, and it isn't on the Pebble app store yet. See [Limits](#limits).
 
 ## Download
 
@@ -12,8 +19,8 @@ You need two files, both downloaded **on your Android phone**:
 
 | File | What it is |
 |---|---|
-| **[Phone app (.apk)](https://github.com/882352340891237/anki-pebble-remote/raw/main/release/anki-pebble-remote-helper.apk)** | The helper that presses AnkiDroid's buttons |
-| **[Watch app (.pbw)](https://github.com/882352340891237/anki-pebble-remote/raw/main/release/anki-pebble-remote.pbw)** | The remote on your Pebble |
+| **[Phone app (.apk)](https://github.com/882352340891237/anki-pebble-remote/raw/main/release/anki-pebble-remote-helper.apk)** | The helper: presses AnkiDroid's buttons, reads aloud, and holds all the settings |
+| **[Watch app (.pbw)](https://github.com/882352340891237/anki-pebble-remote/raw/main/release/anki-pebble-remote.pbw)** | Review Remote for your Pebble |
 
 1. Tap the **.apk** and install it. If Android asks, allow installing apps from your browser or file manager.
 2. Tap the **.pbw** and open it with the **Pebble** app, which puts it on your watch.
@@ -24,7 +31,7 @@ If Android says the setting is **restricted**, go to Settings > Apps > Review Re
 
 ## Make your own version
 
-If you want to use this, I'd point an AI coding tool (such as Claude) at this repository and have it make your own version, built around how *you* review: with the buttons on Bluetooth headphones, another watch, other gestures, or AnkiDroid in another language. That's how I made this one, and [AGENTS.md](AGENTS.md) explains the code to such tools. You're welcome to use the builds here as they are, too.
+If you want to use this, the author suggests pointing an AI coding tool (such as Claude) at this repository and having it make your own version, built around how *you* review: with the buttons on Bluetooth headphones, another watch, other gestures, or AnkiDroid in another language. That's how this one was made, and [AGENTS.md](AGENTS.md) explains the code to such tools. You're welcome to use the builds here as they are, too.
 
 ## See it in action
 
@@ -32,7 +39,7 @@ Drawn in the Pebble emulator with made-up cards.
 
 | Pick a deck and review | Grade from the buttons | Hold to keep the card showing |
 | :---: | :---: | :---: |
-| <img src="docs/demos/pick-a-deck.gif" width="200" alt="Opening the Spanish deck, choosing Vocab, then a card with its answer"> | <img src="docs/demos/grade-from-the-watch.gif" width="200" alt="The review screen lighting up Good, Again and Undo as each button is pressed"> | <img src="docs/demos/keep-the-card-showing.gif" width="200" alt="Holding a finger on the screen switches the card view off and back on"> |
+| <img src="docs/demos/pick-a-deck.gif" width="200" alt="Opening a deck, choosing one inside it, then a card with its answer"> | <img src="docs/demos/grade-from-the-watch.gif" width="200" alt="The review screen lighting up Good, Again and Undo as each button is pressed"> | <img src="docs/demos/keep-the-card-showing.gif" width="200" alt="Holding a finger on the screen switches the card view off and back on"> |
 
 ## Controls
 
@@ -53,23 +60,49 @@ In the helper you can change what every button, hold, swipe and tap does, and sw
 
 If a press doesn't work, the watch buzzes twice and says why.
 
-## What else it does
+## More about each part
 
-**On the watch.** A big clock, the new, learning and review cards left, the time spent, and a guess at the time to go from your pace. The remote opens when you start a review and closes when you leave AnkiDroid. Buzzes, backlight, and when it opens and closes are all settings.
+**The watch.** It shows a big clock, the new, learning and review cards left, the time spent, and a guess at the time to go from your pace. It opens when you start a review and closes when you leave AnkiDroid. Buzzes, backlight, and when it opens and closes are all settings.
 
-**Start from the watch.** With no review open, the watch lists the decks with cards due. Pick one and it opens in AnkiDroid. With the phone locked, decks that are read aloud start by ear, and the others are grey.
+**Picking a deck.** With no review open, the watch lists the decks with cards due. Pick one and it opens in AnkiDroid. With the phone locked, decks that are read aloud start by ear, and the others are grey.
 
-**See the card on the watch.** For a moment with Show card, for as long as you like by holding a finger, or always. Text only, as big as fits.
+**The card on the watch.** For a moment with Show card, for as long as you like by holding a finger, or always. Text only, as big as fits.
 
-**Read cards aloud.** The phone reads the decks you choose, with the screen on or off, and you grade with the watch.
-- Each part is read in its own language, going by the deck's name and the text. Nothing is added to your cards.
+**Reading aloud.** You choose the decks.
+- To set it up, tap **Allow access to AnkiDroid's cards** in the helper, then **Choose decks**. **Test voice and check setup** says what's missing.
 - Word kinds, hints in brackets, cloze gaps, abbreviations and simple formulas are put into words. If you use signs of your own, tell it once what they mean under **My shorthand**.
 - When several meanings are listed, the one in brackets, bold or underlined is stressed. Empty brackets, as in "great, famous ()", are read as "dissimilar word". Both can be changed.
 - It can say what each press did, and it plays near-silence first so that cars and Bluetooth speakers don't cut off the first word.
 - It can replace AnkiDroid's own text-to-speech. For recordings, turn on "Don't play audio automatically" in AnkiDroid's deck options.
-- To set it up, tap **Allow access to AnkiDroid's cards** in the helper, then **Choose decks**. **Test voice and check setup** says what's missing.
+- With the screen on it follows AnkiDroid, so it should also read along when you grade with a finger, or with a controller set up in AnkiDroid.
 
-**Android Auto (I haven't tried it in a car yet).** Shows the card beside the map. The helper explains how to turn it on.
+**Screen off.** Turn the screen off during a review with Review Remote open on the watch, and it carries on by ear. Unlock the phone to go back to AnkiDroid.
+
+**Android Auto.** The card shows as big text where a music app has its cover, or as the song title. Pause stops the reading and play carries on. It's off until you turn it on in the helper, which explains the steps.
+
+## Use it for any language
+
+A deck that mixes English with another language, such as Swedish, Korean or Polish, can be read with the right voice for each part. There's no recording to make and no field to fill in. The phone works it out each time a card comes up:
+
+1. **It cleans up the card.** Pictures, hidden text, labels that are on every card, and notes below a line are left out. Abbreviations and symbols become words.
+2. **It works out the deck's language** from the deck's name. "Swedish::Food" is Swedish. Nearly every language works by its English name, and many also by their own ("Deutsch", "Italiano").
+3. **It splits each side into parts**: lines, sentences, and text in brackets.
+4. **It gives each part a language.** Other alphabets (Japanese, Chinese, Korean, Cyrillic, Greek, Arabic, Hebrew, Hindi and Thai) are recognised in any deck. For the rest it looks the words up in an English word list. In a Swedish deck, "bread" is in the list, so it's English, and "bröd" isn't, so it's Swedish.
+5. **It settles the unclear ones.** A word such as "hotel" could be either. It remembers which language each side of that kind of card usually is, and goes by that.
+6. **It passes each part to the phone's text-to-speech** with its language, and the phone switches voices in between.
+
+**The voices are yours.** The helper has none of its own. It uses the engine chosen under **Text-to-speech** in Android's settings, so you can install any engine you like, pick its voices and set its speed there. There's no place in the helper for an API key. A paid online voice works if an app offers it to Android as a text-to-speech engine, and its key goes in that app.
+
+**Without internet** the helper works as usual, because it never goes online itself. The voices need to be ones that are downloaded to the phone. If there is no voice for a language, those parts are read with the English one.
+
+**To set up a new language:**
+
+1. In Android's Text-to-speech settings, install a voice for it.
+2. Put the language's English name in the deck's name, or in that of a deck above it, such as "Swedish" or "Languages::Swedish".
+3. Tick the deck under **Choose decks** in the helper.
+4. Tap **Test voice and check setup**. It tries the voice of every language in your deck names.
+
+**What it can't do yet:** one side of the cards has to be English, because telling languages apart relies on the English word list. A deck between two other languages, such as German and Italian, won't be split properly. Each deck has one language besides English, not counting the other alphabets.
 
 ## How it works
 
@@ -94,7 +127,7 @@ Android warns that accessibility apps get "full control", because in general the
 
 - Button presses need AnkiDroid's review screen in front. With the screen off, only decks that are read aloud can be reviewed, and flags, marks and whole-note actions aren't available.
 - Undo, bury, suspend, mark and flags are looked for on AnkiDroid's top bar, then in its ⋮ menu. Menus differ between AnkiDroid versions, so these are less certain than the grades. Showing Undo on the top bar is quicker.
-- I've tested grades, undo, opening by itself, starting from the watch, reviewing with the screen off and the card glance on my watch and phone. Android Auto and some newer details have only been tested on a computer.
+- The Android Auto display hasn't been tried in a real car. It and some newer details have only been tested on a computer. Tested on the author's watch and phone: grades, undo, opening by itself, starting from the watch, reviewing with the screen off, and showing the card for a moment.
 - The older Pebbles have no touch screen, so there a long card can't be scrolled on the watch.
 - With the screen off, the last grade is held back so that it can be undone. The cards left follow when you flip the next card.
 
@@ -106,7 +139,7 @@ Android warns that accessibility apps get "full control", because in general the
 
 ## Made with Claude
 
-I vibe coded this with Claude (Anthropic's AI model). I said what I wanted, tested it on my watch and phone, and gave feedback. Claude did the research and wrote the code and these docs. Read the code with that in mind.
+The author vibe coded this with Claude (Anthropic's AI model): they said what they wanted, tested it on their watch and phone, and gave feedback. Claude did the research and wrote the code and these docs. Read the code with that in mind.
 
 ## Licence and credits
 
