@@ -291,17 +291,20 @@ public class SettingsActivity extends Page {
     // ------------------------------------------------------------------ Android Auto
 
     private void car() {
-        final int[] modes = {CarDisplay.PICTURE, CarDisplay.TITLE, CarDisplay.OFF};  // the order here
-        int now = CarDisplay.mode(this);
+        final int[] modes = {CarDisplay.PICTURE, CarDisplay.TITLE, CarDisplay.BOTH, CarDisplay.OFF};  // the order here
+        int now = CarDisplay.mode(this), at = modes.length - 1;
+        for (int i = 0; i < modes.length; i++) if (modes[i] == now) at = i;
         choices("Show the card beside the map", new String[] {"Big text\nAs big as fits, where a song's cover would be",
-                "Song title\nWhere a song's name would be", "Off"},
-                now == modes[0] ? 0 : now == modes[1] ? 1 : 2, new Picked() {
+                "Song title\nWhere a song's name would be: one line, but never faded",
+                "Both\nBig text, and the words in the song title too", "Off"},
+                at, new Picked() {
             @Override
             public void picked(int index) {
                 CarDisplay.setMode(SettingsActivity.this, modes[index]);
             }
         });
-        note("This is still a test. You grade with the watch as always. Pause stops the reading, and play carries on.");
+        note("This is still a test. You grade with the watch as always. Pause stops the reading, and play carries on. "
+                + "Android Auto fades the big text in some cars; the song title isn't faded.");
         card("Do this once on the phone", "1. Open Android Auto's settings and tap Version, then tap \"Version and permission info\" "
                 + "ten times and choose OK.\n2. In the menu at the top, open Developer settings and tick Unknown sources.\n"
                 + "3. Connect the car again and open Hands-free Review on its screen.\n\nIf it isn't there, look under Customize "

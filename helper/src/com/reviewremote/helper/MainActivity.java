@@ -65,7 +65,7 @@ public class MainActivity extends Page {
         voice.set(!muted);  // also when the tile changed it
         voice.below(muted ? "Off: nothing is read aloud, and music plays on. Decks ticked for the watch still work."
                 : "On for the decks you chose. Also a quick settings tile.");
-        car.below(new String[] {"Off", "Shows the card in big text", "Shows the card as a song title"}[CarDisplay.mode(this)]);
+        car.below(new String[] {"Off", "Shows the card in big text", "Shows the card as a song title", "Shows the card in big text and as a song title"}[CarDisplay.mode(this)]);
     }
 
     private String action(int input) {

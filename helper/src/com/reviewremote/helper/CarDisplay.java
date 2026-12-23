@@ -36,7 +36,8 @@ import java.util.concurrent.Executors;
  */
 public class CarDisplay extends MediaBrowserService {
     /** The setting: off, the card's text as a picture, or as a song's title. */
-    static final int OFF = 0, PICTURE = 1, TITLE = 2;
+    /** BOTH = the big picture and the card's words in the title line too. Stored values never change. */
+    static final int OFF = 0, PICTURE = 1, TITLE = 2, BOTH = 3;
 
     /** Where Android Auto says whether it is connected (what androidx.car.app's CarConnection reads). */
     private static final Uri CONNECTION = Uri.parse("content://androidx.car.app.connection");
@@ -208,6 +209,7 @@ public class CarDisplay extends MediaBrowserService {
         } else {
             title = oneLine(answer.isEmpty() ? question : answer);
             below = answer.isEmpty() ? deck : oneLine(question);
+            if (mode(app) == BOTH) m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CardPicture.draw(question, answer));
         }
         return m.putString(MediaMetadata.METADATA_KEY_MEDIA_ID, REVIEW)
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)

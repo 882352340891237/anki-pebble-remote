@@ -361,3 +361,9 @@ Watch app and helper 0.24.0. Install both together, over the old ones.
 Helper only; the watch app stays 0.24.0.
 
 - Android Auto, picture view: the words stay in a narrow column in the middle and above the car's own title, so a car that shows the picture in a tall card no longer cuts them off. Longer cards wrap and get smaller to fit; words are only split when one word alone is too wide. Black background, the heaviest letters and a dark edge, for contrast when the car darkens the picture.
+
+## 0.25.1 (24 December 2026)
+
+Helper only; the watch app stays 0.24.0.
+
+- Android Auto: a third choice, Both: the big text, and the card's words in the song title too. Android Auto fades the big text in some cars, and the song title isn't faded. The choice you had stays as it was.
