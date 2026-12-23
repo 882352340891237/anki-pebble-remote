@@ -24,7 +24,7 @@ You need two files, both downloaded **on your Android phone**:
 
 1. Tap the **.apk** and install it. If Android asks, allow installing apps from your browser or file manager.
 2. Tap the **.pbw** and open it with the **Pebble** app, which puts it on your watch.
-3. Open **Review Remote** on the phone and tap the box at the top until it says **Ready**. The main step is turning on **Review Remote taps** in Android's Accessibility settings (sometimes under "Installed apps" or "Downloaded apps").
+3. Open **Review Remote** on the phone and tap the box at the top and fix what it lists, until it says **Ready**. The main step is turning on **Review Remote taps** in Android's Accessibility settings (sometimes under "Installed apps" or "Downloaded apps").
 4. Start a review in AnkiDroid. The remote opens on your watch by itself.
 
 If Android says the setting is **restricted**, go to Settings > Apps > Review Remote, tap ⋮ and choose **Allow restricted settings**. Android does this for apps from outside the Play Store. It also helps to turn on **Keep screen on** in AnkiDroid's Reviewing settings.
