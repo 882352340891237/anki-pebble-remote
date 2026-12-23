@@ -80,12 +80,41 @@ static char s_deck_name[48];
 static char s_decks_buf[1024];
 static char *s_deck_line[MAX_DECKS];
 static uint8_t s_deck_depth[MAX_DECKS];
+static bool s_deck_grey[MAX_DECKS];  // "g" before the depth: can't start now (phone locked, not read aloud)
+static bool s_deck_open[MAX_DECKS];  // the tree starts collapsed; Select opens a parent, again starts it
 static int s_deck_count, s_deck_sel, s_deck_top;
 static bool s_deck_list;           // the deck list is showing
 
 // Review on the watch (DISP_CARDS): while a review is open the card is the screen, sent by the
 // helper after every change. Back hides it until the remote is opened again; a tap shows it again.
 static bool s_card_hidden;
+
+// Keeping the card showing without DISP_CARDS: a hold on the screen (no slide) turns it on or off,
+// and a review started from the watch starts with it on. The watch tells the helper with inputs
+// 17 (on) and 18 (off) so it sends every card; the helper forgets it when the remote closes.
+#define IN_FOLLOW_ON 17
+#define IN_FOLLOW_OFF 18
+static bool s_follow;
+static bool s_follow_pending;      // turn it on once the review started from the watch opens
+static bool s_follow_told;         // the helper has heard 17 since this launch (it forgets on open/close)
+#define PERSIST_FOLLOW 108
+
+static void send_input(int input);
+static void buzz(int pulses);
+// A short note after the toggle, so it's clear which way it went.
+static const char *s_toast;
+static AppTimer *s_toast_timer;
+static void toast_end(void *d) { s_toast_timer = NULL; s_toast = NULL; layer_mark_dirty(s_canvas); }
+static void follow_set(bool on) {
+  s_follow = on;
+  s_card_hidden = !on;
+  s_follow_told = on;
+  send_input(on ? IN_FOLLOW_ON : IN_FOLLOW_OFF);
+  buzz(1);
+  s_toast = on ? "Card stays on" : "Card stays off";
+  if (s_toast_timer) app_timer_cancel(s_toast_timer);
+  s_toast_timer = app_timer_register(1500, toast_end, NULL);
+}
 
 // Session kept across a quick close and reopen.
 #define PERSIST_LEFT_AT 104
@@ -98,7 +127,9 @@ static int s_scroll = SCROLL_HOLD;
 static int s_vibe_level = 1;       // 0 light, 1 medium, 2 strong (set in the helper)
 // Display settings (bit mask, set in the helper). Default 0 saves battery: no backlight on presses,
 // and the screen only redraws when something happens (no ticking seconds).
-enum { DISP_LIGHT = 1, DISP_LIVE = 2, DISP_QUIET = 4, DISP_CARDS = 8 };
+enum { DISP_LIGHT = 1, DISP_LIVE = 2, DISP_QUIET = 4, DISP_CARDS = 8,
+       DISP_HOLD_KEEP = 16,    // a hold on the screen (no slide) keeps the card showing, or stops it
+       DISP_START_KEEP = 32 }; // a review started from the watch starts with the card showing
 // Quiet screen (DISP_QUIET): presses don't change the screen while it's dark. A tap on the screen
 // wakes it (backlight on) and shows the latest; the screen then follows presses for WAKE_MS.
 #define WAKE_MS 6000
@@ -279,7 +310,10 @@ static void show_decks(const char *text) {
     char *nl = strchr(p, '\n');
     if (nl) *nl = '\0';
     char *tab = strchr(p, '\t');
-    s_deck_depth[s_deck_count] = tab ? (uint8_t)atoi(p) : 0;
+    bool grey = *p == 'g';
+    s_deck_grey[s_deck_count] = grey;
+    s_deck_open[s_deck_count] = false;
+    s_deck_depth[s_deck_count] = tab ? (uint8_t)atoi(grey ? p + 1 : p) : 0;
     s_deck_line[s_deck_count++] = tab ? tab + 1 : p;
     if (!nl) break;
     p = nl + 1;
@@ -298,7 +332,7 @@ static void inbox_received(DictionaryIterator *it, void *ctx) {
     if (a && a->type == TUPLE_CSTRING) strncpy(s_card_a, a->value->cstring, sizeof(s_card_a) - 1);
     if (g && g->type == TUPLE_CSTRING) strncpy(s_card_tag, g->value->cstring, sizeof(s_card_tag) - 1);
     s_glance_y = 0;
-    if (!((s_display & DISP_CARDS) && s_review_open && !s_card_hidden)) {
+    if (!(((s_display & DISP_CARDS) || s_follow) && s_review_open && !s_card_hidden)) {
       s_glance = true;  // card mode shows it anyway; otherwise it's a glance
       glance_keep();
     }
@@ -318,8 +352,15 @@ static void inbox_received(DictionaryIterator *it, void *ctx) {
   t = dict_find(it, MESSAGE_KEY_REVIEW_OPEN);
   if (t) {
     bool open = t->value->int32 != 0;
-    if (open && !s_review_open) { s_deck_list = false; s_card_q[0] = '\0'; }
+    if (open && !s_review_open) {
+      s_deck_list = false;
+      s_card_q[0] = '\0';
+      if (s_follow_pending) { s_follow = true; s_card_hidden = false; s_follow_told = false; }
+      s_follow_pending = false;
+    }
+    if (!open) s_follow = false;
     s_review_open = open;
+    if (open && s_follow && !s_follow_told) { s_follow_told = true; send_input(IN_FOLLOW_ON); }
   }
   t = dict_find(it, MESSAGE_KEY_DECK_NAME);
   if (t && t->type == TUPLE_CSTRING) strncpy(s_deck_name, t->value->cstring, sizeof(s_deck_name) - 1);
@@ -331,7 +372,10 @@ static void inbox_received(DictionaryIterator *it, void *ctx) {
   t = dict_find(it, MESSAGE_KEY_SCROLL);
   if (t) { s_scroll = t->value->int32; persist_write_int(PERSIST_SCROLL, s_scroll); }
   t = dict_find(it, MESSAGE_KEY_STATUS);
-  if (t) s_status = t->value->int32;
+  if (t) {
+    s_status = t->value->int32;
+    if (s_status == ST_UNLOCK || s_status == ST_NO_DECK || s_status == ST_NONE_DUE) s_follow_pending = false;
+  }
   for (int i = 0; i < N_INPUTS; i++) {
     t = dict_find(it, MESSAGE_KEY_LABEL0 + i);
     if (t && t->type == TUPLE_CSTRING) {
@@ -360,11 +404,55 @@ static void glance_keep(void) {
 
 static bool start_screen(void) { return s_heard && !s_review_open && !s_glance; }
 static bool card_mode(void) {
-  return (s_display & DISP_CARDS) && s_review_open && !s_card_hidden && s_card_q[0] && !s_glance;
+  return ((s_display & DISP_CARDS) || s_follow) && s_review_open && !s_card_hidden && s_card_q[0] && !s_glance;
+}
+
+static bool deck_has_kids(int n) { return n + 1 < s_deck_count && s_deck_depth[n + 1] > s_deck_depth[n]; }
+
+// A line shows when every deck above it in the tree is open.
+static bool deck_shown(int n) {
+  int d = s_deck_depth[n];
+  for (int i = n - 1; i >= 0 && d > 0; i--) {
+    if (s_deck_depth[i] < d) {
+      if (!s_deck_open[i]) return false;
+      d = s_deck_depth[i];
+    }
+  }
+  return true;
+}
+
+static int deck_parent(int n) {
+  for (int i = n - 1; i >= 0; i--) if (s_deck_depth[i] < s_deck_depth[n]) return i;
+  return -1;
 }
 
 static void deck_move(int d) {
-  s_deck_sel = (s_deck_sel + d + s_deck_count) % s_deck_count;
+  int n = s_deck_sel;
+  for (int i = 0; i < s_deck_count; i++) {
+    n = (n + d + s_deck_count) % s_deck_count;
+    if (deck_shown(n)) break;
+  }
+  s_deck_sel = n;
+  layer_mark_dirty(s_canvas);
+}
+
+// Select: a closed parent opens; anything else starts.
+static void deck_select(void) {
+  int n = s_deck_sel;
+  if (deck_has_kids(n) && !s_deck_open[n]) { s_deck_open[n] = true; layer_mark_dirty(s_canvas); return; }
+  s_deck_list = false;
+  if ((s_display & DISP_START_KEEP)) s_follow_pending = true;
+  send_input(START_DECK_BASE + n);
+  layer_mark_dirty(s_canvas);
+}
+
+// Back: closes the open parent the selection is in, then the list.
+static void deck_back(void) {
+  int n = s_deck_sel;
+  if (deck_has_kids(n) && s_deck_open[n]) { s_deck_open[n] = false; layer_mark_dirty(s_canvas); return; }
+  int p = deck_parent(n);
+  if (p >= 0) { s_deck_open[p] = false; s_deck_sel = p; layer_mark_dirty(s_canvas); return; }
+  s_deck_list = false;
   layer_mark_dirty(s_canvas);
 }
 
@@ -375,8 +463,12 @@ static void up_click(ClickRecognizerRef r, void *c) {
   glance_close(); send_input(IN_UP);
 }
 static void select_click(ClickRecognizerRef r, void *c) {
-  if (s_deck_list) { s_deck_list = false; send_input(START_DECK_BASE + s_deck_sel); layer_mark_dirty(s_canvas); return; }
-  if (start_screen()) { send_input(IN_START); return; }
+  if (s_deck_list) { deck_select(); return; }
+  if (start_screen()) {
+    if ((s_display & DISP_START_KEEP)) s_follow_pending = true;
+    send_input(IN_START);
+    return;
+  }
   glance_close(); send_input(IN_SELECT);
 }
 static void down_click(ClickRecognizerRef r, void *c) {
@@ -385,7 +477,7 @@ static void down_click(ClickRecognizerRef r, void *c) {
   glance_close(); send_input(IN_DOWN);
 }
 static void back_click(ClickRecognizerRef r, void *c) {
-  if (s_deck_list) { s_deck_list = false; layer_mark_dirty(s_canvas); }
+  if (s_deck_list) deck_back();
   else if (s_glance) glance_close();
   else if (card_mode()) { s_card_hidden = true; layer_mark_dirty(s_canvas); }
   else window_stack_pop(true);
@@ -437,11 +529,14 @@ static void on_tap(void) {
 
 // Hold-to-scroll: the finger has stayed put long enough, so buzz and turn the slide into scrolling.
 static AppTimer *s_hold_timer;
-static bool s_scrolling;
+static bool s_scrolling;            // the hold has fired: a slide now scrolls, a lift toggles the card
+static bool s_scrolled;            // ... and the finger has scrolled since
+static bool hold_keeps(void) { return (s_display & DISP_HOLD_KEEP) && s_review_open; }
 static void hold_fire(void *data) {
   s_hold_timer = NULL;
   s_scrolling = true;
-  buzz(1);  // always: it's the cue that the slide now scrolls
+  s_scrolled = false;
+  buzz(1);  // always: it's the cue that the hold took
 }
 
 static void hold_cancel(void) {
@@ -453,7 +548,12 @@ static void hold_cancel(void) {
 static void glance_touch(const TouchEvent *e) {
   static int16_t gx0, gy0, glast;
   static bool gdown;
-  if (e->type == TouchEvent_Touchdown) { gx0 = e->x; gy0 = e->y; glast = e->y; gdown = true; return; }
+  static uint64_t gt0;
+  if (e->type == TouchEvent_Touchdown) {
+    gx0 = e->x; gy0 = e->y; glast = e->y; gdown = true;
+    time_t sec; uint16_t ms; time_ms(&sec, &ms); gt0 = (uint64_t)sec * 1000 + ms;
+    return;
+  }
   if (!gdown) return;
   if (e->type == TouchEvent_PositionUpdate) {
     int y = s_glance_y - (e->y - glast);
@@ -465,7 +565,12 @@ static void glance_touch(const TouchEvent *e) {
   }
   if (e->type == TouchEvent_Liftoff) {
     gdown = false;
-    if (abs(e->x - gx0) < 12 && abs(e->y - gy0) < 12) glance_close();
+    if (abs(e->x - gx0) < 12 && abs(e->y - gy0) < 12) {
+      time_t sec; uint16_t ms; time_ms(&sec, &ms);
+      bool held = (uint64_t)sec * 1000 + ms - gt0 >= SCROLL_HOLD_MS;
+      glance_close();
+      if (held && hold_keeps()) { follow_set(true); layer_mark_dirty(s_canvas); }  // keep it showing
+    }
   }
 }
 
@@ -485,16 +590,17 @@ static void touch_handler(const TouchEvent *e, void *ctx) {
   if (e->type == TouchEvent_Touchdown) {
     x0 = e->x; y0 = e->y; ylast = e->y; down = true; s_scrolling = false;
     hold_cancel();
-    if (s_scroll == SCROLL_HOLD) s_hold_timer = app_timer_register(SCROLL_HOLD_MS, hold_fire, NULL);
+    if (s_scroll == SCROLL_HOLD || hold_keeps()) s_hold_timer = app_timer_register(SCROLL_HOLD_MS, hold_fire, NULL);
     return;
   }
   if (e->type == TouchEvent_PositionUpdate && down) {
     if (s_scrolling) {
       // Finger up scrolls the card down (further), like dragging on the phone.
       int d = e->y - ylast;
-      if (abs(d) >= SCROLL_STEP_PX) {
+      if (s_scroll == SCROLL_HOLD && abs(d) >= SCROLL_STEP_PX) {
         send_input(d < 0 ? IN_SCROLL_DOWN : IN_SCROLL_UP);
         ylast = e->y;
+        s_scrolled = true;
       }
     } else if (s_hold_timer && (abs(e->x - x0) > 10 || abs(e->y - y0) > 10)) {
       hold_cancel();  // moved too soon: an ordinary swipe
@@ -504,7 +610,14 @@ static void touch_handler(const TouchEvent *e, void *ctx) {
   if (e->type != TouchEvent_Liftoff || !down) return;
   down = false;
   hold_cancel();
-  if (s_scrolling) { s_scrolling = false; return; }  // the hold was for scrolling, not a tap
+  if (s_scrolling) {  // a hold, not a tap: it scrolled, or (still) it keeps or stops the card
+    s_scrolling = false;
+    if (!s_scrolled && hold_keeps() && abs(e->x - x0) < 16 && abs(e->y - y0) < 16) {
+      follow_set(!(s_follow && card_mode()));
+      layer_mark_dirty(s_canvas);
+    }
+    return;
+  }
   int dx = e->x - x0, dy = e->y - y0;
   if (abs(dx) < 12 && abs(dy) < 12) on_tap();
   else if (abs(dx) >= 30 && abs(dx) > abs(dy)) send_input(dx < 0 ? IN_SWIPE_LEFT : IN_SWIPE_RIGHT);
@@ -657,13 +770,15 @@ static bool latin1_only(const char *t) {
   return true;
 }
 
+static void draw_button_marks(GContext *ctx, int w, int h);
+
 // The card glance, full screen: small clock and deck, question, answer, and how to get back.
 static void draw_glance(GContext *ctx, int w, int h) {
   graphics_context_set_fill_color(ctx, GColorBlack);
   graphics_fill_rect(ctx, GRect(0, 0, w, h), 0, GCornerNone);
 
   // Card text first (it scrolls under the header and footer), then the header and footer on top.
-  int top = 24, foot = 20, tw = w - 12, view = h - top - foot;
+  int top = 24, foot = 20, tw = w - 18, view = h - top - foot;
   // Short cards get big text: take the biggest size at which the whole card fits without
   // scrolling. Long cards fall back to the smallest, Gothic 24, and scroll.
   static const char *const Q_FONTS[] = { FONT_KEY_BITHAM_30_BLACK, FONT_KEY_GOTHIC_28_BOLD, FONT_KEY_GOTHIC_24_BOLD };
@@ -698,8 +813,11 @@ static void draw_glance(GContext *ctx, int w, int h) {
   graphics_fill_rect(ctx, GRect(0, 0, w, top - 1), 0, GCornerNone);
   graphics_fill_rect(ctx, GRect(0, h - foot, w, foot), 0, GCornerNone);
   draw_header(ctx, w, s_card_tag);
+  if (s_review_open) draw_button_marks(ctx, w, h);
+  bool keep = s_touch && (s_display & DISP_HOLD_KEEP) && s_review_open;
   const char *how = !s_touch ? "Back: back to the remote"
-                  : s_glance_max > 0 ? "Slide: more    Tap: back"
+                  : s_glance_max > 0 ? (keep ? "Slide: more  Tap: back  Hold: keep" : "Slide: more    Tap: back")
+                  : keep ? "Tap: back    Hold: keep showing"
                   : "Tap or Back: back to the remote";
   draw_footer(ctx, w, h, how, GColorWhite);
 }
@@ -725,46 +843,107 @@ static void draw_start(GContext *ctx, int w, int h, bool big) {
                      GRect(w - col - 4, h * 73 / 100 - (big ? 4 : 6), col, 30), GTextOverflowModeFill, GTextAlignmentRight, NULL);
 }
 
-// Deck list: Up/Down choose, Select starts, Back returns. Subdecks indented.
+// Deck list, a collapsed tree: Up/Down choose, Select opens a parent (and starts it once open)
+// or starts a deck, Back closes the open parent. Grey decks can't start now (phone locked and the
+// deck isn't read aloud); grey parents still open.
 static void draw_decks(GContext *ctx, int w, int h) {
   draw_header(ctx, w, "Choose a deck");
   int row = 30, rows = (h - 24 - 20) / row;
-  if (s_deck_sel < s_deck_top) s_deck_top = s_deck_sel;
-  if (s_deck_sel >= s_deck_top + rows) s_deck_top = s_deck_sel - rows + 1;
+  int vis[MAX_DECKS], nv = 0, sel = 0;
+  for (int n = 0; n < s_deck_count; n++) {
+    if (!deck_shown(n)) continue;
+    if (n == s_deck_sel) sel = nv;
+    vis[nv++] = n;
+  }
+  if (sel < s_deck_top) s_deck_top = sel;
+  if (sel >= s_deck_top + rows) s_deck_top = sel - rows + 1;
+  if (s_deck_top > nv - rows) s_deck_top = nv - rows > 0 ? nv - rows : 0;
   GFont f = fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
-  for (int i = 0; i < rows && s_deck_top + i < s_deck_count; i++) {
-    int n = s_deck_top + i, y = 24 + i * row;
-    if (n == s_deck_sel) {
+  for (int i = 0; i < rows && s_deck_top + i < nv; i++) {
+    int n = vis[s_deck_top + i], y = 24 + i * row;
+    bool on = n == s_deck_sel;
+    if (on) {
       graphics_context_set_fill_color(ctx, PBL_IF_COLOR_ELSE(GColorCobaltBlue, GColorWhite));
       graphics_fill_rect(ctx, GRect(2, y + 1, w - 4, row - 2), 4, GCornersAll);
     }
-    int x = 8 + 12 * (s_deck_depth[n] > 4 ? 4 : s_deck_depth[n]);
-    graphics_context_set_text_color(ctx, (n == s_deck_sel) ? PBL_IF_COLOR_ELSE(GColorWhite, GColorBlack) : GColorWhite);
+    int x = 6 + 12 * (s_deck_depth[n] > 4 ? 4 : s_deck_depth[n]);
+    GColor ink = on ? PBL_IF_COLOR_ELSE(GColorWhite, GColorBlack) : GColorWhite;
+    if (s_deck_grey[n]) ink = on ? PBL_IF_COLOR_ELSE(GColorLightGray, GColorDarkGray) : GColorDarkGray;
+    if (deck_has_kids(n)) {  // > closed, v open
+      int cy = y + row / 2;
+      graphics_context_set_stroke_color(ctx, ink);
+      graphics_context_set_stroke_width(ctx, 2);
+      if (s_deck_open[n]) {
+        graphics_draw_line(ctx, GPoint(x, cy - 2), GPoint(x + 4, cy + 2));
+        graphics_draw_line(ctx, GPoint(x + 4, cy + 2), GPoint(x + 8, cy - 2));
+      } else {
+        graphics_draw_line(ctx, GPoint(x + 2, cy - 4), GPoint(x + 6, cy));
+        graphics_draw_line(ctx, GPoint(x + 6, cy), GPoint(x + 2, cy + 4));
+      }
+      graphics_context_set_stroke_width(ctx, 1);
+    }
+    x += 12;
+    graphics_context_set_text_color(ctx, ink);
     graphics_draw_text(ctx, s_deck_line[n], f, GRect(x, y - 2, w - x - 6, row), GTextOverflowModeTrailingEllipsis,
                        GTextAlignmentLeft, NULL);
   }
-  draw_footer(ctx, w, h, "Up/Down: choose   Select: start", GColorLightGray);
+  int n = s_deck_sel;
+  const char *how = (deck_has_kids(n) && !s_deck_open[n]) ? "Select: open   Back: close"
+                  : s_deck_grey[n] ? "Unlock the phone to start this"
+                  : "Select: start   Back: close";
+  draw_footer(ctx, w, h, how, GColorLightGray);
 }
 
-// Review on the watch: the card fills the screen, button actions as small hints on the right.
+// Where the Up, Select and Down buttons are, as heights on the screen.
+static int button_y(int i, int h) { static const int pc[3] = { 26, 50, 73 }; return h * pc[i] / 100; }
+
+// A small U-turn arrow for Undo at the screen's right edge, centred on y.
+static void draw_undo_mark(GContext *ctx, int w, int y) {
+  graphics_context_set_stroke_color(ctx, GColorLightGray);
+  graphics_context_set_stroke_width(ctx, 2);
+  graphics_draw_arc(ctx, GRect(w - 12, y - 6, 10, 12), GOvalScaleModeFitCircle, 0, DEG_TO_TRIGANGLE(180));
+  graphics_draw_line(ctx, GPoint(w - 7, y - 6), GPoint(w - 12, y - 6));   // top arm, ends in the head
+  graphics_draw_line(ctx, GPoint(w - 7, y + 5), GPoint(w - 10, y + 5));   // bottom arm
+  graphics_draw_line(ctx, GPoint(w - 12, y - 6), GPoint(w - 9, y - 9));   // arrow head
+  graphics_draw_line(ctx, GPoint(w - 12, y - 6), GPoint(w - 9, y - 3));
+  graphics_context_set_stroke_width(ctx, 1);
+}
+
+// What each button does while the card shows: a thin coloured line on the edge beside it
+// (green Good, red Again, blue Easy, yellow Hard, white Show answer), or a U-turn for Undo.
+static void draw_button_marks(GContext *ctx, int w, int h) {
+  for (int i = 0; i < 3; i++) {
+    const char *l = s_labels[i];
+    if (!l[0]) continue;
+    int y = button_y(i, h);
+    if (label_is(l, "Undo")) { draw_undo_mark(ctx, w, y); continue; }
+    bool show = !s_card_a[0] && is_grade(l);  // question side: any grade shows the answer
+    GColor c = show ? GColorWhite : PBL_IF_COLOR_ELSE(label_color(l), GColorWhite);
+#ifdef PBL_COLOR
+    if (!show && gcolor_equal(c, GColorWhite)) c = GColorDarkGray;  // other actions: quiet grey
+#endif
+    graphics_context_set_fill_color(ctx, s_flash == i ? GColorWhite : c);
+    graphics_fill_rect(ctx, GRect(w - 4, y - 13, 4, 26), 2, GCornersLeft);
+  }
+}
+
+// A small pin: the card stays showing.
+static void draw_pin(GContext *ctx, int x, int y) {
+  GColor c = PBL_IF_COLOR_ELSE(GColorChromeYellow, GColorWhite);
+  graphics_context_set_stroke_color(ctx, c);
+  graphics_context_set_fill_color(ctx, c);
+  graphics_fill_circle(ctx, GPoint(x, y), 3);
+  graphics_draw_line(ctx, GPoint(x, y + 3), GPoint(x, y + 9));
+}
+
+// Review on the watch: the card fills the screen, what the buttons do as marks on the right edge.
 static void draw_card_mode(GContext *ctx, int w, int h) {
   static char tag[64];
   snprintf(tag, sizeof(tag), "%s%s%d", s_card_tag, s_card_tag[0] ? " · " : "", s_cards);
-  draw_header(ctx, w, tag);
-  int hw = 46, tw = w - hw - 10;
-  GFont f_hint = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
-  int ys[3] = { h * 26 / 100, h * 50 / 100, h * 73 / 100 };
-  for (int i = 0; i < 3; i++) {
-    const char *l = s_labels[i];
-    if (!s_card_a[0] && is_grade(l)) l = "Show";  // question side: any grade shows the answer
-#ifdef PBL_COLOR
-    graphics_context_set_text_color(ctx, s_flash == i ? GColorWhite : label_color(s_labels[i]));
-#else
-    graphics_context_set_text_color(ctx, GColorWhite);
-#endif
-    graphics_draw_text(ctx, l, f_hint, GRect(w - hw - 4, ys[i] - 10, hw, 18), GTextOverflowModeTrailingEllipsis,
-                       GTextAlignmentRight, NULL);
-  }
+  draw_header(ctx, s_follow ? w - 12 : w, tag);
+  if (s_follow) draw_pin(ctx, w - 9, 6);
+  draw_button_marks(ctx, w, h);
+  int tw = w - 18;
   int top = 24, view = h - top - 22;
   static const char *const Q_FONTS[] = { FONT_KEY_GOTHIC_28_BOLD, FONT_KEY_GOTHIC_24_BOLD, FONT_KEY_GOTHIC_18_BOLD };
   static const char *const A_FONTS[] = { FONT_KEY_GOTHIC_24, FONT_KEY_GOTHIC_24, FONT_KEY_GOTHIC_18 };
@@ -789,7 +968,8 @@ static void draw_card_mode(GContext *ctx, int w, int h) {
                          GTextAlignmentLeft, NULL);
     }
   }
-  draw_footer(ctx, w, h, "Back: remote screen", GColorLightGray);
+  draw_footer(ctx, w, h, (s_follow && s_touch && (s_display & DISP_HOLD_KEEP)) ? "Hold: card off   Back: remote"
+                                                                              : "Back: remote screen", GColorLightGray);
 }
 
 // Which touch input shows the card, for the hint on the main screen (buttons and swipes already
@@ -802,9 +982,27 @@ static const char *glance_hint(void) {
   return NULL;
 }
 
+static void canvas_draw(Layer *layer, GContext *ctx, int w, int h);
+
+// The note after the keep-showing toggle, over whatever screen is up.
+static void draw_toast(GContext *ctx, int w, int h) {
+  GFont f = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
+  int bw = w - 40, bh = 28, x = 20, y = h / 2 - bh / 2;
+  graphics_context_set_fill_color(ctx, PBL_IF_COLOR_ELSE(GColorDarkGray, GColorWhite));
+  graphics_fill_rect(ctx, GRect(x, y, bw, bh), 6, GCornersAll);
+  if (s_follow) draw_pin(ctx, x + 12, y + 9);
+  graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE(GColorWhite, GColorBlack));
+  graphics_draw_text(ctx, s_toast, f, GRect(x + (s_follow ? 18 : 4), y + 2, bw - (s_follow ? 22 : 8), bh),
+                     GTextOverflowModeTrailingEllipsis, GTextAlignmentCenter, NULL);
+}
+
 static void canvas_update(Layer *layer, GContext *ctx) {
   GRect b = layer_get_bounds(layer);
-  int w = b.size.w, h = b.size.h;
+  canvas_draw(layer, ctx, b.size.w, b.size.h);
+  if (s_toast) draw_toast(ctx, b.size.w, b.size.h);
+}
+
+static void canvas_draw(Layer *layer, GContext *ctx, int w, int h) {
   if (s_glance) { draw_glance(ctx, w, h); return; }
   bool big = w >= 180;
   if (s_deck_list) { draw_decks(ctx, w, h); return; }
@@ -829,7 +1027,7 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   GFont f_time = fonts_get_system_font(big ? FONT_KEY_LECO_20_BOLD_NUMBERS : FONT_KEY_GOTHIC_18_BOLD);
 
   graphics_context_set_fill_color(ctx, GColorBlack);
-  graphics_fill_rect(ctx, b, 0, GCornerNone);
+  graphics_fill_rect(ctx, GRect(0, 0, w, h), 0, GCornerNone);
 
   draw_big_clock(ctx, w, big);
 
@@ -958,6 +1156,7 @@ static void init(void) {
     s_cards = persist_read_int(PERSIST_CARDS);
     s_session_start = persist_read_int(PERSIST_SESSION_START);
     s_last_card = persist_read_int(PERSIST_LAST_CARD);
+    s_follow = persist_exists(PERSIST_FOLLOW) && persist_read_bool(PERSIST_FOLLOW);
   }
 
   s_window = window_create();
@@ -990,6 +1189,19 @@ static void init(void) {
 #ifdef DEMO_DECKS
   show_decks(DEMO_DECKS);
   s_deck_sel = 1;
+#ifdef DEMO_OPEN
+  s_deck_open[DEMO_OPEN] = true;
+#endif
+#ifdef DEMO_SEL
+  s_deck_sel = DEMO_SEL;
+#endif
+#endif
+  s_display |= DISP_HOLD_KEEP | DISP_START_KEEP;
+#ifdef DEMO_FOLLOW
+  s_follow = true; s_heard = true;
+#endif
+#ifdef DEMO_TOAST
+  s_toast = DEMO_TOAST;
 #endif
 #ifdef DEMO_CARDMODE
   s_display |= DISP_CARDS; s_heard = true;
@@ -1010,6 +1222,7 @@ static void deinit(void) {
   persist_write_int(PERSIST_CARDS, s_cards);
   persist_write_int(PERSIST_SESSION_START, (int32_t)s_session_start);
   persist_write_int(PERSIST_LAST_CARD, s_last_card);
+  persist_write_bool(PERSIST_FOLLOW, s_follow);
   tick_timer_service_unsubscribe();
   if (s_touch) touch_service_unsubscribe();
   if (s_flick) accel_tap_service_unsubscribe();
