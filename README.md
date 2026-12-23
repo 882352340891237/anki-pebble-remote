@@ -1,41 +1,36 @@
 # Anki Pebble Remote
 
-Hands-free **AnkiDroid** reviews with a Pebble watch. This started as a remote and is now much more. Made for reviewing hands-free, so the author can review on a treadmill without their 8BitDo controller, or even with multi-language TTS while their phone screen is off and they're walking.
+Review **AnkiDroid** cards hands-free with a Pebble watch. The author made it to review on a treadmill without their 8BitDo controller, and on walks with the phone screen off and multi-language TTS.
 
-- **Grade from the watch** with its buttons, swipes and taps, while the card stays on your phone.
-- **See the card on the watch**, for a moment or for the whole review, and pick the next deck there.
-- **Have your cards read aloud**, each part in its own language, with one switch (also a quick settings tile) to turn it all off while music plays. Use it for [any language](#use-it-for-any-language) you're learning. Nothing is added to your cards.
-- **Bring your own text-to-speech.** It speaks with whichever engine and voices your phone is set to, so install the one you like best.
-- **Review with the phone's screen off.** The phone reads from your pocket and the watch grades.
-- **See and hear your cards in Android Auto**, beside the map.
+- **Watch:** grade with buttons, swipes or taps. The card can show there too.
+- **Reading aloud:** cards are read in [any language](#languages), switching voice when the language changes.
+- **Your own TTS:** uses whichever engine and voices your phone is set to.
+- **Screen off:** the phone reads, the watch grades.
+- **Android Auto:** the card shows and is read in the car.
 
 ![Review Remote on a Pebble Time 2](screenshots/emery-ready.png)
 
-You need an Android phone (Android 8 or newer) with AnkiDroid set to English. The apps are called **Review Remote** on the watch and the phone. The author has only tested it on their own Pebble Time 2 and phone, and it isn't on the Pebble app store yet. See [Limits](#limits).
+Needs Android 8 or newer, and AnkiDroid set to English. Not on the Pebble app store yet. Only tested on the author's Pebble Time 2 and phone.
 
 ## Download
 
-You need two files, both downloaded **on your Android phone**:
+Get both files on your Android phone:
 
-| File | What it is |
-|---|---|
-| **[Phone app (.apk)](https://github.com/882352340891237/anki-pebble-remote/raw/main/release/anki-pebble-remote-helper.apk)** | The helper: presses AnkiDroid's buttons, reads aloud, and holds all the settings |
-| **[Watch app (.pbw)](https://github.com/882352340891237/anki-pebble-remote/raw/main/release/anki-pebble-remote.pbw)** | Review Remote for your Pebble |
+- **[Phone app (.apk)](https://github.com/882352340891237/anki-pebble-remote/raw/main/release/anki-pebble-remote-helper.apk)**
+- **[Watch app (.pbw)](https://github.com/882352340891237/anki-pebble-remote/raw/main/release/anki-pebble-remote.pbw)**
 
-1. Tap the **.apk** and install it. If Android asks, allow installing apps from your browser or file manager.
-2. Tap the **.pbw** and open it with the **Pebble** app, which puts it on your watch.
-3. Open **Review Remote** on the phone and tap the box at the top and fix what it lists, until it says **Ready**. The main step is turning on **Review Remote taps** in Android's Accessibility settings (sometimes under "Installed apps" or "Downloaded apps").
-4. Start a review in AnkiDroid. The remote opens on your watch by itself.
+Both are called **Review Remote** once installed.
 
-If Android says the setting is **restricted**, go to Settings > Apps > Review Remote, tap ⋮ and choose **Allow restricted settings**. Android does this for apps from outside the Play Store. It also helps to turn on **Keep screen on** in AnkiDroid's Reviewing settings.
+1. Open the .apk and install it. Allow installs from your browser if Android asks.
+2. Open the .pbw with the Pebble app.
+3. Open Review Remote on the phone. Tap the box at the top and fix what it lists, until it says **Ready**. The main step is turning on **Review Remote taps** in Android's Accessibility settings.
+4. Start a review in AnkiDroid. The remote opens on the watch.
 
-## Make your own version
+If Android says the setting is restricted: Settings > Apps > Review Remote > ⋮ > **Allow restricted settings**.
 
-If you want to use this, the author suggests pointing an AI coding tool (such as Claude) at this repository and having it make your own version, built around how *you* review: with the buttons on Bluetooth headphones, another watch, other gestures, or AnkiDroid in another language. That's how this one was made, and [AGENTS.md](AGENTS.md) explains the code to such tools. You're welcome to use the builds here as they are, too.
+## Demos
 
-## See it in action
-
-Drawn in the Pebble emulator with made-up cards.
+Made-up cards in the Pebble emulator.
 
 | Pick a deck and review | Grade from the buttons | Hold to keep the card showing |
 | :---: | :---: | :---: |
@@ -48,133 +43,120 @@ Drawn in the Pebble emulator with made-up cards.
 | Up, hold Up | Good, Easy |
 | Select, hold Select | Again, Hard |
 | Down | Undo |
-| Swipe up / right / left / down (Time 2) | Good / Easy / Hard / Again |
-| Double tap (Time 2) | Undo |
-| Hold a finger, then slide (Time 2) | Scrolls a long card: on the watch when the card shows there, otherwise on the phone |
-| Hold a finger without sliding (Time 2) | Shows the card on the watch, or hides it |
-| Back | The deck list, then out |
+| Back | Deck list, then exit |
+| Swipe up / right / left / down * | Good / Easy / Hard / Again |
+| Double tap * | Undo |
+| Hold a finger * | Show or hide the card on the watch |
+| Hold, then slide * | Scroll a long card |
 
-As in AnkiDroid, the first grade you press on a question only shows the answer, and the next one grades it.
+\* Touch screen only (Time 2).
 
-In the helper you can change what every button, hold, swipe and tap does, and switch on the single tap and a flick of the wrist. The choices are Show answer, the four grades, Undo, Replay, Scroll up or down, Bury or Suspend (card or note), Mark note, four flag colours, and Show card.
+On a question, the first grade you press shows the answer. The next one grades it.
 
-If a press doesn't work, the watch buzzes twice and says why.
+All of these except Back can be changed in the phone app. Other actions: Show answer, Replay, Scroll, Bury, Suspend, Mark, flags and Show card. A single tap and a wrist flick can be turned on.
 
-## More about each part
+If a press fails, the watch buzzes twice and says why.
 
-**The watch.** It shows a big clock, the new, learning and review cards left, the time spent, and a guess at the time to go from your pace. It opens when you start a review and closes when you leave AnkiDroid. Buzzes, backlight, and when it opens and closes are all settings.
+## Features
 
-**Picking a deck.** With no review open, the watch lists the decks with cards due. Pick one and it opens in AnkiDroid. With the phone locked, decks that are read aloud start by ear, decks ticked under "Decks for the watch" start silently on the watch, and the others are grey.
+**Watch.** Shows the time, cards left, time spent and an estimate of the time to go. Opens when a review starts and closes when you leave AnkiDroid. With no review open, it lists the decks with cards due.
 
-**The card on the watch.** For a moment with Show card, for as long as you like by holding a finger, or always. Text only, as big as fits, in any alphabet.
+**Card on the watch.** Text only, any alphabet. Shows briefly, while you want it, or always. Long cards scroll, and the smallest text size is a setting.
 
-**Reading aloud.** You choose the decks.
-- To set it up, open **Reading aloud** in the helper, tap **Access needed**, then choose your **Decks**. **Test the voice and setup** says what's missing.
-- Card shorthand is turned into words first: see [below](#from-shorthand-to-speech).
-- It can say what each press did, and it plays near-silence first so that cars and Bluetooth speakers don't cut off the first word.
-- It can replace AnkiDroid's own text-to-speech. For recordings, turn on "Don't play audio automatically" in AnkiDroid's deck options.
-- With the screen on it follows AnkiDroid, so it should also read along when you grade with a finger, or with a controller set up in AnkiDroid.
+**Reading aloud.** Set it up under **Reading aloud** in the phone app: allow access to the cards, choose the decks, then run **Test the voice and setup**. It also works with the screen on.
 
-**Screen off.** Turn the screen off during a review with Review Remote open on the watch, and it carries on by ear. Unlock the phone to go back to AnkiDroid.
+**Screen off.** Turn the phone's screen off during a review and it carries on by ear. Works for decks that are read aloud, and silently for decks ticked under **Decks for the watch**. One switch, also a quick settings tile, turns all reading aloud off, for example while music plays.
 
-**Android Auto.** The card shows as big text where a music app has its cover, or as the song title. Pause stops the reading and play carries on. It's off until you turn it on in the helper, which explains the steps.
+**Android Auto.** The card shows where a music app has its cover. Off by default. The phone app has the steps.
 
-## Use it for any language
+## Languages
 
-A deck that mixes your own language with another, such as Swedish, Korean or Polish, can be read with the right voice for each part. There's no recording to make and no field to fill in. The phone works it out each time a card comes up:
+A card can mix your own language and one other. Each part is read in the right voice, with nothing to add to the card.
 
-1. **It cleans up the card.** Pictures, hidden text, labels that are on every card, and notes below a line are left out. Abbreviations and symbols become words.
-2. **It works out the deck's language** from the deck's name. "Swedish::Food" is Swedish. Nearly every language works by its English name, and many also by their own ("Deutsch", "Italiano").
-3. **It splits each side into parts**: lines, sentences, and text in brackets.
-4. **It gives each part a language.** Other alphabets (Japanese, Chinese, Korean, Cyrillic, Greek, Arabic, Hebrew, Hindi and Thai) are recognised in any deck. For the rest it looks the words up in an English word list. In a Swedish deck, "bread" is in the list, so it's English, and "bröd" isn't, so it's Swedish. Many words are in both, so it also looks at how typical the letters are of each language, and at which side of the card looks more Swedish. If your own language isn't English, it goes by the letters alone.
-5. **It settles the unclear ones.** A word such as "hotel" could be either. It remembers which language each side of that kind of card usually is, and goes by that.
-6. **It passes each part to the phone's text-to-speech** with its language, and the phone switches voices in between.
+How it works:
 
-**The voices are yours.** The helper has none of its own. It uses the engine chosen under **Text-to-speech** in Android's settings, so you can install any engine you like, pick its voices and set its speed there. There's no place in the helper for an API key. A paid online voice works if an app offers it to Android as a text-to-speech engine, and its key goes in that app.
+1. The deck's name gives the language. "Swedish::Food" is Swedish.
+2. Each side is split into lines, sentences and brackets.
+3. Each part gets a language, from a word list, its spelling and its alphabet.
+4. Unclear words, such as "hotel", go by what that side of the card usually is.
+5. Each part goes to the phone's TTS with its language.
 
-**Without internet** the helper works as usual, because it never goes online itself. The voices need to be ones that are downloaded to the phone. If there is no voice for a language, those parts are read with the one for your own language.
+To add a language:
 
-**To set up a new language:**
+1. Install a voice for it in Android's Text-to-speech settings.
+2. Put its English name in the deck's name.
+3. Tick the deck under **Reading aloud > Decks**.
+4. If your own language isn't English, set it under **Reading aloud > Wording > My language**.
 
-1. In Android's Text-to-speech settings, install a voice for it.
-2. If your own language isn't English, choose it in the helper under **Reading aloud > Wording > My language**.
-3. Put the language's English name in the deck's name, or in that of a deck above it, such as "Swedish" or "Languages::Swedish".
-4. Tick the deck in the helper under **Reading aloud > Decks**.
-5. Tap **Test the voice and setup**. It tries the voice of every language in your deck names.
+**TTS engines.** Any engine that works with Android will do. If it needs an API key, that goes in the engine's own app. Downloaded voices work offline.
 
-**What it can't do yet:** each deck has one language besides your own, not counting the other alphabets. If your own language isn't English, a single short word can get the wrong voice, most often when the two languages are alike, such as Danish and Swedish. Two languages that share another alphabet, such as Russian and Ukrainian, are read with one voice.
+[More on how languages are told apart](docs/reading-aloud.md#languages)
 
-## From shorthand to speech
+## Shorthand
 
-Cards are full of things a voice can't read well. Before the text goes to the phone's voice, the helper rewrites it the way a person would say it:
+Text is put into words before it's read:
 
-| On the card | What is said |
+| On the card | Said |
 |---|---|
-| `heavy (adj)` | heavy, *pause*, adjective |
+| `heavy (adj)` | heavy, adjective |
 | `(quick), fast, rapid` | **quick** (stressed), fast, rapid |
-| `bread (no L)` | bread, *pause*, no letter L |
-| `window ()` | window, *pause*, dissimilar word |
+| `bread (no L)` | bread, no letter L |
+| `window ()` | window, dissimilar word |
 | `to give sth to sb` | to give something to somebody |
-| `The sky is [...] today` (cloze) | The sky is, *pause*, blank, *pause*, today |
+| `The sky is [...] today` (cloze) | The sky is, blank, today |
 | `\(x^2 + 3\)` | x squared plus 3 |
 
-It goes by fixed rules, not AI, and word kinds are only said with the question. For signs of your own, list once what they mean under **My shorthand**, such as `WOTD = word of the day`. [All the steps and more examples](docs/reading-aloud.md)
+These are fixed rules, not AI. Add your own under **My shorthand**, such as `WOTD = word of the day`. [All the rules](docs/reading-aloud.md)
 
-## Compared with card audio and AnkiDroid's voice
+## Compared with other card audio
 
-| | Audio files in the cards | AnkiDroid's text-to-speech | This app |
+| | Audio files in cards | AnkiDroid's TTS | This app |
 |---|---|---|---|
-| **Setup** | A file for every card | A [tag in each card template](https://docs.ankiweb.net/templates/fields.html), or a setting that reads everything | Tick the decks |
-| **Sound** | The best, if it's a good recording | The phone's voice | The phone's voice |
-| **Two languages on one side** | As recorded | If you mark each part with its language | Worked out, and sometimes wrong |
-| **Shorthand and brackets** | As recorded | Read as they are, apart from cloze gaps | Put into words |
-| **Grading with the screen off** | No | No | Yes, from the watch |
-| **Works on** | Anything with Anki | Android. The tag also works on computers and iPhones | Android |
+| Setup | A file per card | A [tag in the card template](https://docs.ankiweb.net/templates/fields.html), or a setting that reads everything | Tick the deck |
+| Sound | Best, if well recorded | Phone's voice | Phone's voice |
+| Two languages on one side | As recorded | If you mark each part | Automatic, sometimes wrong |
+| Shorthand | As recorded | Read as written | Put into words |
+| Grade with the screen off | No | No | Yes |
+| Works on | Anything with Anki | Android; the tag also works on computers and iPhones | Android |
 
-A good recording beats any phone voice for learning how a word sounds, and a tag never has to guess the language. This app is for decks without audio, for shorthand, and for reviewing without looking. They mix, too: where a card has its own audio, that plays and the app reads only the rest, unless you tell it to use its own voice.
-
-## How it works
-
-PebbleOS can't act as a Bluetooth keyboard or game controller, so the watch needs a partner on the phone. The watch app sends each press through the Pebble app to the helper, which uses Android's Accessibility feature to press the matching button in AnkiDroid, then tells the watch whether it worked.
-
-With the screen off there are no buttons to press. The helper then gets the next card from AnkiDroid's own API, reads it, and sends the grade back.
-
-An older way, with real key presses through Shizuku, is kept on the [`shizuku-key-mode`](../../tree/shizuku-key-mode) branch.
-
-## Privacy and security
-
-Android warns that accessibility apps get "full control", because in general they can read and press anything on the screen. Only turn it on for apps you trust. This one is limited:
-
-- **Android only shows it AnkiDroid's screen** (set in `helper/res/xml/tap_service.xml`). It looks there for buttons, when the watch sends a press and when the screen changes, to see whether a review is open and which side shows.
-- **Of other apps it only sees the name**, to notice that you left AnkiDroid. It checks every second or two while the phone's screen is on and the remote is open. If you closed the remote on the watch, it checks until you leave AnkiDroid.
-- **Your cards come from AnkiDroid's API, only if you allow it.** They are used for reading aloud and for showing the card on the watch or in the car. With the screen off, it grades only the decks you switched on.
-- **It has no internet permission.** Card text goes to your watch (through the Pebble app), to your phone's own voice, and to Android Auto if you turn that on.
-- **Only the Pebble app can send it messages.**
-- **It stores** your settings, a short log of recent presses, and which language each kind of card is usually in. It doesn't store cards.
+If a card has its own audio, that plays and the app reads the rest. To have the app read everything, turn on **Don't play audio automatically** in AnkiDroid's deck options.
 
 ## Limits
 
-- Button presses need AnkiDroid's review screen in front. With the screen off, only decks that are read aloud or ticked for the watch can be reviewed, and flags, marks and whole-note actions aren't available.
-- Undo, bury, suspend, mark and flags are looked for on AnkiDroid's top bar, then in its ⋮ menu. Menus differ between AnkiDroid versions, so these are less certain than the grades. Showing Undo on the top bar is quicker.
-- Deck names in other alphabets, such as Greek or Russian, are spelled out in Latin letters on the watch, because its own fonts have no others. Japanese ones come out as if they were Chinese. On Android 9 and older they show as empty boxes. The cards themselves are fine.
-- The Android Auto display hasn't been tried in a real car. It and some newer details have only been tested on a computer. Tested on the author's watch and phone: grades, undo, opening by itself, starting from the watch, reviewing with the screen off, and showing the card for a moment.
-- The older Pebbles have no touch screen. There a long card can only scroll by itself, with "Scroll long cards by themselves" switched on.
-- With the screen off, the last grade is held back so that it can be undone. The cards left follow when you flip the next card.
+- With the screen on, AnkiDroid's review screen must be in front.
+- With the screen off, flags, marks and whole-note actions don't work.
+- Undo, bury, suspend, mark and flags depend on AnkiDroid's menus, so they're less reliable than grades. Put Undo on AnkiDroid's top bar.
+- One language per deck besides your own. Other alphabets are recognised in any deck.
+- Deck names in other alphabets are spelled in Latin letters on the watch.
+- Older Pebbles have no touch, so long cards only scroll if you turn on **Scroll long cards by themselves**.
+- Android Auto hasn't been tried in a real car.
+
+## How it works
+
+The watch sends each press through the Pebble app to the phone app, which presses AnkiDroid's button using Android's Accessibility feature. With the screen off, it gets cards from AnkiDroid's API and sends the grades back.
+
+## Privacy
+
+Android warns that accessibility apps can see and control everything. This one is limited:
+
+- It can only see AnkiDroid's screen. Of other apps it sees only the name, to tell when you've left AnkiDroid.
+- It has no internet permission.
+- It reads cards from AnkiDroid only if you allow it.
+- Card text goes to the watch, the phone's TTS and, if turned on, Android Auto. An online TTS engine may send it on.
+- It stores settings, a short log of presses and the usual language of each card type. No cards.
+
+## Make your own version
+
+The author suggests pointing an AI coding tool at this repo and having it build a version for how you review: another watch, headphone buttons, AnkiDroid in another language. [AGENTS.md](AGENTS.md) explains the code.
 
 ## For developers
 
-- `watchapp/`: C, Pebble SDK 4.44, for basalt, diorite, emery and flint. Build with `cd watchapp && pebble build`.
-- `helper/`: plain Java without Gradle. Build with `ANDROID_JAR=<android-all 14 jar> KEYSTORE=<your keystore> KS_PASS=<its password> helper/build.sh`; the script lists what it needs.
-- [AGENTS.md](AGENTS.md) has the message keys, input numbers and traps. [CHANGELOG.md](CHANGELOG.md) has the history. [`docs/`](docs/) has the research from before the first build and a survey of other Anki remotes.
+- `watchapp/`: C, Pebble SDK 4.44. Build with `pebble build`.
+- `helper/`: Java, no Gradle. Build with `helper/build.sh`, which lists what it needs.
+- [CHANGELOG.md](CHANGELOG.md), [other docs](docs/), and an older version with real key presses on the [`shizuku-key-mode`](../../tree/shizuku-key-mode) branch.
 
-## Made with Claude
+## Credits
 
-The author vibe coded this with Claude (Anthropic's AI model): they said what they wanted, tested it on their watch and phone, and gave feedback. Claude did the research and wrote the code and these docs. Read the code with that in mind.
+Vibe coded by the author with Claude, which wrote the code and these docs.
 
-## Licence and credits
-
-GNU General Public License v3.0 or later, see [LICENSE](LICENSE).
-
-- It talks to the Pebble app with the [PebbleKit Android 2](https://github.com/pebble-dev/PebbleKitAndroid2) protocol (Apache-2.0). Two of its interface files are copied in `helper/src/io/rebble/`.
-- The word lists behind the language detection are credited in [docs/word-lists.md](docs/word-lists.md).
-- Not affiliated with Anki, AnkiDroid, Core Devices or Rebble.
+[GPL-3.0 or later](LICENSE). Uses the [PebbleKit Android 2](https://github.com/pebble-dev/PebbleKitAndroid2) protocol (Apache-2.0), with two of its files in `helper/src/io/rebble/`. Word lists: [docs/word-lists.md](docs/word-lists.md). Not affiliated with Anki, AnkiDroid, Core Devices or Rebble.
