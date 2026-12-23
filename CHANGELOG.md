@@ -222,6 +222,12 @@ Watchapp 0.18.0, helper 0.18.0.
 
 ## 0.19.0 (23 December 2026)
 
-Helper 0.19.0.
+Helper 0.19.0, watch app 0.19.0.
 
+- The watch opens straight on your decks when no review is open, with the last deck selected and its parents opened. The separate start screen is gone; Back at the top of the list closes the app.
+- Review screen: coloured edge marks and the Undo arrow beside the buttons, as in the card view. Time spent and a rough time to go (cards left at this session's pace, after 3 cards) replace the last card's time.
+- Problems show as a short rounded note at the bottom instead of a full-width bar, and it takes the place of the swipe hints.
+- Deck paths read "Parent>Child". Hints use a small arrow ("Tap → card", "Hold → toggle card on"), and follow your tap and swipe settings.
+- Short cards get much bigger text, and the answer is now the same size as the question (question bold, answer in green).
+- Smaller fixes: the line under the question no longer touches g, p and y; "Nothing to undo" is grey, not red; grey decks stay readable when selected; the card glance shows the cards left.
 - The deck list says which deck to select first: the one you last opened, or the one chosen in the helper. If that one is finished, a deck above it, or else the first one that can start.
