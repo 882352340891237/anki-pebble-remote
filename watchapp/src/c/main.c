@@ -227,6 +227,16 @@ static int pace_secs(int session_secs) {
   return -1;
 }
 
+// A rough time to go in minutes, from the cards left and the pace; -1 if there's nothing to go on.
+static int minutes_to_go(void) {
+  if (!s_left_known) return -1;
+  int ss = (int)(time(NULL) - s_session_start);
+  int pace = pace_secs(ss < 0 ? 0 : ss);
+  if (pace <= 0) return -1;
+  int m = ((s_left[0] + s_left[1] + s_left[2]) * pace + 59) / 60;
+  return m > 999 ? 999 : m;
+}
+
 // grade pressed while the question shows first flips the card; the next grade answers it.
 static void note_sent(int input) {
   const char *l = s_labels[input];
@@ -410,6 +420,7 @@ static void inbox_received(DictionaryIterator *it, void *ctx) {
     s_card_a[0] = s_card_tag[0] = '\0';
     if (a && a->type == TUPLE_CSTRING) strncpy(s_card_a, a->value->cstring, sizeof(s_card_a) - 1);
     if (g && g->type == TUPLE_CSTRING) strncpy(s_card_tag, g->value->cstring, sizeof(s_card_tag) - 1);
+    s_answer_shown = s_card_a[0] != '\0';  // the phone says which side shows: keeps the grade count right
     s_glance_y = 0;
     if (!s_deck_list && !(((s_display & DISP_CARDS) || s_follow) && s_review_open && !s_card_hidden)) {
       s_glance = true;  // card mode shows it anyway; otherwise it's a glance
@@ -1232,13 +1243,32 @@ static void draw_button_marks(GContext *ctx, int w, int h, bool card_sides) {
 
 // The bottom line in card view: "Hold: card on" (on in green) while the card stays showing, or
 // "Hold: toggle card off".
+// The card view's bottom line: the time to go on the left (where you look during a review) and
+// "Hold -> toggle card on/off" on the right, whichever of them there is.
 static void draw_card_footer(GContext *ctx, int w, int h) {
   bool hold = s_touch && (s_display & DISP_HOLD_KEEP);
-  if (!hold) return;
+  int m = minutes_to_go();
+  if (!hold && m < 0) return;
   graphics_context_set_stroke_color(ctx, GColorDarkGray);
   graphics_draw_line(ctx, GPoint(4, h - 20), GPoint(w - 5, h - 20));
-  draw_how(ctx, -1, h - 19, w, "Hold>toggle card ", GColorLightGray, s_follow ? "on" : "off",
-           s_follow ? PBL_IF_COLOR_ELSE(GColorGreen, GColorWhite) : GColorLightGray, s_follow);
+  int hw = 0;
+  const char *st = s_follow ? "on" : "off";
+  GColor sc = s_follow ? PBL_IF_COLOR_ELSE(GColorGreen, GColorWhite) : GColorLightGray;
+  if (hold) hw = draw_how(ctx, 0, -1000, w, "Hold>toggle card ", GColorLightGray, st, sc, s_follow);  // measure
+  if (m >= 0) {
+    static char t[20];
+    GFont f = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
+    snprintf(t, sizeof(t), "%d min to go", m);
+    int tw = text_size(t, f, 200).w;
+    if (hold && 6 + tw + 10 + hw > w - 6) { snprintf(t, sizeof(t), "%d min", m); tw = text_size(t, f, 200).w; }
+    if (!hold || 6 + tw + 10 + hw <= w - 6) {
+      graphics_context_set_text_color(ctx, GColorWhite);
+      graphics_draw_text(ctx, t, f, GRect(6, h - 19, tw + 4, 18), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+      if (hold) { draw_how(ctx, w - 6 - hw, h - 19, w, "Hold>toggle card ", GColorLightGray, st, sc, s_follow); return; }
+      return;
+    }
+  }
+  draw_how(ctx, -1, h - 19, w, "Hold>toggle card ", GColorLightGray, st, sc, s_follow);
 }
 
 // The dot for the last press, just right of the small clock.
@@ -1391,13 +1421,9 @@ static void canvas_draw(Layer *layer, GContext *ctx, int w, int h) {
   bool live = s_display & DISP_LIVE;
   if (live) snprintf(sess_t, sizeof(sess_t), "%d:%02d", ss / 60 % 1000, ss % 60);
   else snprintf(sess_t, sizeof(sess_t), "%d", ss / 60);
-  int left = s_left_known ? s_left[0] + s_left[1] + s_left[2] : -1;
-  int pace = left >= 0 ? pace_secs(ss) : -1;
-  bool guess = pace > 0;
-  if (guess) {
-    int m = (left * pace + 59) / 60;
-    snprintf(togo_t, sizeof(togo_t), "%d", m > 999 ? 999 : m);
-  }
+  int m = minutes_to_go();
+  bool guess = m >= 0;
+  if (guess) snprintf(togo_t, sizeof(togo_t), "%d", m);
   int y = h * 22 / 100;
   // What's left in the deck, AnkiDroid's colours; nothing if the phone hasn't said.
   if (s_left_known) {
