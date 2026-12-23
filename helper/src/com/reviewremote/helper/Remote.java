@@ -49,7 +49,7 @@ public final class Remote {
 
     /** Status code for the watch: READY, or why the last press failed, or tap mode off. */
     public static int status(Context c) {
-        if (!TapService.isOn()) return TapService.OFF;
+        if (!TapService.isOn() && !Pocket.allowed(c)) return TapService.OFF;
         return lastProblem;
     }
 

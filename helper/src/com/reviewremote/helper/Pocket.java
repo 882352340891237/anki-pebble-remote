@@ -130,9 +130,13 @@ final class Pocket {
 
     // ------------------------------------------------------------------ called by TapService
 
-    /** Starts listening for the screen going off. Called when tap mode is switched on. */
+    /**
+     * Starts listening for the screen going off. Called when tap mode is switched on, and when the
+     * watch first talks to this app (so that it works without tap mode too).
+     */
     static synchronized void attach(Context c) {
         if (instance != null) return;
+        c = c.getApplicationContext();  // outlives tap mode, which may be switched off
         spain = Inputs.spain(c);
         instance = new Pocket(c);
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
@@ -177,6 +181,14 @@ final class Pocket {
         return c.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED;
     }
 
+    /**
+     * Without tap mode (no Accessibility), reviews go through AnkiDroid's API alone, phone locked or
+     * not, like the screen-off reviews: on the watch, read aloud where that is on. Any deck works.
+     */
+    static boolean apiOnly(Context c) {
+        return !TapService.isOn() && allowed(c);
+    }
+
     // ------------------------------------------------------------------ screen on and off
 
     private void onScreen(String action) {
@@ -196,6 +208,8 @@ final class Pocket {
             // Only when the remote is open on the watch: otherwise nobody could grade the card.
             if (ListenerService.remoteOpen) start(false);
             else why("the remote wasn't open on the watch");
+        } else if (!TapService.isOn()) {
+            // Without tap mode there's no other way to go on with the phone in use: carry on.
         } else if (Intent.ACTION_USER_PRESENT.equals(action)) {
             TapService.checkAway();
             back("phone unlocked");
@@ -305,7 +319,7 @@ final class Pocket {
     /** Starts reading, unless something is missing. "asked" means a watch button was pressed. */
     private synchronized boolean start(boolean asked) {
         if (active) return true;
-        if (!screenOff()) return why("the phone was in use again");  // off and straight on again
+        if (!screenOff() && TapService.isOn()) return why("the phone was in use again");  // off and straight on again
         if (!Inputs.pocket(context)) return why("it is switched off in this app");
         boolean justUsed = System.currentTimeMillis() - Remote.lastTap < RECENT_MS;
         if (!asked && !justUsed && TapService.notReviewing()) {
@@ -396,7 +410,7 @@ final class Pocket {
         if (!active) {
             // Stopped after being idle, or didn't start by itself: a press with the screen off
             // is a clear request to carry on.
-            if (!screenOff()) {
+            if (!screenOff() && TapService.isOn()) {
                 if (action.equals("Replay") && replaySeen()) return Remote.READY;
                 lastPress = "The last watch press came while the phone was unlocked, so it went to AnkiDroid's screen.";
                 return null;

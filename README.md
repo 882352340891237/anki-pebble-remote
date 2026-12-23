@@ -10,7 +10,7 @@ Review **AnkiDroid** cards hands-free with a Pebble watch. The author made it to
 
 ![Review Remote on a Pebble Time 2](screenshots/emery-ready.png)
 
-Needs Android 8 or newer, and AnkiDroid set to English. Not on the Pebble app store yet. Only tested on the author's Pebble Time 2 and phone.
+Needs Android 8 or newer. AnkiDroid can be in any language, though only English has been tried. Not on the Pebble app store yet. Only tested on the author's Pebble Time 2 and phone.
 
 ## Download
 
@@ -23,7 +23,7 @@ Both are called **Review Remote** once installed.
 
 1. Open the .apk and install it. Allow installs from your browser if Android asks.
 2. Open the .pbw with the Pebble app.
-3. Open Review Remote on the phone. Tap the box at the top and fix what it lists, until it says **Ready**. The main step is turning on **Review Remote taps** in Android's Accessibility settings.
+3. Open Review Remote on the phone. Tap the box at the top and fix what it lists, until it says **Ready**. The main step is turning on **Review Remote taps** in Android's Accessibility settings. Without it, the remote still works for reviews on the watch through AnkiDroid's API, but the phone screen doesn't follow and undo only goes back one card.
 4. Start a review in AnkiDroid. The remote opens on the watch.
 
 If Android says the setting is restricted: Settings > Apps > Review Remote > ⋮ > **Allow restricted settings**.
@@ -133,7 +133,7 @@ If a card has its own audio, that plays and the app reads the rest. To have the 
 
 ## How it works
 
-The watch sends each press through the Pebble app to the phone app, which presses AnkiDroid's button using Android's Accessibility feature. With the screen off, it gets cards from AnkiDroid's API and sends the grades back.
+The watch sends each press through the Pebble app to the phone app, which presses AnkiDroid's button using Android's Accessibility feature. With the screen off, or without the Accessibility permission, it gets cards from AnkiDroid's API and sends the grades back. Buttons are found by their ids first, then by AnkiDroid's own words in the phone's language, then in English.
 
 ## Privacy
 

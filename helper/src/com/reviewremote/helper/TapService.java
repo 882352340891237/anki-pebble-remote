@@ -165,7 +165,7 @@ public class TapService extends AccessibilityService {
     public boolean onUnbind(Intent intent) {
         instance = null;
         main.removeCallbacks(watchAnki);
-        Pocket.detach();
+        // Pocket stays: without tap mode it still does reviews on the watch through AnkiDroid's API.
         return super.onUnbind(intent);
     }
 
@@ -173,7 +173,6 @@ public class TapService extends AccessibilityService {
     public void onDestroy() {
         instance = null;
         main.removeCallbacks(watchAnki);
-        Pocket.detach();
         super.onDestroy();
     }
 
@@ -217,7 +216,10 @@ public class TapService extends AccessibilityService {
             // Our own presses are reported by Remote; this is a finger (or a controller).
             if (now - lastOwnClick > 1500) {
                 Start.count(this, Start.SETTLE_MS);
-                Pocket.clicked(String.valueOf(event.getText()).toLowerCase(Locale.ROOT).contains("show answer"));
+                String said = String.valueOf(event.getText()).toLowerCase(Locale.ROOT);
+                boolean flip = false;
+                for (String w : AnkiWords.words(this, "Show answer")) flip |= said.contains(w);
+                Pocket.clicked(flip);
             }
             return;
         }
@@ -286,11 +288,48 @@ public class TapService extends AccessibilityService {
         return hasButton(root, "Again") && hasButton(root, "Good") ? ANSWER : NO_CARD;
     }
 
+    /** Whether a button shows, by its id or its words in any of AnkiDroid's languages (see AnkiWords). */
     private static boolean hasButton(AccessibilityNodeInfo root, String text) {
-        List<AccessibilityNodeInfo> found = root.findAccessibilityNodeInfosByText(text);
+        for (String id : AnkiWords.ids(String.valueOf(root.getPackageName()), text)) {
+            if (visible(byId(root, id))) return true;
+        }
+        for (String w : AnkiWords.words(instance, text)) {
+            if (visible(root.findAccessibilityNodeInfosByText(w))) return true;
+        }
+        return false;
+    }
+
+    private static List<AccessibilityNodeInfo> byId(AccessibilityNodeInfo root, String id) {
+        try {
+            return root.findAccessibilityNodeInfosByViewId(id);
+        } catch (RuntimeException e) {
+            return null;  // a node that isn't from the screen (tests); words still work
+        }
+    }
+
+    private static boolean visible(List<AccessibilityNodeInfo> found) {
         if (found == null) return false;
         for (AccessibilityNodeInfo n : found) {
             if (n != null && n.isVisibleToUser()) return true;
+        }
+        return false;
+    }
+
+    /** Presses a button by its id, else by its words in AnkiDroid's language or English (see AnkiWords). */
+    private static boolean press(AccessibilityNodeInfo root, String english, boolean allowCard) {
+        for (String id : AnkiWords.ids(String.valueOf(root.getPackageName()), english)) {
+            List<AccessibilityNodeInfo> found = byId(root, id);
+            if (found == null) continue;
+            for (AccessibilityNodeInfo n : found) {
+                AccessibilityNodeInfo c = n;
+                for (int up = 0; c != null && !c.isClickable() && up < 3; up++) c = c.getParent();
+                if (c == null || !c.isVisibleToUser() || !c.isClickable() || !c.isEnabled()) continue;
+                lastOwnClick = System.currentTimeMillis();
+                if (c.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true;
+            }
+        }
+        for (String w : AnkiWords.words(instance, english)) {
+            if (click(root, w, allowCard)) return true;
         }
         return false;
     }
@@ -423,13 +462,13 @@ public class TapService extends AccessibilityService {
         boolean grade = !action.equals("Undo") && !action.equals("Show answer");
         if (grade || action.equals("Show answer")) {
             // Question side: any grade first shows the answer, like AnkiDroid's grade keys.
-            if (click(root, "Show answer", true)) {
+            if (press(root, "Show answer", true)) {
                 flipped = true;
                 return OK;
             }
             if (action.equals("Show answer")) return NOT_FOUND;
         }
-        if (click(root, action, true)) return OK;
+        if (press(root, action, true)) return OK;
         // Toolbar icons (Undo) often have no text: look at their id, description and tooltip.
         AccessibilityNodeInfo icon = findIcon(root, action.toLowerCase(Locale.ROOT));
         lastOwnClick = System.currentTimeMillis();
@@ -514,7 +553,7 @@ public class TapService extends AccessibilityService {
             AccessibilityNodeInfo r = windows.get(i).getRoot();
             if (r == null || r.getPackageName() == null
                     || !r.getPackageName().toString().startsWith("com.ichi2.anki")) continue;
-            if (click(r, word, false)) return true;
+            if (press(r, word, false)) return true;
             AccessibilityNodeInfo icon = findIcon(r, word.toLowerCase(Locale.ROOT));
             lastOwnClick = System.currentTimeMillis();
             if (icon != null && icon.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true;

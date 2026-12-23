@@ -85,6 +85,7 @@ public class ListenerService extends Service {
         }
         String watchId = data.getString("WATCH_ID");
         Remote.heard(this);
+        Pocket.attach(this);  // also without tap mode: then reviews go through AnkiDroid's API only
 
         if ("APP_OPENED".equals(request)) {
             Remote.log(this, "Watch opened Review Remote");

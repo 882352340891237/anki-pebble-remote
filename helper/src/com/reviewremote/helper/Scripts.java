@@ -140,7 +140,8 @@ final class Scripts {
         String[] f = row(c, Uri.parse(ROOT + "notes/" + card.note + "/cards/" + card.ord), "deck_id", "original_deck_id");
         if (f == null) return false;
         String deck = Decks.name(c, home(f[0], f[1]));
-        return deck != null && Decks.isWatch(c, deck) && (!Decks.isOn(c, deck) || Inputs.muted(c));
+        // Without tap mode every deck is for the watch (see Pocket.apiOnly).
+        return deck != null && (Decks.isWatch(c, deck) || !TapService.isOn()) && (!Decks.isOn(c, deck) || Inputs.muted(c));
     }
 
     /** Any card as plain text: {its deck (see path), question, answer}, or null. */

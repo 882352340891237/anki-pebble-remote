@@ -75,7 +75,7 @@ final class Decks {
 
     /** Whether the deck's cards can be gone through with the phone locked: read aloud or on the watch. */
     static boolean locked(Context c, String deck) {
-        return isWatch(c, deck) || (isOn(c, deck) && !Inputs.muted(c));
+        return isWatch(c, deck) || !TapService.isOn() || (isOn(c, deck) && !Inputs.muted(c));
     }
 
     private static final Set<String> quiet = new HashSet<>();

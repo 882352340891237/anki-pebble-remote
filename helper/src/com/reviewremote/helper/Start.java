@@ -361,10 +361,10 @@ final class Start {
     }
 
     private static int start(Context c, Deck d) {
-        if (!TapService.isOn()) return TapService.OFF;
+        if (!TapService.isOn() && !Pocket.allowed(c)) return TapService.OFF;
         if (d == null) return NO_DECK;
         if (d.due == 0) return NOTHING_DUE;
-        if (Pocket.phoneLocked()) {
+        if (Pocket.phoneLocked() || !TapService.isOn()) {  // without tap mode, always through AnkiDroid's API
             if (!byEar(c, d)) return LOCKED;  // before a review that is going on is touched
             ContentValues v = new ContentValues();
             v.put("deck_id", d.id);
@@ -378,7 +378,8 @@ final class Start {
 
     /** Picked the deck that is open already: goes on where the review is, if it can. */
     private static boolean carriesOn(Context c, Deck d) {
-        if (d == null || d.due == 0 || !TapService.isOn() || !TapService.reviewOpen()) return false;
+        if (d == null || d.due == 0) return false;
+        if (TapService.isOn() ? !TapService.reviewOpen() : !Pocket.running()) return false;
         List<Deck> selected = query(c, SELECTED);
         if (selected.isEmpty() || selected.get(0).id != d.id) return false;
         return !Pocket.phoneLocked() || Pocket.running() || Pocket.carryOn();

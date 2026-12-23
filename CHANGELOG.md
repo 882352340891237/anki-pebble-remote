@@ -342,3 +342,10 @@ Watch app 0.22.0 and helper 0.22.0. Install both together.
 - Phone app: "Decks for the watch" under Watch screen. Decks ticked there can be gone through on the watch with the phone locked: start them on the watch, or turn the screen off during a review. They are silent unless they are also read aloud, or reading aloud is switched off. Beside each deck it says roughly how many of its cards need their picture, from a sample; the ticks are yours. None are ticked at first, and decks read aloud work as before.
 - Watch: a setting for the smallest card text, Small (as before), Medium or Large. Short cards still get bigger text by themselves. A larger smallest size means more cards need scrolling.
 
+## 0.23.0 (24 December 2026)
+
+Helper only; the watch app stays 0.22.0.
+
+- AnkiDroid's buttons are found in any language: first by their ids, which don't change with the language (AnkiDroid's study screen and top bar), then by AnkiDroid's own words in the phone's languages, then in English as before. Bury, suspend, mark and flags in the ⋮ menu are still found by their English words. Only tried in English so far.
+- Works without the Accessibility permission. Then every review goes through AnkiDroid's own interface for other apps, as with the screen off: start a deck on the watch and go through it there, silently unless the deck is read aloud. The phone screen doesn't follow, and undo only goes back one card. Setup says what turning on tap mode adds, and doesn't count it as a problem.
+
