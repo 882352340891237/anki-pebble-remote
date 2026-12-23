@@ -243,3 +243,11 @@ Watch app 0.19.1.
 - A short card that fits on one line at a big Bitham size stays on one line, instead of being split over two lines at the biggest size.
 - The card view no longer shows " · answer" after the deck name when it was opened from the tap glance.
 - When nothing is due anywhere, the watch says "All reviews done" in the middle (not as a problem). When every deck needs the phone unlocked, the list says so, and an unreadable deck list says "Can't read your decks".
+
+## 0.20.0
+
+Helper 0.20.0.
+
+- The deck list comes with each deck's cards left (new, learning and review together), as in AnkiDroid's own list.
+- The deck list can be asked for during a review, and leaves the review alone. The open deck is the one selected, and picking it again carries on with the review.
+- Fixed: with the phone locked, picking a deck that can't be read aloud stopped the review that was going on.

@@ -241,19 +241,21 @@ final class Start {
     }
 
     /**
-     * The deck that Start opens, or null if AnkiDroid doesn't say: the chosen one, or the one last
-     * opened. If that one is finished, a deck above it, or else the first one that can start.
+     * The deck that Start opens, or null if AnkiDroid doesn't say: during a review the one that is
+     * open, else the chosen one, or the one last opened. If that one is finished, a deck above it, or else the first one that can start.
      */
     private static Deck deck(Context c) {
         return deck(c, all(c));
     }
 
     private static Deck deck(Context c, List<Deck> all) {
+        boolean open = TapService.reviewOpen();
         Deck d = find(all, chosen(c));
-        if (d != null) return d;
+        if (d != null && !open) return d;
         List<Deck> selected = query(c, SELECTED);
-        if (selected.isEmpty()) return null;
+        if (selected.isEmpty()) return d;
         Deck last = find(all, selected.get(0).id);
+        if (open && last != null) return last;
         if (last == null) return selected.get(0);
         boolean locked = Pocket.phoneLocked();
         Deck best = null;
@@ -290,7 +292,7 @@ final class Start {
     }
 
     /**
-     * The list as text: "1<tab>Name" with the depth, a "g" in front if the deck can't start now, and
+     * The list as text: "1<tab>Name<tab>23" with the depth and the cards left, a "g" in front if the deck can't start now, and
      * a "*" before all that for the deck the watch selects.
      */
     static String lines(List<Deck> decks, Set<Deck> grey, Deck first) {
@@ -299,7 +301,8 @@ final class Start {
             StringBuilder b = new StringBuilder();
             for (Deck d : decks) {
                 b.append(d == first ? "*" : "").append(grey.contains(d) ? "g" : "").append(depth(d.name)).append('\t')
-                        .append(WatchLink.fit(DeckTree.shortName(d.name).replaceAll("\\s+", " "), most)).append('\n');
+                        .append(WatchLink.fit(DeckTree.shortName(d.name).replaceAll("\\s+", " "), most))
+                        .append('\t').append(d.due).append('\n');
             }
             all = b.toString();
             if (all.getBytes(StandardCharsets.UTF_8).length <= LIST_BYTES) break;
@@ -355,7 +358,7 @@ final class Start {
     static Bundle start(Context c, int line) {
         String[] ids = prefs(c).getString("list", "").split(",");
         Deck d = line < 0 || line >= ids.length || ids[line].isEmpty() ? null : find(all(c), Long.parseLong(ids[line]));
-        return result(c, start(c, d));
+        return carriesOn(c, d) ? goOn(c) : result(c, start(c, d));
     }
 
     private static int start(Context c, Deck d) {
@@ -363,6 +366,7 @@ final class Start {
         if (d == null) return NO_DECK;
         if (d.due == 0) return NOTHING_DUE;
         if (Pocket.phoneLocked()) {
+            if (!byEar(c, d)) return LOCKED;  // before a review that is going on is touched
             ContentValues v = new ContentValues();
             v.put("deck_id", d.id);
             return Pocket.startDeck(v, SELECTED) ? TapService.OK : LOCKED;
@@ -371,6 +375,23 @@ final class Start {
         Intent i = new Intent().setClassName("com.ichi2.anki", "com.ichi2.anki.IntentHandler")
                 .putExtra("EXTRA_DECK_ID", d.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return TapService.open(i) ? TapService.OK : NO_DECK;
+    }
+
+    /** Picked the deck that is open already: goes on where the review is, if it can. */
+    private static boolean carriesOn(Context c, Deck d) {
+        if (d == null || d.due == 0 || !TapService.isOn() || !TapService.reviewOpen()) return false;
+        List<Deck> selected = query(c, SELECTED);
+        if (selected.isEmpty() || selected.get(0).id != d.id) return false;
+        return !Pocket.phoneLocked() || Pocket.running() || Pocket.carryOn();
+    }
+
+    private static Bundle goOn(Context c) {
+        Remote.log(c, "Start from the watch: the deck is open already, carrying on");
+        Bundle dict = new Bundle();
+        WatchLink.putInt(dict, WatchLink.KEY_STATUS, TapService.OK);
+        WatchLink.putInt(dict, WatchLink.KEY_REVIEW_OPEN, 1);
+        WatchLink.putText(dict, WatchLink.KEY_COUNTS, lastCounts = counts(c));
+        return dict;
     }
 
     private static Bundle result(final Context c, int status) {
