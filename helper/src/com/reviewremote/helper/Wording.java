@@ -211,15 +211,18 @@ final class Wording {
         a = answerPart(a, q, labels);
 
         boolean mi = homeEnglish && "mi".equals(named(deck));
-        int lq = language(q, mi), la = language(a, mi);
+        // A meaning often has an example sentence under it, in the other language: the first lines count.
+        boolean firstLines = languageDeck && !(homeEnglish && isSpanish);
+        List<String> qFirst = firstLines ? first(q) : q, aFirst = firstLines ? first(a) : a;
+        int lq = language(qFirst, mi), la = language(aFirst, mi);
         if (languageDeck) {
             // A word that fits both ("sin", "hotel") is what this side usually is, or else the
             // language that the other side isn't.
             if (lq == ANY && la != ANY && gap(q)) lq = la;  // the answer is the same sentence, filled in
-            else if (!(homeEnglish && isSpanish) && (usualQ == ANY || usualA == ANY) && (lq == la || lq == ANY || la == ANY)) {
+            else if (firstLines && (usualQ == ANY || usualA == ANY) && (lq == la || lq == ANY || la == ANY)) {
                 // Unclear, or both alike ("chat", "cat"): the side that looks more like the deck's
                 // language is that one, unless both sides are clearly in one language.
-                double sq = score(q), sa = score(a);
+                double sq = score(qFirst), sa = score(aFirst);
                 if (Math.abs(sq - sa) > .5 && Math.min(Math.abs(sq), Math.abs(sa)) < 5) {
                     lq = sq > sa ? ES : EN;
                     la = sq > sa ? EN : ES;
@@ -257,6 +260,12 @@ final class Wording {
             if (best == ANY ? seen[i] > 0 : seen[i] > seen[best]) best = i;
         }
         return best != ANY && seen[best] * 10 >= sum * 7 ? best : ANY;
+    }
+
+    /** The first line that says something. */
+    private List<String> first(List<String> lines) {
+        for (String l : lines) if (score(Arrays.asList(l)) != 0) return Arrays.asList(l);
+        return lines;
     }
 
     private static boolean gap(List<String> lines) {
@@ -349,6 +358,7 @@ final class Wording {
         s = BOLD_END.matcher(s).replaceAll("\u0013");
         s = ANY_TAG.matcher(s).replaceAll("");
         s = maths(entities(s));
+        if (spoken) s = READING.matcher(s).replaceAll("");
         List<String> out = new ArrayList<>();
         for (String l : s.split("\n")) {
             l = l.replaceAll("[\\s\u00a0\u200b\u200e\u200f\ufeff]+", " ").replaceAll("^ | $", "");
@@ -357,6 +367,10 @@ final class Wording {
         }
         return out;
     }
+
+    /** How a Japanese word is said, in brackets after it: the voice knows that. "\u98df[\u305f]\u3079\u308b" */
+    private static final Pattern READING = Pattern.compile(
+            "(?<=[\\p{IsHan}\u3005])\\s?[\\[(\uff08]\\s*[\\p{IsHiragana}\\p{IsKatakana}\u30fc\\s]+[\\])\uff09]");
 
     /** The gap of a cloze card, as Anki writes it: a span with [...] or [hint] in it. */
     private static final Pattern BLANK = Pattern.compile(
@@ -386,7 +400,10 @@ final class Wording {
     private static final Pattern MATHS = Pattern.compile("(?s)\\\\\\((.+?)\\\\\\)|\\\\\\[(.+?)\\\\\\]");
     private static final Pattern POWER = Pattern.compile("(?<=[\\p{L}\\p{N})])\\^\\{([-\u2212]?\\d+)\\}");
     private static final String[][] TEX = {
-        {"\\\\(text|mathrm|mathbf|mathit|operatorname|left|right|displaystyle|,|;|!|quad)(?![a-z])", " "},
+        {"\\\\(text|mathrm|mathbf|mathit|operatorname|left|right|displaystyle|quad)(?![a-z])", " "}, {"\\\\[,;:!]", " "},
+        {"\\\\int\\s*_\\s*(\\{[^{}]*\\}|\\w)\\s*\\^\\s*(\\{[^{}]*\\}|\\w|\\\\infty)", " the integral from $1 to $2 of "},
+        {"\\\\sum\\s*_\\s*(\\{[^{}]*\\}|\\w)\\s*\\^\\s*(\\{[^{}]*\\}|\\w|\\\\infty)", " the sum from $1 to $2 of "},
+        {"\\\\lim\\s*_\\s*(\\{[^{}]*\\})", " the limit as $1 of "},
         {"\\\\[dt]?frac\\s*\\{([^{}]*)\\}\\s*\\{([^{}]*)\\}", " $1 over $2 "},
         {"\\\\sqrt\\s*\\{([^{}]*)\\}", " the square root of $1 "},
         {"\\^\\s*\\{?2\\}?(?!\\d)", " squared "}, {"\\^\\s*\\{?3\\}?(?!\\d)", " cubed "},
@@ -509,12 +526,14 @@ final class Wording {
 
     /** Whether the side is a single line. In longer answers, notes in brackets are part of the explanation. */
     private boolean oneLine;
+    private boolean underFirst;
 
     private String speak(List<String> lines, int lang, boolean mi, boolean mixed, boolean question) {
         List<String> parts = new ArrayList<>();
         oneLine = lines.size() == 1;
         for (String line : lines) {
             if (!parts.isEmpty()) parts.add("p:350");
+            underFirst = !parts.isEmpty();
             line(line, lang, mi, mixed, question, parts);
             if (parts.get(parts.size() - 1).startsWith("p:")) parts.remove(parts.size() - 1);
         }
@@ -818,6 +837,7 @@ final class Wording {
 
     /** What to look for and what to say. ENGLISH and SPANISH ones are only for cards in that language, WORDS only if home is English. */
     private static final String ENGLISH = "en", SPANISH = "es", WORDS = "words";
+    private static final String UNIT = "[km\u00b5\u03bcc]?g|mcg|[mdc\u00b5\u03bc]?[lL]|[kcm\u00b5\u03bcn]?m|m?s|min|h|hr|day|m?mol|kcal|[kM]?J|IU";
     private static final String[][] SYMBOLS = {
         {"[\u201c\u201d\u201e\u00ab\u00bb\"]", ""}, {"[\u2018\u2019]", "'"},
         {"(?i)\\be\\.?g\\.?(?=[\\s,:(]|$)", "for example", ENGLISH}, {"(?i)\\bi\\.e\\.?(?=[\\s,:]|$)", "that is", ENGLISH},
@@ -829,13 +849,18 @@ final class Wording {
         // o/a endings: "nosotros/as" is "nosotros, nosotras"
         {"(\\p{L}+)(os)/as\\b", "$1$2, $1as", SPANISH}, {"(\\p{L}+)o/-?a\\b", "$1o, $1a", SPANISH}, {"(\\p{L}+)or/-?a\\b", "$1or, $1ora", SPANISH},
         {"(\\p{L}+)@s\\b", "$1os", SPANISH},
+        // how English and other words are pronounced: a voice would read the signs one by one
+        {"(?<=\\S)\\s*[/\\[](?=[^/\\[\\]]*[\u0250-\u02af\u02c8\u02cc\u02d0])[^/\\[\\]]{1,60}[/\\]]", " "},
         // blanks and pauses
         {"_{2,}", " \u0003 "}, {"\\[\\s*(\\.\\.\\.|\u2026)\\s*\\]", " \u0003 "}, {"\\[\u2026([^\\]\u2026]+)\u2026\\]", " $1 "},
         {"\\.{2,}|\u2026", ", "},
         // arrows and maths
         {"\\s*(->|=>|\u2192|\u21d2|\u27f6)\\s*", " \u0004 "}, {"(^|[\\s(\\[])=\\s+", "$1 \u0005 "}, {"(\\d)\\+(?=\\s|$)", "$1 plus", WORDS}, {"\\s*÷\\s*", " \u000f "}, {"\\s*\u2260\\s*", " \u0006 "},
         {"\\s\\+\\s", " \u0007 "}, {"\\s*\u2248\\s*", ", about ", WORDS}, {"(^|\\s)~\\s*(?=\\d)", "$1about ", WORDS},
-        {"(\\d)\\s*[x\u00d7]\\s*(?=\\d)", "$1 times ", WORDS}, {"\\s&\\s", " \u0008 "},
+        {"(\\d)\\s*[x\u00d7]\\s*(?=\\d)", "$1 times ", WORDS}, {"\\s*\u2264\\s*", " at most ", WORDS}, {"\\s*\u2265\\s*", " at least ", WORDS},
+        {"(^|[\\s(])<\\s*(?=[-\u2212]?\\d)", "$1less than ", WORDS}, {"(^|[\\s(])>\\s*(?=[-\u2212]?\\d)", "$1more than ", WORDS},
+        {"\\s*\u2191\\s*", " increased ", WORDS}, {"\\s*\u2193\\s*", " decreased ", WORDS}, {"(?<=\\b[A-G])\u266f", " sharp", WORDS}, {"(?<=\\b[A-G])\u266d", " flat", WORDS},
+        {"(?<=\\d ?)(" + UNIT + ")/(" + UNIT + ")\\b", "$1 per $2", WORDS}, {"\\s&\\s", " \u0008 "},
         {"\\s*\u00b7\\s*|\\s*\u2022\\s*", ", "}, {"(^|\\s)-(?=\\p{L})", "$1"}, {"(?<=\\p{L})-(?=\\s|$)", ""}, {"\\s[/|]\\s", " \u000e "}, {"(?<=\\p{L})/(?=\\p{L})", ", "},
         {"\\s[\u2013\u2014-]\\s", ", "}, {"^[-*\u2013\u2014]\\s*", ""},
         {"[*#´^\\\\<>\\{\\}~|]", " "},
@@ -908,9 +933,9 @@ final class Wording {
     /** Runs of text in another alphabet (Greek only from 3 letters: a single one is maths). */
     private static final Pattern SCRIPT = Pattern.compile(
             "[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\u30fc]([\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\u30fc\\s\\p{P}\\p{N}]*[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\u30fc])?"
-            + "|\\p{IsHangul}([\\p{IsHangul}\\s\\p{P}\\p{N}]*\\p{IsHangul})?|\\p{IsCyrillic}([\\p{IsCyrillic}\\s\\p{P}\\p{N}]*\\p{IsCyrillic})?"
-            + "|\\p{IsGreek}{3}([\\p{IsGreek}\\s\\p{P}\\p{N}]*\\p{IsGreek})?|\\p{IsArabic}([\\p{IsArabic}\\s\\p{P}\\p{N}]*\\p{IsArabic})?"
-            + "|\\p{IsHebrew}([\\p{IsHebrew}\\s\\p{P}\\p{N}]*\\p{IsHebrew})?|\\p{IsDevanagari}([\\p{IsDevanagari}\\p{M}\\s\\p{P}\\p{N}]*[\\p{IsDevanagari}\\p{M}])?"
+            + "|\\p{IsHangul}([\\p{IsHangul}\\s\\p{P}\\p{N}]*\\p{IsHangul})?|\\p{IsCyrillic}([\\p{IsCyrillic}\\p{M}\\s\\p{P}\\p{N}]*[\\p{IsCyrillic}\\p{M}])?"
+            + "|\\p{IsGreek}{3}([\\p{IsGreek}\\s\\p{P}\\p{N}]*\\p{IsGreek})?|\\p{IsArabic}([\\p{IsArabic}\\p{M}\\s\\p{P}\\p{N}]*[\\p{IsArabic}\\p{M}])?"
+            + "|\\p{IsHebrew}([\\p{IsHebrew}\\p{M}\\s\\p{P}\\p{N}]*[\\p{IsHebrew}\\p{M}])?|\\p{IsDevanagari}([\\p{IsDevanagari}\\p{M}\\s\\p{P}\\p{N}]*[\\p{IsDevanagari}\\p{M}])?"
             + "|\\p{IsThai}([\\p{IsThai}\\p{M}\\s\\p{P}\\p{N}]*[\\p{IsThai}\\p{M}])?");
 
     private String script(String run, String all) {
@@ -995,8 +1020,11 @@ final class Wording {
             return EN;
         }
         double s = score(p);
+        // Beside another alphabet, English words are English, and "kitab" isn't.
+        if (homeEnglish && languageDeck && otherAlphabet(other) && s != 0) return s > 0 ? ES : EN;
         // One or two words don't say much by themselves ("red, rojo").
-        double sure = start && p.trim().split("\\s+").length <= 2 ? 3.6 : 2;
+        double sure = start && p.trim().split("\\s+").length <= 2 ? 3.6
+                : homeEnglish && isSpanish ? 2 : underFirst ? .5 : 1.5;  // an example sentence is often in the other language
         double lean = lang == ES ? sure : lang == EN ? -sure : 0;
         if (s == 0 && lean == 0) return EN;
         return s + lean > 0 ? ES : EN;

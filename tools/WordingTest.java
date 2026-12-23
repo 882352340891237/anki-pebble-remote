@@ -136,6 +136,17 @@ public class WordingTest {
         check(es, "(noun) table (long) desk (x)", "mesa (nf)", "en:noun|p:150|en:table|p:150|en:long|p:150|en:desk|p:150|en:x", "es:la mesa");
         check(es, "ilustre", ")famous(, great ()", "es:ilustre", "en:famous, great");
         check(en, "WOTD", "(remark(", "en:word of the day", "en:remark");
+        // Vocabulary cards as shared decks have them
+        check("French", "maison", "house<br>La maison est grande.", "fr:maison", "en:house|p:350|fr:La maison est grande.");
+        check("Italian", "Come stai?", "How are you?", "it:Come stai?", "en:How are you?");
+        check("Russian", "соба\u0301ка", "dog", "ru:соба\u0301ка", "en:dog");
+        check("Japanese", "食[た]べる", "to eat", "ja:食べる", "en:to eat");
+        check("Mandarin", "你好", "nǐ hǎo<br>hello", "zh:你好", "zh:nǐ hǎo|p:350|en:hello");
+        // Signs and units
+        check(en, "BP ≥ 140", "enoxaparin 1 mg/kg", "en:BP at least 140", "en:enoxaparin 1 mg per kg");
+        check(en, "How tall?", "> 1000 m", "en:How tall?", "en:more than 1000 m");
+        check(en, "\\(\\int_0^1 x\\,dx\\)", "↑ K+", "en:the integral from 0 to 1 of x dx", "en:increased K+");
+        check(en, "ubiquitous /juːˈbɪkwɪtəs/", "everywhere", "en:ubiquitous", "en:everywhere");
         // Plain text for the watch
         String[] t = Wording.plain("The <b>sky</b> is " + gap + "[...]" + end + "<br><img src='a.png'>",
                 "The <b>sky</b> is " + gap + "blue" + end, Collections.<String>emptySet());

@@ -268,7 +268,9 @@ New:
 - **Nearly every language** is known by the deck's name, not just 28. Name the deck after it, such as "Swahili".
 
 Reading aloud:
-- Far fewer mix-ups on short cards in French, Italian, German, Dutch and similar decks.
+- Far fewer mix-ups on short cards in French, Italian, German, Dutch and similar decks, and on cards with an example sentence under the meaning.
+- Russian, Arabic and Hebrew words with accents or vowel marks are read in one piece. Japanese readings in brackets aren't said a second time.
+- More signs become words: ≥, <, ↑, ♯, units such as mg/kg, and sums, limits and integrals in formulas. Pronunciation between slashes is left out.
 - It stops when the phone rings. Replay reads the card again.
 - A side with only a sign or a gap on it no longer stops the card from being read, and very long cards are read as far as Android allows.
 - It uses your phone's own kind of a language, such as Austrian German.
