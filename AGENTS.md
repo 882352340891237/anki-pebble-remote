@@ -1,14 +1,16 @@
 # Notes for AI coding tools
 
 - Two parts that must stay in step: `watchapp/` (Pebble C app) and `helper/` (Android, plain Java, no Gradle).
-- Input numbers 0-18 are shared (13/14 scroll steps, 15 start, 16 deck list, 17/18 keep the card showing / stop): `watchapp/src/c/main.c` (enum IN_*) and `helper/src/com/reviewremote/helper/Inputs.java`. Message keys (INPUT=0, STATUS=1, VIBES=3, VIBE_LEVEL=4, DISPLAY=5, SCROLL=6, CARD_TAG/Q/A=7..9, LABEL0..12=10..22, DECK_NAME=27, REVIEW_OPEN=28, START_DECK=29, DECKS=30, COUNTS=31 "new,learning,review") are in `watchapp/package.json` and `WatchLink.java`.
+- Input numbers 0-18 are shared (13/14 scroll steps, 16 deck list, 17/18 keep the card showing / stop; 15 is no longer used): `watchapp/src/c/main.c` (IN_*) and `helper/src/com/reviewremote/helper/Inputs.java`. Message keys (INPUT=0, STATUS=1, VIBES=3, VIBE_LEVEL=4, DISPLAY=5, SCROLL=6, CARD_TAG/Q/A=7..9, LABEL0..12=10..22, REVIEW_OPEN=28, START_DECK=29, DECKS=30, COUNTS=31 "new,learning,review"; 27 is no longer used) are in `watchapp/package.json` and `WatchLink.java`.
 - Phone side flow: Pebble app binds `ListenerService` (PebbleKit Android 2 protocol, hand-written) -> `Remote.deliver` -> `TapService` (accessibility, presses AnkiDroid's English buttons). Shizuku key mode (real key events) is parked on branch `shizuku-key-mode`.
-- Default controls are the owner's choice; change them in both `Inputs.defaultFor` and `DEFAULT_LABELS`.
+- Words people read (settings page, watch, spoken lines): no internal names. "Tap mode" is on the settings page; "pocket mode" and "key mode" are for the code only. Watch notes need a `brief` wording that fits 120 px (`status_wording`).
+- Sample screens for pictures and tests: `watchapp/src/c/demo.h`.
+- Default controls are the owner's choice; change them in both `Inputs.DEFAULTS` and `DEFAULT_LABELS`.
 - Helper code must stay Java 8 without lambdas (dx is used, no desugaring).
 - Never commit signing keys, personal names, emails or locations.
-- Auto open/close lives in `TapService.onAccessibilityEvent` (review screen = class name containing "Reviewer"); it calls `WatchLink.startApp` / `stopApp` (PebbleKit 2 START_APP / STOP_APP).
+- Auto open/close lives in `TapService.onAccessibilityEvent` (review screen = class name containing "Reviewer"); it calls `WatchLink.startApp` (PebbleKit 2 START_APP). `TapService.watchAnki` closes the remote again once AnkiDroid has gone (STOP_APP).
 - Menu actions (bury, suspend, mark, flags) go through `TapService.menuPath` and `pressMenu`, which opens the ⋮ menu if the item isn't on the toolbar.
-- Making a GitHub release: steps and notes in `docs/release-notes.md` (releases are made by hand on github.com; sessions can't create them).
+- Making a GitHub release: steps in `docs/release-notes.md` (releases are made by hand on github.com; sessions can't create them).
 - Inputs 13/14 are scroll steps from the touch scroll gesture (not settings); `TapService.scroll` uses ACTION_SCROLL on the card WebView, falling back to a drag gesture.
 - Android Auto: `CarDisplay.java` is a media browser service, off in the manifest until its setting is on, with a media session that only exists while a car is connected. `CardPicture.java` draws the text. `Pocket.show` feeds both the watch's card mode and the car.
 - Pocket mode (screen off): `Pocket.java` gets the top card from AnkiDroid's content provider, speaks it (`Scripts.java`) and sends the grade back. `Remote.deliver` offers each press to it first. AnkiDroid only accepts a grade for the card on top, so a held grade is sent and the top card re-read before flipping the next one. Never read or grade a card whose deck isn't switched on (`Decks.java`).

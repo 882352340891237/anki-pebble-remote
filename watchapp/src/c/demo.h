@@ -40,6 +40,9 @@ static void demo(void) {
 #ifdef DEMO_COUNTS      // cards left
   s_left_known = true; s_left[0] = 12; s_left[1] = 3; s_left[2] = 45;
 #endif
+#ifdef DEMO_PACE        // seconds per card, for "min to go"
+  s_pace[0] = (Pace){ .key = 0, .tenths = DEMO_PACE * 10, .n = 9 };
+#endif
 #ifdef DEMO_SIMCOUNTS   // ... going down
   demo_count(NULL);
 #endif

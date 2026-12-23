@@ -22,7 +22,7 @@ jobs:
           version=$(jq -r .version watchapp/package.json)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           {
-            echo "**Download both files below on your Android phone.** The \`.apk\` is the phone app and the \`.pbw\` is the watch app. Setup steps are in the [README](../../#%EF%B8%8F-download)."
+            echo "**Download both files below on your Android phone.** The \`.apk\` is the phone app and the \`.pbw\` is the watch app. Setup steps are in the [README](../../#download)."
             echo
             # The CHANGELOG section that starts with "## <version>" (up to the next "## ").
             awk -v v="## $version" 'index($0, v) == 1 {on=1; next} /^## / && on {exit} on' CHANGELOG.md

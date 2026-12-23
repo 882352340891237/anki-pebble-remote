@@ -1,13 +1,13 @@
 # Other Anki remotes (survey, 22 Dec 2026)
 
-Short answer: plenty of remotes exist for **desktop Anki**, and some hardware works with AnkiDroid, but I found **no app that turns a watch into a remote for AnkiDroid with the cards staying on the phone**. Anki Pebble Remote looks like the first.
+There are plenty of remotes for **desktop Anki**, and some hardware works with AnkiDroid. No app was found that turns a watch into a remote for AnkiDroid while the card stays on the phone.
 
 ## Apps and add-ons
 
 | Name | Remote device | Controls | How it works |
 |---|---|---|---|
-| [AnkiWatch](https://ankiwatch-site.pages.dev/) | Apple Watch (+ iPhone for setup) | Desktop Anki | Desktop add-on + watch app over home Wi-Fi. Buttons, tap/swipe, Double Tap gesture, wrist gestures. Closest idea to ours, but for the computer, not AnkiDroid. |
-| [Anki Clicker](https://apps.apple.com/us/app/id6756890529) | iPhone | Desktop Anki | Add-on shows a QR code; the phone app is the remote. Free with ads. (An Android app of the same name exists; its page couldn't be read.) |
+| [AnkiWatch](https://ankiwatch-site.pages.dev/) | Apple Watch (+ iPhone for setup) | Desktop Anki | Desktop add-on + watch app over home Wi-Fi. Buttons, tap/swipe, Double Tap gesture, wrist gestures. The closest idea to this one, but for the computer. |
+| [Anki Clicker](https://apps.apple.com/us/app/id6756890529) | iPhone | Desktop Anki | Add-on shows a QR code; the phone app is the remote. Free with ads. (An Android app of the same name exists.) |
 | [Ankimote](https://github.com/akavi1/ankimote) | Any phone browser | Desktop Anki | Add-on runs a local web page with swipe/tap controls, undo, scrolling. |
 | [Couch Review](https://forums.ankiweb.net/t/couch-review-a-swipe-remote-for-reviews-in-your-phones-browser-with-a-focus-on-security/75061) | Any phone browser | Desktop Anki | New (14 Dec 2026), AGPL-3. Swipe remote with signed commands for safety. |
 | [Unified Remote "Anki"](https://unifiedremote.com/remotes/glutanimate-anki) | Phone | Desktop Anki | A remote layout for the Unified Remote app. |
@@ -18,9 +18,3 @@ Short answer: plenty of remotes exist for **desktop Anki**, and some hardware wo
 
 - **Game controllers** (8BitDo Zero 2 and similar), **Bluetooth page turners / camera shutters**, **ring remotes** and **presentation clickers**: they pair as a keyboard or gamepad, and AnkiDroid's Controls settings map the buttons. Dedicated "Anki remotes" sold online are the same idea. ([guide](https://slidetoanki.com/blog/anki-remote-clicker-guide))
 - AnkiDroid does **not** support earbud/media buttons yet ([feature request](https://forums.ankiweb.net/t/recognise-earbud-controls-as-buttons-that-can-be-mapped/63810)).
-
-## Ideas worth borrowing
-
-- AnkiWatch's **Double Tap** and **wrist gestures** modes, with adjustable sensitivity (our wrist flick could get a sensitivity setting).
-- Couch Review's **signed commands** idea isn't needed here (Pebble talks to the phone over Bluetooth, not Wi-Fi).
-- Ankimote's **scroll up/down** for long cards could be a future watch input.

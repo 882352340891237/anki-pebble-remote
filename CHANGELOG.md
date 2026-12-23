@@ -257,3 +257,19 @@ Helper 0.20.0, watch app 0.20.0.
 - The deck list comes with each deck's cards left (new, learning and review together), as in AnkiDroid's own list.
 - The deck list can be asked for during a review, and leaves the review alone. The open deck is the one selected, and picking it again carries on with the review.
 - Fixed: with the phone locked, picking a deck that can't be read aloud stopped the review that was going on.
+
+## 0.20.1 (not released yet)
+
+Watch app and helper: a review of the whole project for bugs, unclear words and leftovers.
+
+- Watch: notes such as "Unlock the phone to start" no longer get cut off on the older, smaller Pebbles. They use shorter words there.
+- Watch: while a deck opens, its own name shows. It was the name of the deck selected first.
+- Watch: if a picked deck doesn't open, the deck list comes back with the reason.
+- Watch: a wrist flick no longer grades a card while the deck list is showing.
+- Watch: with "always show each card" on, holding a finger hides the card the first time (it took two), and the line at the bottom says "on" while the card shows.
+- Watch: a note in the card view takes the place of the bottom line instead of covering half of it. The dot is grey, not red, while waiting for the phone.
+- Watch: changing to a deck with a similar number of cards left no longer counts as cards done in the time to go.
+- "Check pocket mode" is now "Can't do that while locked". With the phone locked, Undo with nothing to undo says so instead of showing as a fault.
+- Helper: clearer settings page. The privacy text says exactly when AnkiDroid's screen is looked at and where card text goes.
+- Helper: the log no longer loses lines.
+- README about half as long, with each thing said once.

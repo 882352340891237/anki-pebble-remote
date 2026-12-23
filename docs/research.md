@@ -1,6 +1,6 @@
 # Pebble remote for AnkiDroid reviews: research and plan
 
-*Research only, 21 Dec 2026. Nothing has been built yet. No personal details in this file, so it is safe to publish later.*
+*Written on 21 December 2026, before anything was built, for the person who asked for it ("you" below). Kept as it was. What was built is approach A; see the [README](../README.md).*
 
 ## Summary in plain words
 
