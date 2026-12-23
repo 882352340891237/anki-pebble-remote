@@ -18,3 +18,24 @@
 - Window events with Android's own class names (FrameLayout, DrawerLayout: menus, lock screen) say nothing about AnkiDroid's screen. Only `com.ichi2.anki` classes count.
 - `testdeck/make.py` makes the test deck and its wording together. Never commit wording made from someone's own collection.
 - Wording rules must be general. Signs that only one person uses belong in their own "My shorthand" list (`Wording.shorthand`), not in the code.
+
+## Test touch on the watch app without a person
+
+The SDK's emulated Pebble Time 2 has a working touch screen, but `pebble` has no command for it (checked with pebble-tool 5.5.1 and SDK 4.44). `tools/emu_touch.py` sends the touches through the emulator's VNC server, so no person or display is needed:
+
+```
+(cd watchapp && pebble build && pebble install --emulator emery --vnc)
+python3 tools/emu_touch.py tap 100 114            # watch pixels, 0 0 is the top left
+python3 tools/emu_touch.py doubletap 100 114
+python3 tools/emu_touch.py hold 100 114 --ms 900
+python3 tools/emu_touch.py swipe left             # or right, up, down, or x0 y0 x1 y1
+python3 tools/emu_touch.py drag 100 180 100 60 --hold 700   # hold still, then slide
+pebble screenshot --emulator emery --vnc --no-open shot.png
+```
+
+- Pass `--vnc` to every `pebble` command. Without it pebble-tool restarts the emulator with VNC off.
+- Leave a second or two after a touch before the screenshot, so the watch has drawn the change.
+- If the install can't connect because the machine has no IPv6, change `("", self.port)` to `("0.0.0.0", self.port)` in the installed `pypkjs/runner/websocket.py`.
+- If you write your own VNC client: send a SetEncodings message first, or every touch lands on 0,0. The VNC picture is 208 wide for a 200 pixel screen, so x needs scaling.
+- `touch_service_subscribe` with an `APP_LOG` of `type`, `x` and `y` is the quickest check that touches arrive (`pebble logs --emulator emery --vnc`).
+- With no phone helper connected the watch app uses its default controls, so swipes and a double tap still move the card count. This tests the watch app only: the helper and AnkiDroid still need a real phone. The start screen and deck list ignore touch on purpose.
