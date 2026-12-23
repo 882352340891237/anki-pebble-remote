@@ -102,7 +102,7 @@ final class Wording {
 
     // ---- a home language other than English
 
-    /** How typical each letter triple is of a language (see tools/make_letters.py). Empty while home is English. */
+    /** How typical each letter triple is of a language (see tools/make_letters.py). */
     private final Map<String, byte[]> letters = new HashMap<>();
     /** The languages' names in the user's own language: "Englisch". */
     private Map<String, String> homeNames = new LinkedHashMap<>();
@@ -117,8 +117,8 @@ final class Wording {
             + "mk ms nb nl pl pt ro ru sk sl sr sv th tl tr uk ur vi zh").split(" "));
 
     /**
-     * Sets the user's own language. With English, words are looked up in the word lists. Any other is
-     * told from the deck's language by its letters, using the file made by tools/make_letters.py.
+     * Sets the user's own language, and how words look in each language (made by tools/make_letters.py).
+     * With English, the word lists are used as well.
      */
     synchronized void setHome(String code, InputStream file) throws IOException {
         home = code;
@@ -128,7 +128,7 @@ final class Wording {
         DataInputStream in = new DataInputStream(file);
         try {
             byte[] name = new byte[4];
-            while (!homeEnglish && in.read(name, 0, 1) == 1) {
+            while (in.read(name, 0, 1) == 1) {
                 in.readFully(name, 1, 3);
                 byte[] table = new byte[TRIPLES];
                 in.readFully(table);
@@ -215,6 +215,16 @@ final class Wording {
         if (languageDeck) {
             // A word that fits both ("sin", "hotel") is what this side usually is, or else the
             // language that the other side isn't.
+            if (lq == ANY && la != ANY && gap(q)) lq = la;  // the answer is the same sentence, filled in
+            else if (!(homeEnglish && isSpanish) && (usualQ == ANY || usualA == ANY) && (lq == la || lq == ANY || la == ANY)) {
+                // Unclear, or both alike ("chat", "cat"): the side that looks more like the deck's
+                // language is that one, unless both sides are clearly in one language.
+                double sq = score(q), sa = score(a);
+                if (Math.abs(sq - sa) > .5 && Math.min(Math.abs(sq), Math.abs(sa)) < 5) {
+                    lq = sq > sa ? ES : EN;
+                    la = sq > sa ? EN : ES;
+                }
+            }
             if (lq == ANY) lq = usualQ;
             if (la == ANY) la = usualA;
             if (lq == ANY && la != ANY) lq = la == ES ? EN : ES;
@@ -247,6 +257,11 @@ final class Wording {
             if (best == ANY ? seen[i] > 0 : seen[i] > seen[best]) best = i;
         }
         return best != ANY && seen[best] * 10 >= sum * 7 ? best : ANY;
+    }
+
+    private static boolean gap(List<String> lines) {
+        for (String l : lines) if (l.indexOf('\u0003') >= 0) return true;
+        return false;
     }
 
     private int deckLanguage(int otherSide) {
@@ -986,10 +1001,19 @@ final class Wording {
         return s + lean > 0 ? ES : EN;
     }
 
-    /** A side's language over all its lines, or ANY if it isn't clear. */
-    private int language(List<String> lines, boolean mi) {
+    private String outsideBrackets(List<String> lines) {
         String all = "";
         for (String l : lines) all += " " + BRACKETS.matcher(symbols(l)).replaceAll(" ");
+        return all;
+    }
+
+    private double score(List<String> lines) {
+        return score(outsideBrackets(lines));
+    }
+
+    /** A side's language over all its lines, or ANY if it isn't clear. */
+    private int language(List<String> lines, boolean mi) {
+        String all = outsideBrackets(lines);
         if (mi) {
             int k = miWords(all);
             return k > 0 ? MI : k < 0 ? EN : ANY;
@@ -1024,7 +1048,9 @@ final class Wording {
         if (!isSpanish) {
             if (w.matches(".*[^\\x00-\\x7f'].*")) return 3.5;
             if (w.length() == 1) return 0;
-            return EN_SMALL.contains(w) ? -2.5 : contains(english, fnv(w)) ? -1.5 : 2;
+            double list = EN_SMALL.contains(w) ? -2.5 : contains(english, fnv(w)) ? -1.5 : 2;
+            // "la", "chat" and "table" are in the English list too: the letters say how French they are.
+            return letters.isEmpty() || otherAlphabet(other) ? list : list * .8 + byLetters(w) * .6;
         }
         boolean es = ES_SMALL.contains(w), en = EN_SMALL.contains(w);
         if (es != en) return es ? 2.5 : -2.5;

@@ -193,7 +193,7 @@ final class Scripts {
             if (wording == null) {
                 Wording w = new Wording(c.getAssets().open("words.bin"));
                 String home = Inputs.home(c);
-                if (!home.equals("en")) w.setHome(home, c.getAssets().open("letters.bin"));
+                w.setHome(home, c.getAssets().open("letters.bin"));
                 w.shorthand(Inputs.shorthand(c));
                 w.brackets = Inputs.brackets(c);
                 w.emptyBrackets = Inputs.emptyBrackets(c) && home.equals("en") ? Wording.DISSIMILAR : "";

@@ -47,6 +47,13 @@ public class WordingTest {
         check("Italien", "il ragazzo mangia la mela", "le garçon mange la pomme",
                 "it:il ragazzo mangia la mela", "fr:le garçon mange la pomme");
         w.setHome("en", new FileInputStream(letters));
+        // Words that English has too
+        check("French", "Il y a un chat sur la table.", "There is a cat on the table.",
+                "fr:Il y a un chat sur la table.", "en:There is a cat on the table.");
+        check("French", "the table", "la table", "en:the table", "fr:la table");
+        check("German", "red", "rot", "en:red", "de:rot");
+        check("Dutch", "room", "cream", "nl:room", "en:cream");
+        check("Italian", "male", "badly", "it:male", "en:badly");
     }
 
     public static void main(String[] args) throws Exception {
@@ -71,6 +78,8 @@ public class WordingTest {
         check(es, "diván (nm)", "sofa (not sofá) (no S)", "es:el diván", "en:sofa");
         check(es, "to jump (not a noun!)", "saltar", "en:to jump|p:150|en:not a noun!", "es:saltar");
         // Gaps
+        check("Swedish", "Jag äter <span class=\"cloze\">[bread]</span>", "Jag äter <span class=\"cloze\">bröd</span>",
+                "sv:Jag äter|p:150|en:blank|p:150|en:bread", "sv:Jag äter bröd");
         String gap = "<span class=\"cloze\" data-cloze=\"x&#x20;y\" data-ordinal=\"1\">", end = "</span>";
         check(es, "yo " + gap + "[\u2026cantar\u2026]" + end + " (en casa)", "yo " + gap + "canto" + end + " (en casa)",
                 "es:yo|p:150|es:cantar|p:150|es:en casa", "es:yo canto|p:150|es:en casa");

@@ -86,7 +86,7 @@ A deck that mixes your own language with another, such as Swedish, Korean or Pol
 1. **It cleans up the card.** Pictures, hidden text, labels that are on every card, and notes below a line are left out. Abbreviations and symbols become words.
 2. **It works out the deck's language** from the deck's name. "Swedish::Food" is Swedish. Nearly every language works by its English name, and many also by their own ("Deutsch", "Italiano").
 3. **It splits each side into parts**: lines, sentences, and text in brackets.
-4. **It gives each part a language.** Other alphabets (Japanese, Chinese, Korean, Cyrillic, Greek, Arabic, Hebrew, Hindi and Thai) are recognised in any deck. For the rest it looks the words up in an English word list. In a Swedish deck, "bread" is in the list, so it's English, and "bröd" isn't, so it's Swedish. If your own language isn't English, it goes by how typical the letters of each word are of the two languages.
+4. **It gives each part a language.** Other alphabets (Japanese, Chinese, Korean, Cyrillic, Greek, Arabic, Hebrew, Hindi and Thai) are recognised in any deck. For the rest it looks the words up in an English word list. In a Swedish deck, "bread" is in the list, so it's English, and "bröd" isn't, so it's Swedish. Many words are in both, so it also looks at how typical the letters are of each language, and at which side of the card looks more Swedish. If your own language isn't English, it goes by the letters alone.
 5. **It settles the unclear ones.** A word such as "hotel" could be either. It remembers which language each side of that kind of card usually is, and goes by that.
 6. **It passes each part to the phone's text-to-speech** with its language, and the phone switches voices in between.
 
