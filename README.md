@@ -28,6 +28,14 @@ Or get both from the **[latest release](https://github.com/882352340891237/anki-
 
 **The author's recommendation:** if you'd like to use this, the best way is to point an AI coding tool (such as Claude) at this repository and have it make your own version, built around how *you* review. For example, grading with the buttons on Bluetooth headphones instead of a watch, another watch or remote, other gestures, or another language for the buttons. The whole project was made that way (see "Made with Claude" below), and [AGENTS.md](AGENTS.md) explains how the pieces fit together so an AI tool can pick it up quickly. You're welcome to use the builds here as they are, too.
 
+## See it in action
+
+Drawn in the Pebble emulator with made-up cards; the phone side isn't shown.
+
+| Pick a deck and review | Grade from the buttons | Hold to keep the card showing |
+| :---: | :---: | :---: |
+| <img src="docs/demos/pick-a-deck.gif" width="200" alt="Opening the Spanish deck, choosing Vocab, then a card with its answer"> | <img src="docs/demos/grade-from-the-watch.gif" width="200" alt="The review screen lighting up Good, Again and Undo as each button is pressed"> | <img src="docs/demos/keep-the-card-showing.gif" width="200" alt="Holding a finger on the screen switches the card view off and back on"> |
+
 ## What it does
 
 **Remote for AnkiDroid**
