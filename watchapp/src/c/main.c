@@ -994,6 +994,19 @@ static int card_tail(int tier) { return tier == 0 ? 8 : tier == 1 ? 4 : 0; }
 // returns the last one if none does. Fills the fonts and sizes.
 static int card_fit(int first, int last, int tw, int view, GFont *fq, GFont *fa, GSize *qs, GSize *as, int *total) {
   if (first < CARD_BITHAM && !(latin1_only(s_card_q) && latin1_only(s_card_a))) first = CARD_BITHAM;
+  // Short cards: the biggest Bitham size at which question and answer each stay on one
+  // line, so "el paraguas" isn't split over two lines just to be big.
+  for (int j = first; j <= last && j < CARD_BITHAM; j++) {
+    GFont q = fonts_get_system_font(CARD_Q_FONTS[j]), a = fonts_get_system_font(CARD_A_FONTS[j]);
+    if (strchr(s_card_q, '\n') || strchr(s_card_a, '\n')) break;
+    if (text_size(s_card_q, q, 2000).w > tw || text_size(s_card_a, a, 2000).w > tw) continue;
+    GSize sq = text_size(s_card_q, q, tw), sa = text_size(s_card_a, a, tw);
+    sq.h += card_tail(j);
+    int t = sq.h + 6 + (s_card_a[0] ? 8 + sa.h + 6 + card_tail(j) : 0);
+    if (t > view) continue;
+    *fq = q; *fa = a; *qs = sq; *as = sa; *total = t;
+    return j;
+  }
   int i = first;
   for (; i <= last; i++) {
     *fq = fonts_get_system_font(CARD_Q_FONTS[i]);
