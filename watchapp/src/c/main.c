@@ -746,37 +746,41 @@ static void draw_big_clock(GContext *ctx, int w, bool big) {
 }
 
 // What's wrong, along the bottom: red, or grey while just waiting for the phone's first answer.
+// One line along the bottom, over the swipe legend, so nothing above it is covered.
 static void draw_banner(GContext *ctx, int w, int h) {
-  int bh = 36;
+  int bh = 22;
   graphics_context_set_fill_color(ctx, s_status == ST_WAITING
       ? PBL_IF_COLOR_ELSE(GColorDarkGray, GColorWhite) : PBL_IF_COLOR_ELSE(GColorDarkCandyAppleRed, GColorWhite));
   graphics_fill_rect(ctx, GRect(0, h - bh, w, bh), 0, GCornerNone);
   graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE(GColorWhite, GColorBlack));
-  graphics_draw_text(ctx, status_text(), fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD), GRect(4, h - bh + 1, w - 8, bh - 2),
+  graphics_draw_text(ctx, status_text(), fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD), GRect(2, h - bh + 2, w - 4, bh - 2),
                      GTextOverflowModeTrailingEllipsis, GTextAlignmentCenter, NULL);
 }
 
 // Small clock and a grey note over a line, for the full-screen card and list screens.
 static GSize text_size(const char *text, GFont font, int w);
 
-// What's left, AnkiDroid style, right-aligned so it ends at x = right: "12 3 45" in blue, red and
-// green. Returns the width drawn (0 if unknown).
-static int draw_left_counts(GContext *ctx, int right, int y, GFont f, int gap) {
+// What's left, AnkiDroid style: "12 3 45" in blue, red and green, starting at x = left (or, with
+// left < 0, ending at x = -left). Returns the width (0 if unknown, and then draws nothing).
+static int draw_left_counts(GContext *ctx, int left, int y, GFont f, int gap) {
   if (!s_left_known) return 0;
 #ifdef PBL_COLOR
   static const uint8_t ink[3] = { GColorPictonBlueARGB8, GColorSunsetOrangeARGB8, GColorGreenARGB8 };
 #endif
-  int x = right;
-  for (int i = 2; i >= 0; i--) {
-    static char num[3][8];
+  static char num[3][8];
+  int tw[3], total = 2 * gap;
+  for (int i = 0; i < 3; i++) {
     snprintf(num[i], sizeof(num[i]), "%d", s_left[i]);
-    int tw = text_size(num[i], f, 200).w;
-    x -= tw;
-    graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE((GColor){ .argb = ink[i] }, GColorWhite));
-    graphics_draw_text(ctx, num[i], f, GRect(x, y, tw + 4, 40), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
-    if (i > 0) x -= gap;
+    tw[i] = text_size(num[i], f, 200).w;
+    total += tw[i];
   }
-  return right - x;
+  int x = left >= 0 ? left : -left - total;
+  for (int i = 0; i < 3; i++) {
+    graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE((GColor){ .argb = ink[i] }, GColorWhite));
+    graphics_draw_text(ctx, num[i], f, GRect(x, y, tw[i] + 4, 40), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    x += tw[i] + gap;
+  }
+  return total;
 }
 
 // The deck for the top line: the helper sends its full path ("Spanish::Vocab"), shown as
@@ -1020,7 +1024,7 @@ static void draw_card_footer(GContext *ctx, int w, int h) {
 static void draw_card_mode(GContext *ctx, int w, int h) {
   static char tag[112];
   GFont f14 = fonts_get_system_font(FONT_KEY_GOTHIC_14), f14b = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
-  int cw = draw_left_counts(ctx, w - 6, 1, f14b, 4);
+  int cw = draw_left_counts(ctx, -(w - 6), 1, f14b, 4);
   deck_heading(tag, sizeof(tag), s_card_tag, -1, f14, w - 62 - (cw ? cw + 6 : 0));
   draw_header(ctx, w - (cw ? cw + 6 : 0), tag);
   graphics_context_set_stroke_color(ctx, GColorDarkGray);
@@ -1160,10 +1164,7 @@ static void canvas_draw(Layer *layer, GContext *ctx, int w, int h) {
   // What's left in the deck, AnkiDroid's colours; nothing if the phone hasn't said.
   if (s_left_known) {
     GFont f_left = fonts_get_system_font(big ? FONT_KEY_LECO_20_BOLD_NUMBERS : FONT_KEY_GOTHIC_18_BOLD);
-    static char all[24];
-    snprintf(all, sizeof(all), "%d %d %d", s_left[0], s_left[1], s_left[2]);
-    int aw = text_size(all, f_left, 300).w;
-    draw_left_counts(ctx, 6 + aw, y + (big ? 6 : 4), f_left, text_size(" ", f_left, 50).w + 2);
+    draw_left_counts(ctx, 6, y + (big ? 6 : 4), f_left, big ? 10 : 7);
     graphics_context_set_text_color(ctx, GColorLightGray);
     graphics_draw_text(ctx, "left", f_small, GRect(7, y + (big ? 30 : 22), lw, 16), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
   }
