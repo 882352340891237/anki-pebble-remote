@@ -36,7 +36,7 @@ Or get both from the **[latest release](https://github.com/882352340891237/anki-
 - Scroll long cards from the watch: hold a finger until it buzzes, then slide.
 - Opens on the watch by itself, with a buzz, when you start a review, and goes back to the watchface when AnkiDroid is closed (both can be changed).
 - The watch shows a big clock, a card count, the card and session timers, and a banner that says what's wrong if a press didn't work.
-- Buzz settings for each kind of press, buzz strength, a battery saver (on by default), and an option to keep the watch screen still while it's dark.
+- Buzz settings for each kind of press, buzz strength, and a battery saver (on by default).
 
 **Start a review from the watch**
 - With no review open, the watch shows a start screen: start the deck you last opened (or one you choose in the helper), or pick another from a list of decks with cards due.
