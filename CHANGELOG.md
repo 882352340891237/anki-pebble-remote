@@ -279,6 +279,7 @@ Watch app and helper: a review of the whole project for bugs, unclear words and 
 - Reading aloud no longer needs one side of the cards to be English. Set "My language" on the helper's page, and a deck such as "Polish" is split between Polish and your language. With English set, cards are read as before.
 - Helper: "Reset all to defaults" also resets how brackets are read straight away, not only after a restart.
 - Cards in Japanese, Chinese, Korean, Russian, Greek, Arabic, Hebrew, Hindi, Thai, Vietnamese and other letters can now be read on the watch. They showed as empty boxes, because the watch's fonts only have Latin letters. The phone now draws such cards for the watch.
+- Android Auto: long Japanese, Chinese and Thai sentences are as big as other text. They were tiny, because they have no spaces to break the lines at.
 - Watch: the lines between question, answer and header show on black and white Pebbles.
 - Watch: nothing overlaps any more on the smaller Pebbles or with wide times such as 22:48.
 - Helper: the voice test tries the languages of your own decks, not always Spanish.

@@ -5,6 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.icu.text.BreakIterator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -71,22 +72,27 @@ final class CardPicture {
         List<String> out = new ArrayList<>();
         for (String part : text.split("\n")) {
             String line = "";
-            for (String word : part.trim().split("\\s+")) {
-                String longer = line.isEmpty() ? word : line + " " + word;
-                if (p.measureText(longer) <= WIDTH) {
-                    line = longer;
+            part = part.trim().replaceAll("\\s+", " ");
+            // Where a line may end: after spaces, and in Japanese or Thai between words without any.
+            BreakIterator ends = BreakIterator.getLineInstance();
+            ends.setText(part);
+            for (int from = 0, to; (to = ends.next()) != BreakIterator.DONE; from = to) {
+                String word = part.substring(from, to);
+                if (p.measureText((line + word).trim()) <= WIDTH) {
+                    line += word;
                     continue;
                 }
-                if (!line.isEmpty()) out.add(line);
+                if (!line.isEmpty()) out.add(line.trim());
+                word = word.trim();
                 while (p.measureText(word) > WIDTH) {
                     if (!cut) return null;
                     int n = Math.max(1, p.breakText(word, true, WIDTH, null));
                     out.add(word.substring(0, n));
                     word = word.substring(n);
                 }
-                line = word;
+                line = to < part.length() && part.charAt(to - 1) == ' ' ? word + " " : word;
             }
-            if (!line.isEmpty()) out.add(line);
+            if (!line.isEmpty()) out.add(line.trim());
         }
         return out;
     }
