@@ -70,8 +70,7 @@ If a press doesn't work, the watch buzzes twice and says why.
 
 **Reading aloud.** You choose the decks.
 - To set it up, tap **Allow access to AnkiDroid's cards** in the helper, then **Choose decks**. **Test voice and check setup** says what's missing.
-- Word kinds, hints in brackets, cloze gaps, abbreviations and simple formulas are put into words. If you use signs of your own, tell it once what they mean under **My shorthand**.
-- When several meanings are listed, the one in brackets, bold or underlined is stressed. Empty brackets, as in "great, famous ()", are read as "dissimilar word". Both can be changed.
+- Card shorthand is turned into words first: see [below](#from-shorthand-to-speech).
 - It can say what each press did, and it plays near-silence first so that cars and Bluetooth speakers don't cut off the first word.
 - It can replace AnkiDroid's own text-to-speech. For recordings, turn on "Don't play audio automatically" in AnkiDroid's deck options.
 - With the screen on it follows AnkiDroid, so it should also read along when you grade with a finger, or with a controller set up in AnkiDroid.
@@ -104,6 +103,35 @@ A deck that mixes your own language with another, such as Swedish, Korean or Pol
 5. Tap **Test voice and check setup**. It tries the voice of every language in your deck names.
 
 **What it can't do yet:** each deck has one language besides your own, not counting the other alphabets. If your own language isn't English, a single short word can get the wrong voice, most often when the two languages are alike, such as Danish and Swedish. Two languages that share another alphabet, such as Russian and Ukrainian, are read with one voice.
+
+## From shorthand to speech
+
+Cards are full of things a voice can't read well. Before the text goes to the phone's voice, the helper rewrites it the way a person would say it:
+
+| On the card | What is said |
+|---|---|
+| `heavy (adj)` | heavy, *pause*, adjective |
+| `(quick), fast, rapid` | **quick** (stressed), fast, rapid |
+| `bread (no L)` | bread, *pause*, no letter L |
+| `window ()` | window, *pause*, dissimilar word |
+| `to give sth to sb` | to give something to somebody |
+| `The sky is [...] today` (cloze) | The sky is, *pause*, blank, *pause*, today |
+| `\(x^2 + 3\)` | x squared plus 3 |
+
+It goes by fixed rules, not AI, and word kinds are only said with the question. For signs of your own, list once what they mean under **My shorthand**, such as `WOTD = word of the day`. [All the steps and more examples](docs/reading-aloud.md)
+
+## Compared with card audio and AnkiDroid's voice
+
+| | Audio files in the cards | AnkiDroid's text-to-speech | This app |
+|---|---|---|---|
+| **Setup** | A file for every card | A [tag in each card template](https://docs.ankiweb.net/templates/fields.html), or a setting that reads everything | Tick the decks |
+| **Sound** | The best, if it's a good recording | The phone's voice | The phone's voice |
+| **Two languages on one side** | As recorded | If you mark each part with its language | Worked out, and sometimes wrong |
+| **Shorthand and brackets** | As recorded | Read as they are, apart from cloze gaps | Put into words |
+| **Grading with the screen off** | No | No | Yes, from the watch |
+| **Works on** | Anything with Anki | Android. The tag also works on computers and iPhones | Android |
+
+A good recording beats any phone voice for learning how a word sounds, and a tag never has to guess the language. This app is for decks without audio, for shorthand, and for reviewing without looking. They mix, too: where a card has its own audio, that plays and the app reads only the rest, unless you tell it to use its own voice.
 
 ## How it works
 
