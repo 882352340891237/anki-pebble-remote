@@ -1,11 +1,17 @@
 package com.reviewremote.helper;
 
 import android.accessibilityservice.AccessibilityService;
+import android.accessibilityservice.GestureDescription;
 import android.app.KeyguardManager;
+import android.content.Intent;
+import android.graphics.Path;
+import android.graphics.Rect;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.util.DisplayMetrics;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
@@ -14,12 +20,11 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * "Tap mode", the way that needs no Shizuku: an accessibility service that presses AnkiDroid's own
- * on-screen buttons ("Show answer", "Again", "Hard", "Good", "Easy", "Undo").
+ * "Tap mode": an accessibility service that presses AnkiDroid's own on-screen buttons ("Show answer",
+ * "Again", "Good", "Undo"...), scrolls the card, and notices when a review starts and ends.
  *
- * Which button to press comes from the input's label (see Inputs), so the same mapping screen works
- * for both modes. Like AnkiDroid's grade keys, a grade pressed while the question is showing first
- * shows the answer. Button texts are matched in English, so AnkiDroid must use English.
+ * As with AnkiDroid's own grade keys, a grade pressed while the question is showing first shows the
+ * answer. Button texts are matched in English, so AnkiDroid must use English.
  */
 public class TapService extends AccessibilityService {
     private static volatile TapService instance;
@@ -147,7 +152,7 @@ public class TapService extends AccessibilityService {
     }
 
     @Override
-    public boolean onUnbind(android.content.Intent intent) {
+    public boolean onUnbind(Intent intent) {
         instance = null;
         main.removeCallbacks(watchAnki);
         Pocket.detach();
@@ -177,8 +182,7 @@ public class TapService extends AccessibilityService {
     /**
      * Android only sends this service events from AnkiDroid (packageNames in
      * res/xml/tap_service.xml): screen changes, content changes and button clicks. Used to open
-     * the remote on the watch when a review starts, and (if turned on) to close it again when the
-     * review ends or you use the phone instead of the watch.
+     * the remote on the watch when a review starts. {@link #watchAnki} closes it again.
      *
      * A review counts as started when the review screen appears after any other AnkiDroid
      * screen, or after AnkiDroid has been quiet for 2 minutes (you were in another app or the
@@ -238,7 +242,8 @@ public class TapService extends AccessibilityService {
         int when = Inputs.openWhen(this);
         // Another review while the remote is already open needs nothing.
         // Closed with Back on the watch: it stays closed until AnkiDroid has been left.
-        boolean open = !ListenerService.dismissed && (when == Inputs.OPEN_REVIEW && started || when == Inputs.OPEN_ANKI && opened && !ListenerService.remoteOpen);
+        boolean open = !ListenerService.dismissed && (when == Inputs.OPEN_REVIEW && started
+                || when == Inputs.OPEN_ANKI && opened && !ListenerService.remoteOpen);
         if (open && now - lastStart > 20 * 1000) {
             lastStart = now;
             Remote.log(this, (started ? "Review started" : "AnkiDroid opened") + ": opening the remote on the watch");
@@ -293,7 +298,7 @@ public class TapService extends AccessibilityService {
         if (s == null || !inReview()) return false;
         if (Pocket.phoneLocked()) {
             // Locked during a review, or by ear until it stopped: a press carries on.
-            long last = Math.max(Math.max(s.lastAnkiEvent, Remote.lastWatchPress), 0);
+            long last = Math.max(s.lastAnkiEvent, Remote.lastWatchPress);
             return System.currentTimeMillis() - last < 30 * 60 * 1000;
         }
         Boolean there = s.ankiOnScreen();
@@ -301,7 +306,7 @@ public class TapService extends AccessibilityService {
     }
 
     /** Opens a screen of another app. Android lets accessibility services do that at any time. */
-    static boolean open(android.content.Intent i) {
+    static boolean open(Intent i) {
         TapService s = instance;
         if (s == null) return false;
         try {
@@ -337,21 +342,19 @@ public class TapService extends AccessibilityService {
     /** Whether the last press only showed the answer (a grade on the question side does that). */
     static volatile boolean flipped;
 
-    /** Presses the AnkiDroid button named by this label. */
-    public static int press(String label) {
+    /** Presses the AnkiDroid button for one of {@link Inputs#ACTIONS}. */
+    public static int press(String action) {
         flipped = false;
         TapService s = instance;
         if (s == null) return OFF;
-        String action = actionFor(label);
-        if (action == null) return NOT_FOUND;
+        if (action.equals(Inputs.SHOW_CARD)) return NOT_FOUND;  // no button in AnkiDroid (see ListenerService)
         AccessibilityNodeInfo root = s.getRootInActiveWindow();
         if (root == null) return NOT_ANKIDROID;
         CharSequence pkg = root.getPackageName();
         if (pkg == null || !pkg.toString().startsWith("com.ichi2.anki")) return NOT_ANKIDROID;
 
-        if (action.equals("Scroll up") || action.equals("Scroll down")) {
-            return s.scroll(root, action.equals("Scroll down"));
-        }
+        if (action.equals(Inputs.SCROLL_UP_STEP)) return s.scroll(root, false);
+        if (action.equals(Inputs.SCROLL_DOWN_STEP)) return s.scroll(root, true);
         String[] menu = menuPath(action);
         if (menu != null) return pressMenu(s, root, menu[0], menu[1]);
 
@@ -442,7 +445,7 @@ public class TapService extends AccessibilityService {
 
     /** Looks in every AnkiDroid window (menus are separate windows), never inside the card. */
     private static boolean clickAnywhere(TapService s, String word) {
-        List<android.view.accessibility.AccessibilityWindowInfo> windows = s.getWindows();
+        List<AccessibilityWindowInfo> windows = s.getWindows();
         for (int i = windows.size() - 1; i >= 0; i--) {  // topmost (menus) last in the list
             AccessibilityNodeInfo r = windows.get(i).getRoot();
             if (r == null || r.getPackageName() == null
@@ -464,24 +467,22 @@ public class TapService extends AccessibilityService {
         int act = down ? AccessibilityNodeInfo.ACTION_SCROLL_FORWARD : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD;
         lastOwnClick = System.currentTimeMillis();
         if (n != null && n.performAction(act)) return OK;
-        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+        DisplayMetrics m = getResources().getDisplayMetrics();
         // A slow, short drag scrolls; a fast one could count as one of AnkiDroid's swipe gestures.
         float x = m.widthPixels / 2f, mid = m.heightPixels * 0.45f, d = m.heightPixels / 8f;
-        android.graphics.Path path = new android.graphics.Path();
+        Path path = new Path();
         path.moveTo(x, down ? mid + d : mid - d);   // finger moves up to scroll down
         path.lineTo(x, down ? mid - d : mid + d);
-        android.accessibilityservice.GestureDescription g = new android.accessibilityservice.GestureDescription.Builder()
-                .addStroke(new android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 700))
+        GestureDescription g = new GestureDescription.Builder()
+                .addStroke(new GestureDescription.StrokeDescription(path, 0, 700))
                 .build();
         return dispatchGesture(g, null, null) ? OK : NOT_FOUND;
     }
 
-    /** The card's scrollable view: inside the WebView if there is one, else any scrollable view. */
+    /** The card's scrollable view, inside the WebView, or the WebView itself. Null if there is none. */
     private static AccessibilityNodeInfo findScrollable(AccessibilityNodeInfo n) {
         if (n == null) return null;
-        CharSequence cls = n.getClassName();
-        boolean web = cls != null && cls.toString().contains("WebView");
-        if (web) {
+        if (cls(n).contains("WebView")) {
             AccessibilityNodeInfo inner = firstScrollable(n);
             return inner != null ? inner : n;
         }
@@ -508,7 +509,7 @@ public class TapService extends AccessibilityService {
     /** Walks the whole screen for a clickable node whose id, description or tooltip names the word. */
     private static AccessibilityNodeInfo findIcon(AccessibilityNodeInfo n, String word) {
         if (n == null) return null;
-        if (n.isVisibleToUser() && !"android.webkit.WebView".contentEquals(cls(n)) && names(n, word)) {
+        if (n.isVisibleToUser() && !cls(n).contains("WebView") && names(n, word)) {
             AccessibilityNodeInfo c = n;
             for (int up = 0; c != null && !c.isClickable() && up < 3; up++) c = c.getParent();
             if (c != null && c.isClickable() && c.isEnabled()) return c;
@@ -531,7 +532,7 @@ public class TapService extends AccessibilityService {
         if (id != null && id.toLowerCase(Locale.ROOT).contains(word)) return true;
         CharSequence d = n.getContentDescription();
         if (d != null && d.toString().toLowerCase(Locale.ROOT).startsWith(word)) return true;
-        if (android.os.Build.VERSION.SDK_INT >= 28) {
+        if (Build.VERSION.SDK_INT >= 28) {
             CharSequence t = n.getTooltipText();
             if (t != null && t.toString().toLowerCase(Locale.ROOT).startsWith(word)) return true;
         }
@@ -547,51 +548,16 @@ public class TapService extends AccessibilityService {
 
     private static void collectTop(AccessibilityNodeInfo n, StringBuilder sb, int depth) {
         if (n == null || depth > 25 || sb.length() > 300 || cls(n).contains("WebView")) return;
-        android.graphics.Rect r = new android.graphics.Rect();
+        Rect r = new Rect();
         n.getBoundsInScreen(r);
         if (n.isClickable() && n.isVisibleToUser() && r.top < 400) {
             String id = n.getViewIdResourceName();
             CharSequence d = n.getContentDescription();
-            CharSequence t = android.os.Build.VERSION.SDK_INT >= 28 ? n.getTooltipText() : null;
+            CharSequence t = Build.VERSION.SDK_INT >= 28 ? n.getTooltipText() : null;
             sb.append('[').append(id == null ? "-" : id.replaceAll(".*/", ""))
               .append(' ').append(d == null ? "-" : d).append(' ').append(t == null ? "-" : t).append("] ");
         }
         for (int i = 0; i < n.getChildCount(); i++) collectTop(n.getChild(i), sb, depth + 1);
-    }
-
-    /** For the helper screen: what is in front right now. */
-    public static String frontPackage() {
-        TapService s = instance;
-        AccessibilityNodeInfo root = s == null ? null : s.getRootInActiveWindow();
-        CharSequence p = root == null ? null : root.getPackageName();
-        return p == null ? "?" : p.toString();
-    }
-
-    /** Turns a watch label into the AnkiDroid button text to look for. */
-    static String actionFor(String label) {
-        String l = label.trim().toLowerCase(Locale.ROOT);
-        if (l.equals("show card")) return null;  // not a button in AnkiDroid (see ListenerService)
-        if (l.startsWith("show")) return "Show answer";  // "Show" and "Show/Good"
-        if (l.startsWith("again")) return "Again";
-        if (l.startsWith("hard")) return "Hard";
-        if (l.startsWith("good")) return "Good";
-        if (l.startsWith("easy")) return "Easy";
-        if (l.startsWith("undo")) return "Undo";
-        if (l.startsWith("replay")) return "Replay";
-        if (l.startsWith("scroll up")) return "Scroll up";
-        if (l.startsWith("scroll down")) return "Scroll down";
-        if (l.startsWith("bury note")) return "Bury note";
-        if (l.startsWith("bury")) return "Bury card";
-        if (l.startsWith("suspend note")) return "Suspend note";
-        if (l.startsWith("suspend")) return "Suspend card";
-        if (l.startsWith("mark")) return "Mark note";
-        if (l.contains("flag")) {
-            if (l.contains("orange")) return "Orange flag";
-            if (l.contains("green")) return "Green flag";
-            if (l.contains("blue")) return "Blue flag";
-            return "Red flag";
-        }
-        return null;
     }
 
     /**
@@ -605,7 +571,7 @@ public class TapService extends AccessibilityService {
         String w = word.toLowerCase(Locale.ROOT);
         AccessibilityNodeInfo lowestWeb = null;
         int lowestY = -1;
-        android.graphics.Rect r = new android.graphics.Rect();
+        Rect r = new Rect();
         for (AccessibilityNodeInfo n : found) {
             if (!n.isVisibleToUser()) continue;
             CharSequence t = n.getText() != null ? n.getText() : n.getContentDescription();
@@ -628,8 +594,7 @@ public class TapService extends AccessibilityService {
 
     private static boolean insideWebView(AccessibilityNodeInfo n) {
         for (AccessibilityNodeInfo p = n; p != null; p = p.getParent()) {
-            CharSequence cls = p.getClassName();
-            if (cls != null && cls.toString().contains("WebView")) return true;
+            if (cls(p).contains("WebView")) return true;
         }
         return false;
     }

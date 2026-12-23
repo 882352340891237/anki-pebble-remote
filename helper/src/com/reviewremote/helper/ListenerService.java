@@ -15,7 +15,7 @@ import io.rebble.pebblekit2.common.UniversalRequestResponse;
 /**
  * The Pebble phone app binds to this service while the watchapp is open (intent action
  * io.rebble.pebblekit2.RECEIVE_DATA_FROM_WATCH, see the manifest). Each watch input arrives here as
- * a message with the input number; {@link Remote} turns it into a button tap or key press.
+ * a message with the input number; {@link Remote} does what it asks for.
  */
 public class ListenerService extends Service {
     /** True while the remote is open on the watch (from the Pebble app's open/close events). */
@@ -69,16 +69,16 @@ public class ListenerService extends Service {
     }
 
     private Bundle handle(Bundle data, String pebblePackage) {
-        String action = data.getString("ACTION");
+        String request = data.getString("ACTION");
         String uuid = data.getString("WATCHAPP_UUID");
         if (uuid == null || !WatchLink.APP_UUID.equalsIgnoreCase(uuid)) {
-            Remote.log(this, "Ignored " + action + " for another watchapp (" + uuid + ")");
+            Remote.log(this, "Ignored " + request + " for another watchapp (" + uuid + ")");
             return new Bundle();
         }
         String watchId = data.getString("WATCH_ID");
         Remote.heard(this);
 
-        if ("APP_OPENED".equals(action)) {
+        if ("APP_OPENED".equals(request)) {
             Remote.log(this, "Watch opened Review Remote");
             keepCard = false;
             remoteOpen = true;
@@ -87,7 +87,7 @@ public class ListenerService extends Service {
             greet(pebblePackage, watchId);
             return new Bundle();
         }
-        if ("APP_CLOSED".equals(action)) {
+        if ("APP_CLOSED".equals(request)) {
             Remote.log(this, "Watch closed Review Remote");
             // When this app closes the remote, it sets remoteOpen to false first.
             if (remoteOpen) dismissed = true;
@@ -96,23 +96,21 @@ public class ListenerService extends Service {
             keepCard = false;
             return new Bundle();
         }
-        if (!"ACTION_RECEIVE_DATA_FROM_WATCH".equals(action)) {
-            Remote.log(this, "Unknown request from the Pebble app: " + action);
+        if (!"ACTION_RECEIVE_DATA_FROM_WATCH".equals(request)) {
+            Remote.log(this, "Unknown request from the Pebble app: " + request);
             return new Bundle();
         }
 
         Bundle dict = data.getBundle("DATA_DICTIONARY");
         int input = dict == null ? -1 : WatchLink.getInt(dict, WatchLink.KEY_INPUT);
         int line = dict == null ? -1 : WatchLink.getInt(dict, WatchLink.KEY_START_DECK);
-        if (line >= 0 || input == Inputs.START || input == Inputs.DECK_LIST) {
-            if (!remoteOpen) TapService.checkAway();
-            remoteOpen = true;
-            start(pebblePackage, watchId, input, line);
+        if (line >= 0 || input == Inputs.DECK_LIST) {
+            inUse();
+            start(pebblePackage, watchId, line);
             return received(true);
         }
         if (input == Inputs.KEEP_CARD || input == Inputs.DROP_CARD) {
-            if (!remoteOpen) TapService.checkAway();
-            remoteOpen = true;
+            inUse();
             keepCard = input == Inputs.KEEP_CARD;
             if (keepCard) showAgain();
             return received(true);
@@ -127,17 +125,16 @@ public class ListenerService extends Service {
             greet(pebblePackage, watchId);
             ok = true;
         } else {
-            if (!remoteOpen) TapService.checkAway();
-            remoteOpen = true;  // a press proves it, even if this app was restarted since it opened
-            Inputs.Key key = Inputs.get(this, input);
-            if (key.label.equals(Inputs.SHOW_CARD)) {
+            inUse();
+            String action = Inputs.get(this, input);
+            if (action.equals(Inputs.SHOW_CARD)) {
                 showCard(pebblePackage, watchId);
                 return received(true);
             }
-            ok = Remote.deliver(this, key);
+            ok = Remote.deliver(this, action);
             String name = input < Inputs.COUNT ? Inputs.NAMES[input]
                     : input == Inputs.SCROLL_UP || input == Inputs.SCROLL_DOWN ? "Scroll gesture" : "input " + input;
-            Remote.log(this, name + " → " + (key.isNone() ? "nothing" : key.label) + ": "
+            Remote.log(this, name + " → " + (action.equals(Inputs.NONE) ? "nothing" : action) + ": "
                     + (ok ? "done" : "failed, " + Remote.describe(Remote.status(this))
                     + (Remote.status(this) == TapService.NOT_FOUND ? "\n   top bar: " + TapService.lastMiss : "")));
             if (!ok) {
@@ -150,18 +147,23 @@ public class ListenerService extends Service {
         return received(ok);
     }
 
-    /** Tells the watch everything it shows. The deck's name comes after, as AnkiDroid may be asleep. */
+    /** A message proves that the remote is open, even if this app was restarted since it opened. */
+    private static void inUse() {
+        if (!remoteOpen) TapService.checkAway();
+        remoteOpen = true;
+    }
+
+    /** Tells the watch everything it shows. The cards come after, as AnkiDroid may be asleep. */
     private void greet(String pebblePackage, String watchId) {
         WatchLink.send(this, pebblePackage, watchId, WatchLink.statusAndLabels(this));
         worker.execute(new Runnable() {
             @Override
             public void run() {
                 try {
-                    Start.refreshName(ListenerService.this);
                     Start.countAgain(ListenerService.this);
                     Pocket.showAgain();
                 } catch (RuntimeException e) {
-                    Remote.log(ListenerService.this, "Couldn't get the deck's name: " + e);
+                    Remote.log(ListenerService.this, "Couldn't get the card or the cards left: " + e);
                 }
             }
         });
@@ -182,14 +184,13 @@ public class ListenerService extends Service {
     }
 
     /** Starts a deck or sends the deck list, once the press itself has been answered. */
-    private void start(final String pebblePackage, final String watchId, final int input, final int line) {
+    private void start(final String pebblePackage, final String watchId, final int line) {
         worker.execute(new Runnable() {
             @Override
             public void run() {
                 Bundle answer;
                 try {
-                    answer = line >= 0 ? Start.start(ListenerService.this, line)
-                            : input == Inputs.START ? Start.start(ListenerService.this) : Start.list(ListenerService.this);
+                    answer = line >= 0 ? Start.start(ListenerService.this, line) : Start.list(ListenerService.this);
                 } catch (RuntimeException e) {
                     Remote.log(ListenerService.this, "Couldn't start from the watch: " + e);
                     answer = new Bundle();

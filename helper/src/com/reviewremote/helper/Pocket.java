@@ -161,15 +161,15 @@ final class Pocket {
     // ------------------------------------------------------------------ called by Remote
 
     /**
-     * Offers a watch press to pocket mode. Returns null if pocket mode isn't in charge (the screen
-     * is on, or this isn't a deck with spoken cards), so tap mode should handle the press.
+     * Offers a watch press to pocket mode. Returns null if pocket mode isn't in charge (the phone is
+     * in use), so tap mode should handle the press; else a status code for the watch.
      */
-    static Boolean press(String label) {
+    static Integer press(String action) {
         Pocket p;
         synchronized (Pocket.class) {
             p = instance;
         }
-        return p == null ? null : p.handle(label);
+        return p == null ? null : p.handle(action);
     }
 
     static boolean allowed(Context c) {
@@ -254,7 +254,7 @@ final class Pocket {
 
     /** One spoken line saying why pocket mode can't start. */
     private void explain() {
-        final String text = "Pocket mode can't start, because " + problem + ".";
+        final String text = "Reading aloud can't start, because " + problem + ".";
         PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ReviewRemote:explain").acquire(15 * 1000);
         if (explainer != null) explainer.shutdown();
@@ -385,32 +385,31 @@ final class Pocket {
 
     // ------------------------------------------------------------------ the review itself
 
-    private synchronized Boolean handle(String label) {
+    private synchronized Integer handle(String action) {
         if (!active) {
             // Stopped after being idle, or didn't start by itself: a press with the screen off
             // is a clear request to carry on.
             if (!screenOff()) {
-                if ("Replay".equals(TapService.actionFor(label)) && replaySeen()) return true;
+                if (action.equals("Replay") && replaySeen()) return Remote.READY;
                 lastPress = "The last watch press came while the phone was unlocked, so it went to AnkiDroid's screen.";
                 return null;
             }
             if (!Inputs.pocket(context)) return null;
             lastPress = "The last watch press came with the screen off or locked.";
-            if (start(true)) return true;
+            if (start(true)) return Remote.READY;
             // Tapping the screen can't work now either, so say what is missing.
             explain();
-            return false;
+            return Remote.NOT_BY_EAR;
         }
-        String action = TapService.actionFor(label);
-        if (action == null) return false;
         stayAwake();
         try {
+            boolean nothingToUndo = action.equals("Undo") && heldCard == null;
             boolean done = act(action);
             Start.count(context, 0);
-            return done;
+            return done ? Remote.READY : nothingToUndo ? TapService.NOTHING_TO_UNDO : Remote.NOT_BY_EAR;
         } catch (RuntimeException e) {
             log("AnkiDroid didn't answer: " + e);
-            return false;
+            return Remote.NOT_BY_EAR;
         }
     }
 
@@ -543,10 +542,9 @@ final class Pocket {
     private volatile long doneAt;
 
     /** A watch press worked on AnkiDroid's screen. */
-    static void pressed(String label) {
+    static void pressed(String action) {
         Pocket p = instance;
-        String action = TapService.actionFor(label);
-        if (p == null || action == null || TapService.flipped) return;
+        if (p == null || TapService.flipped) return;
         if (action.equals("Undo")) action = "Undone";
         else if (action.equals("Bury card")) action = "Buried";
         else if (action.equals("Suspend card")) action = "Suspended";
@@ -1281,6 +1279,6 @@ final class Pocket {
     }
 
     private void log(String s) {
-        Remote.log(context, "Pocket mode: " + s);
+        Remote.log(context, "Reading aloud: " + s);
     }
 }

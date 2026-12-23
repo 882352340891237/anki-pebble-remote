@@ -8,16 +8,16 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Turns a watch input into a press on AnkiDroid's own button (tap mode, see TapService).
- * Key mode through Shizuku (real key presses) lives on the GitHub branch "shizuku-key-mode".
- * Also keeps a short log of what the watch sent, shown on the helper screen for troubleshooting.
+ * Does what a watch input asks for: with the screen off through Pocket, otherwise by pressing
+ * AnkiDroid's own button through TapService. Also keeps a short log of what the watch sent, shown on
+ * the helper's screen for troubleshooting.
  */
 public final class Remote {
     private Remote() {}
 
     public static final int READY = 0;
-    /** Pocket mode refused the press (it says why aloud). The watch shows "Check pocket mode". */
-    public static final int POCKET = 7;
+    /** The phone is locked or its screen is off, and this can't be done by ear. The phone says why aloud. */
+    public static final int NOT_BY_EAR = 7;
 
     /** Last failure reason, sent to the watch as its status (TapService codes). */
     private static volatile int lastProblem = READY;
@@ -28,18 +28,18 @@ public final class Remote {
     /** When a watch press last worked on AnkiDroid's screen, which shows that a review was open. */
     static volatile long lastTap;
 
-    public static boolean deliver(Context c, Inputs.Key key) {
+    public static boolean deliver(Context c, String action) {
         lastWatchPress = System.currentTimeMillis();
-        if (key.isNone()) return true;
-        Boolean pocket = Pocket.press(key.label);  // screen off: read aloud instead of tapping
-        if (pocket != null) {
-            lastProblem = pocket ? READY : POCKET;
-            return pocket;
+        if (action.equals(Inputs.NONE)) return true;
+        Integer byEar = Pocket.press(action);
+        if (byEar != null) {
+            lastProblem = byEar;
+            return byEar == READY;
         }
-        int r = TapService.press(key.label);
+        int r = TapService.press(action);
         if (r == TapService.OK) {
             lastTap = System.currentTimeMillis();
-            Pocket.pressed(key.label);
+            Pocket.pressed(action);
             Pocket.clicked(TapService.flipped);
             if (!TapService.flipped) Start.count(c, Start.SETTLE_MS);
         }
@@ -72,7 +72,7 @@ public final class Remote {
 
     private static final int LOG_LINES = 60;
 
-    public static void log(Context c, String line) {
+    public static synchronized void log(Context c, String line) {
         SharedPreferences p = c.getSharedPreferences("log", Context.MODE_PRIVATE);
         String time = new SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(new Date());
         String all = time + "  " + line + "\n" + p.getString("log", "");
@@ -91,7 +91,7 @@ public final class Remote {
         switch (code) {
             case TapService.NOT_ANKIDROID: return "AnkiDroid is not on screen";
             case TapService.NOT_FOUND: return "button not found on screen";
-            case POCKET: return "pocket mode couldn't do that";
+            case NOT_BY_EAR: return "that can't be done while the phone is locked";
             case TapService.OFF: return "tap mode is off";
             case TapService.NOTHING_TO_UNDO: return "nothing to undo";
             case Start.LOCKED: return "the phone is locked, and this deck can't be read aloud (" + Pocket.problem() + ")";

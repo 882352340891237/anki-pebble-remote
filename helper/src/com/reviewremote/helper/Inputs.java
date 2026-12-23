@@ -2,14 +2,15 @@ package com.reviewremote.helper;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.view.KeyEvent;
+
+import java.util.Arrays;
+import java.util.List;
 
 /**
- * The watch inputs and the action each one does.
+ * The watch inputs, the action each one does, and all the other settings.
  *
- * The watchapp sends only an input number (same numbers as watchapp/src/c/main.c). This class
- * turns that number into an action (Again, Good, Undo...) using the mapping the user picked in
- * MainActivity; TapService then presses that AnkiDroid button.
+ * The watchapp sends only an input number (same numbers as watchapp/src/c/main.c). This class turns
+ * that into an action (Again, Good, Undo...) using the choices made in MainActivity.
  */
 public final class Inputs {
     private Inputs() {}
@@ -23,103 +24,34 @@ public final class Inputs {
         "Wrist flick", "Double tap",
     };
 
-    /** An action: its label (shown on the watch, names the AnkiDroid button) and a shortcut key. */
-    public static final class Key {
-        public final int code;
-        public final int meta;
-        public final String label;
-
-        public Key(int code, int meta, String label) {
-            this.code = code;
-            this.meta = meta;
-            this.label = label;
-        }
-
-        public boolean isNone() {
-            return code == KeyEvent.KEYCODE_UNKNOWN;
-        }
-
-        /** Human-readable name of the key itself, such as "Ctrl+Z" or "BUTTON_A". */
-        public String keyName() {
-            if (isNone()) return "nothing";
-            String name = KeyEvent.keyCodeToString(code).replace("KEYCODE_", "");
-            if ((meta & KeyEvent.META_CTRL_ON) != 0) name = "Ctrl+" + name;
-            if ((meta & KeyEvent.META_SHIFT_ON) != 0) name = "Shift+" + name;
-            if ((meta & KeyEvent.META_ALT_ON) != 0) name = "Alt+" + name;
-            return name;
-        }
-
-        String encode() {
-            return code + ":" + meta + ":" + label.replace(":", " ");
-        }
-
-        static Key decode(String s) {
-            String[] p = s.split(":", 3);
-            return new Key(Integer.parseInt(p[0]), Integer.parseInt(p[1]), p.length > 2 ? p[2] : "");
-        }
-    }
-
     /** Shows the card's text on the watch for a few seconds; presses nothing in AnkiDroid. */
     public static final String SHOW_CARD = "Show card";
     private static final int TAP = 6;
 
     /** Whether a single tap on the watch shows the card. Default off. */
     public static boolean glance(Context c) {
-        return SHOW_CARD.equals(get(c, TAP).label);
+        return SHOW_CARD.equals(get(c, TAP));
     }
 
     public static void setGlance(Context c, boolean on) {
         if (on == glance(c)) return;
-        set(c, TAP, on ? new Key(KeyEvent.KEYCODE_INFO, 0, SHOW_CARD) : NONE);
+        set(c, TAP, on ? SHOW_CARD : NONE);
     }
 
-    public static final Key NONE = new Key(KeyEvent.KEYCODE_UNKNOWN, 0, "");
+    /** Nothing at all. */
+    public static final String NONE = "";
+    public static final String SCROLL_UP_STEP = "Scroll up", SCROLL_DOWN_STEP = "Scroll down";
 
-    /**
-     * Actions offered in the picker: AnkiDroid's own buttons, pressed by tap mode. Each also keeps
-     * AnkiDroid's default shortcut key, used by key mode on the "shizuku-key-mode" branch.
-     */
-    public static final Key[] PRESETS = {
-        new Key(KeyEvent.KEYCODE_SPACE, 0, "Show answer"),
-        new Key(KeyEvent.KEYCODE_1, 0, "Again"),
-        new Key(KeyEvent.KEYCODE_2, 0, "Hard"),
-        new Key(KeyEvent.KEYCODE_3, 0, "Good"),
-        new Key(KeyEvent.KEYCODE_4, 0, "Easy"),
-        new Key(KeyEvent.KEYCODE_Z, 0, "Undo"),
-        new Key(KeyEvent.KEYCODE_R, 0, "Replay"),
-        new Key(KeyEvent.KEYCODE_DPAD_UP, 0, "Scroll up"),
-        new Key(KeyEvent.KEYCODE_DPAD_DOWN, 0, "Scroll down"),
-        new Key(KeyEvent.KEYCODE_MINUS, 0, "Bury card"),
-        new Key(KeyEvent.KEYCODE_EQUALS, 0, "Bury note"),
-        new Key(KeyEvent.KEYCODE_AT, 0, "Suspend card"),
-        new Key(KeyEvent.KEYCODE_1, KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON, "Suspend note"),
-        new Key(KeyEvent.KEYCODE_STAR, 0, "Mark note"),
-        new Key(KeyEvent.KEYCODE_1, KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON, "Red flag"),
-        new Key(KeyEvent.KEYCODE_2, KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON, "Orange flag"),
-        new Key(KeyEvent.KEYCODE_3, KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON, "Green flag"),
-        new Key(KeyEvent.KEYCODE_4, KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON, "Blue flag"),
-        new Key(KeyEvent.KEYCODE_INFO, 0, SHOW_CARD),
+    /** Every action there is. The watch shows them as they are, and all but the last press something in AnkiDroid. */
+    public static final List<String> ACTIONS = Arrays.asList("Show answer", "Again", "Hard", "Good", "Easy", "Undo",
+            "Replay", SCROLL_UP_STEP, SCROLL_DOWN_STEP, "Bury card", "Bury note", "Suspend card", "Suspend note",
+            "Mark note", "Red flag", "Orange flag", "Green flag", "Blue flag", SHOW_CARD);
+
+    /** What each input does until it's changed. The same list is in watchapp/src/c/main.c. */
+    private static final String[] DEFAULTS = {
+        "Good", "Again", "Undo", "Easy", "Hard", NONE,
+        NONE, "Hard", "Easy", "Good", "Again", NONE, "Undo",
     };
-
-    /**
-     * Default mapping (user's choice, 22 Dec 2026). AnkiDroid's grade keys first flip the card when
-     * the question is showing, then grade it, so no separate "show answer" input is needed.
-     */
-    private static Key defaultFor(int input) {
-        switch (input) {
-            case 0: return PRESETS[3];   // Up: Good (3)
-            case 1: return PRESETS[1];   // Select: Again (1)
-            case 2: return PRESETS[5];   // Down: Undo (Z)
-            case 3: return PRESETS[4];   // Hold Up: Easy (4)
-            case 4: return PRESETS[2];   // Hold Select: Hard (2)
-            case 7: return PRESETS[2];   // Swipe left: Hard
-            case 8: return PRESETS[4];   // Swipe right: Easy
-            case 9: return PRESETS[3];   // Swipe up: Good
-            case 10: return PRESETS[1];  // Swipe down: Again
-            case 12: return PRESETS[5];  // Double tap: Undo
-            default: return NONE;        // Hold Down, single tap, wrist flick: off
-        }
-    }
 
     private static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences("mapping", Context.MODE_PRIVATE);
@@ -127,28 +59,22 @@ public final class Inputs {
 
     /** Extra watch inputs that aren't settings: the scroll steps of the scroll gesture. */
     public static final int SCROLL_UP = 13, SCROLL_DOWN = 14;
-    /** Start the deck given by name (watch apps before 0.19), and ask for the deck list. */
-    public static final int START = 15, DECK_LIST = 16;
+    /** The watch asks for the deck list. */
+    public static final int DECK_LIST = 16;
     /** The watch keeps the card showing from now on, or no longer. */
     public static final int KEEP_CARD = 17, DROP_CARD = 18;
-    static final Key SCROLL_UP_KEY = new Key(KeyEvent.KEYCODE_DPAD_UP, 0, "Scroll up");
-    static final Key SCROLL_DOWN_KEY = new Key(KeyEvent.KEYCODE_DPAD_DOWN, 0, "Scroll down");
 
-    public static Key get(Context c, int input) {
-        if (input == SCROLL_UP) return SCROLL_UP_KEY;
-        if (input == SCROLL_DOWN) return SCROLL_DOWN_KEY;
+    public static String get(Context c, int input) {
+        if (input == SCROLL_UP) return SCROLL_UP_STEP;
+        if (input == SCROLL_DOWN) return SCROLL_DOWN_STEP;
         if (input < 0 || input >= COUNT) return NONE;
-        String s = prefs(c).getString("in" + input, null);
-        if (s == null) return defaultFor(input);
-        try {
-            return Key.decode(s);
-        } catch (RuntimeException e) {
-            return defaultFor(input);
-        }
+        String s = prefs(c).getString("in" + input, DEFAULTS[input]);
+        s = s.substring(s.lastIndexOf(':') + 1);  // up to 0.20.0 a key code came first: "10:0:Good"
+        return s.equals(NONE) || ACTIONS.contains(s) ? s : DEFAULTS[input];
     }
 
-    public static void set(Context c, int input, Key key) {
-        prefs(c).edit().putString("in" + input, key.encode()).apply();
+    public static void set(Context c, int input, String action) {
+        prefs(c).edit().putString("in" + input, action).apply();
     }
 
     public static void resetAll(Context c) {

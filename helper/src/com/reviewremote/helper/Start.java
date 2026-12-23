@@ -38,8 +38,8 @@ final class Start {
     /** Status codes for the watch, next to those in TapService and Remote. */
     static final int LOCKED = 9, NO_DECK = 10, NOTHING_DUE = 11;
 
-    /** Space for the deck list and for one name on the watch, in bytes. */
-    static final int LIST_BYTES = 900, LIST_ROWS = 48, NAME_BYTES = 40;
+    /** Space for the deck list on the watch. */
+    static final int LIST_BYTES = 900, LIST_ROWS = 48;
     /** Longest name in the list. The shorter ones are only used if the list doesn't fit otherwise. */
     private static final int[] ROW_BYTES = {30, 24, 18};
 
@@ -74,11 +74,10 @@ final class Start {
 
     private static int told = -1;
 
-    /** Adds whether a review is open, and the deck that Start opens as far as it is known. */
+    /** Adds whether a review is open. */
     static synchronized void describe(Context c, Bundle dict) {
         told = TapService.reviewOpen() ? 1 : 0;
         WatchLink.putInt(dict, WatchLink.KEY_REVIEW_OPEN, told);
-        WatchLink.putText(dict, WatchLink.KEY_DECK_NAME, prefs(c).getString("name", ""));
     }
 
     /** A review may have started or ended: tells the watch if so. Works on a thread of its own. */
@@ -99,8 +98,6 @@ final class Start {
                     lastCounts = left;
                     WatchLink.putText(dict, WatchLink.KEY_COUNTS, left);
                 }
-                // Going back to the deck list, the deck last opened may be another one by now.
-                if (told == 0) WatchLink.putText(dict, WatchLink.KEY_DECK_NAME, name(c));
                 sendAll(c, dict);
             }
         }).start();
@@ -181,25 +178,10 @@ final class Start {
         }
     }
 
-    /** Looks up the deck that Start opens, and tells the watch if its name has changed. */
-    static void refreshName(Context c) {
-        String before = prefs(c).getString("name", "");
-        String now = name(c);
-        if (now.equals(before)) return;
-        Bundle dict = new Bundle();
-        WatchLink.putText(dict, WatchLink.KEY_DECK_NAME, now);
-        sendAll(c, dict);
-    }
-
-    private static String name(Context c) {
-        Deck d = deck(c);
-        String name = d == null ? "" : WatchLink.fit(DeckTree.shortName(d.name), NAME_BYTES);
-        prefs(c).edit().putString("name", name).putLong("named", d == null ? 0 : d.id).apply();
-        return name;
-    }
-
-    static String shownName(Context c) {
-        return prefs(c).getString("name", "");
+    /** The name of the deck that is selected first on the watch, or "" if AnkiDroid doesn't say. */
+    static String firstName(Context c) {
+        Deck d = deck(c, all(c));
+        return d == null ? "" : DeckTree.shortName(d.name);
     }
 
     private static void sendAll(Context c, Bundle dict) {
@@ -241,13 +223,10 @@ final class Start {
     }
 
     /**
-     * The deck that Start opens, or null if AnkiDroid doesn't say: during a review the one that is
-     * open, else the chosen one, or the one last opened. If that one is finished, a deck above it, or else the first one that can start.
+     * The deck to select first, or null if AnkiDroid doesn't say: during a review the one that is
+     * open, else the chosen one, or the one last opened. If that one is finished, a deck above it, or
+     * else the first one that can start.
      */
-    private static Deck deck(Context c) {
-        return deck(c, all(c));
-    }
-
     private static Deck deck(Context c, List<Deck> all) {
         boolean open = TapService.reviewOpen();
         Deck d = find(all, chosen(c));
@@ -292,8 +271,8 @@ final class Start {
     }
 
     /**
-     * The list as text: "1<tab>Name<tab>23" with the depth and the cards left, a "g" in front if the deck can't start now, and
-     * a "*" before all that for the deck the watch selects.
+     * The list as text: "1<tab>Name<tab>23" with the depth and the cards left, a "g" in front if the
+     * deck can't start now, and a "*" before all that for the deck the watch selects.
      */
     static String lines(List<Deck> decks, Set<Deck> grey, Deck first) {
         String all = "";
@@ -312,14 +291,17 @@ final class Start {
 
     /** Whether the list fits, even if all of it is grey. */
     private static boolean fits(List<Deck> decks) {
-        return decks.size() <= LIST_ROWS && lines(decks, new HashSet<>(decks), decks.isEmpty() ? null : decks.get(0)).getBytes(StandardCharsets.UTF_8).length <= LIST_BYTES;
+        if (decks.isEmpty()) return true;
+        String all = lines(decks, new HashSet<>(decks), decks.get(0));
+        return decks.size() <= LIST_ROWS && all.getBytes(StandardCharsets.UTF_8).length <= LIST_BYTES;
     }
 
     /** The line for this deck, or for the closest one above it that is in the list. Null if there is none. */
     private static Deck lineFor(Deck deck, List<Deck> decks) {
+        if (deck == null) return null;
         Deck best = null;
         for (Deck d : decks) {
-            if (deck == null || d.id == deck.id) return deck == null ? null : d;
+            if (d.id == deck.id) return d;
             if (deck.name.startsWith(d.name + "::")) best = d;  // the closest one comes last
         }
         return best;
@@ -345,13 +327,6 @@ final class Start {
         WatchLink.putText(dict, WatchLink.KEY_DECKS, lines(decks, grey, lineFor(deck(c, all), decks)));
         if (decks.isEmpty()) WatchLink.putInt(dict, WatchLink.KEY_STATUS, Pocket.allowed(c) ? NOTHING_DUE : NO_DECK);
         return dict;
-    }
-
-    /** Starts the deck the watch was given by name (watch apps before 0.19). Returns the message for the watch. */
-    static Bundle start(Context c) {
-        // The one the watch names, even if another would be offered by now.
-        Deck d = find(all(c), prefs(c).getLong("named", 0));
-        return result(c, start(c, d != null && d.due > 0 ? d : deck(c)));
     }
 
     /** Starts the deck on this line of the last list. */

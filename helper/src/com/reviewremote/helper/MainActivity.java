@@ -1,26 +1,28 @@
 package com.reviewremote.helper;
 
 import android.app.Activity;
-import android.widget.EditText;
-import android.text.InputType;
 import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.media.AudioManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
+import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
@@ -31,49 +33,31 @@ import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.Locale;
+import java.util.Set;
 
 /**
- * The helper's only screen: setup status (Pebble app, tap mode), what each watch input does, a
- * test button and a log of recent presses. Built in code (no layout XML).
+ * The helper's only screen: setup checklist, all settings, a test button and a log of recent presses.
+ * Built in code (no layout XML), one method per section.
  */
 public class MainActivity extends Activity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private LinearLayout root;
-    private TextView tapText;
+    private TextView setupText;
     private Button tapButton;
-    private TextView pocketText;
-    private Button pocketButton;
+    private TextView aloudText;
+    private Button cardsButton;
     private TextView checkText;
     private TextView decksText;
+    private TextView deckNote;
     private TextView audioText;
     private Button startButton;
-    private TextView deckNote;
     private TextToSpeech testVoice;
     private TextView logText;
     private CheckBox glanceBox;
     private final Button[] mapButtons = new Button[Inputs.COUNT];
-    private final CheckBox[] vibeBoxes = new CheckBox[4];
-    private final CheckBox[] displayBoxes = new CheckBox[5];
-    private static final int[] DISPLAY_BITS = { Inputs.DISP_LIGHT, Inputs.DISP_LIVE,
-        Inputs.DISP_CARDS, Inputs.DISP_HOLD_CARD, Inputs.DISP_START_CARD };
-    private static final String[] DISPLAY_NAMES = {
-        "Backlight on with each press, tap and swipe, and when a card arrives",
-        "Live timers (seconds tick on screen; uses more battery)",
-        "Review on the watch: always show each card on the watch screen",
-        "Hold a finger on the watch (without sliding) to keep the card showing",
-        "Keep the card showing when the review was started from the watch",
-    };
-    private static final int[] VIBE_BITS = {
-        Inputs.VIBE_CLICK, Inputs.VIBE_HOLD, Inputs.VIBE_TOUCH, Inputs.VIBE_FAIL,
-    };
-    private static final String[] VIBE_NAMES = {
-        "Buzz when a button press works",
-        "Buzz when a hold works",
-        "Buzz when a tap or swipe works",
-        "Double buzz when a press fails",
-    };
+
+    private static final String CARRY_ON = "Carry on by ear when the screen turns off";
 
     @Override
     protected void onCreate(Bundle state) {
@@ -87,17 +71,29 @@ public class MainActivity extends Activity {
         setContentView(scroll);
 
         heading("Review Remote helper");
-        text("Lets your Pebble drive AnkiDroid reviews, like a Bluetooth game controller. The "
-                + "helper presses AnkiDroid's own Show answer, Again, Hard, Good, Easy and Undo "
-                + "buttons for you. AnkiDroid needs to be in English.");
+        text("Grade AnkiDroid reviews from your Pebble. The helper presses AnkiDroid's own buttons for "
+                + "you, so AnkiDroid needs to be in English.");
+        addSetup();
+        addReadAloud();
+        addWording();
+        addAndroidAuto();
+        addInputs();
+        addBuzz();
+        addScrolling();
+        addWatchScreen();
+        addOpenAndClose();
+        addStart();
+        addTest();
+        addLog();
+        addAbout();
+    }
 
+    private void addSetup() {
         heading("Setup");
-        tapText = text("");
-        tapButton = new Button(this);
-        tapButton.setText("Open Accessibility settings");
-        tapButton.setOnClickListener(new View.OnClickListener() {
+        setupText = text("");
+        tapButton = button("Open Accessibility settings", new Runnable() {
             @Override
-            public void onClick(View v) {
+            public void run() {
                 try {
                     startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
                 } catch (RuntimeException e) {
@@ -105,11 +101,12 @@ public class MainActivity extends Activity {
                 }
             }
         });
-        root.addView(tapButton);
+    }
 
-        heading("Read cards aloud (test)");
-        text("Reviews in AnkiDroid are read aloud, on screen or off. Turn the screen off during a "
-                + "review with the remote open on the watch, and carry on with the watch buttons. If it stays "
+    private void addReadAloud() {
+        heading("Read cards aloud");
+        text("Reads your cards aloud during a review, with the screen on or off. Turn the screen off "
+                + "while the remote is open on the watch, and carry on with the watch buttons. If it stays "
                 + "quiet, press any watch button. Unlock the phone to go back to AnkiDroid.");
         check("Read cards aloud while the screen is on", Inputs.aloud(this), new Ticked() {
             @Override
@@ -117,7 +114,7 @@ public class MainActivity extends Activity {
                 Inputs.setAloud(MainActivity.this, on);
             }
         });
-        check("Carry on by ear when the screen turns off", Inputs.pocket(this), new Ticked() {
+        check(CARRY_ON, Inputs.pocket(this), new Ticked() {
             @Override
             public void ticked(boolean on) {
                 Inputs.setPocket(MainActivity.this, on);
@@ -129,40 +126,30 @@ public class MainActivity extends Activity {
                 Inputs.setSayActions(MainActivity.this, on);
             }
         });
-        pocketText = text("");
-        pocketButton = new Button(this);
-        pocketButton.setText("Allow access to AnkiDroid's cards");
-        pocketButton.setOnClickListener(new View.OnClickListener() {
+        aloudText = text("");
+        cardsButton = button("Allow access to AnkiDroid's cards", new Runnable() {
             @Override
-            public void onClick(View v) {
+            public void run() {
                 requestPermissions(new String[] {Pocket.PERMISSION}, 1);
             }
         });
-        root.addView(pocketButton);
-        Button voice = new Button(this);
-        voice.setText("Test voice and check setup");
-        voice.setOnClickListener(new View.OnClickListener() {
+        button("Test voice and check setup", new Runnable() {
             @Override
-            public void onClick(View v) {
-                checkPocket();
+            public void run() {
+                checkReadAloud();
             }
         });
-        root.addView(voice);
         checkText = text("");
 
-        text("Which decks to read aloud. New cards in them need nothing extra: the phone's own voices "
-                + "read the card's text, in English or in the language of the deck's name (such as French or Spanish). Nothing is added to your "
-                + "cards, and nothing leaves the phone.");
+        text("Which decks to read aloud. The phone's own voices read the card's text, in English or in the "
+                + "language of the deck's name (such as French or Spanish). Nothing is added to your cards.");
         decksText = text("");
-        Button decks = new Button(this);
-        decks.setText("Choose decks");
-        decks.setOnClickListener(new View.OnClickListener() {
+        button("Choose decks", new Runnable() {
             @Override
-            public void onClick(View v) {
+            public void run() {
                 loadDecks();
             }
         });
-        root.addView(decks);
         deckNote = text("");
 
         check("Use this app's voice where AnkiDroid has its own", Inputs.ownVoice(this), new Ticked() {
@@ -182,7 +169,10 @@ public class MainActivity extends Activity {
                 Inputs.setLead(MainActivity.this, index);
             }
         });
+    }
 
+    /** How the text of a card is put in words. */
+    private void addWording() {
         text("When a card lists several meanings and one is in brackets, such as \"(regular), usual\":");
         radios(new String[] {"Stress the one in brackets", "Read them all the same", "Leave out the one in brackets"},
                 Inputs.brackets(this), new Picked() {
@@ -192,7 +182,6 @@ public class MainActivity extends Activity {
             }
         });
         text("A meaning in bold or underlined among others that aren't is always stressed.");
-
         check("Say \"" + Wording.DISSIMILAR + "\" for empty brackets () on vocabulary cards. For other words, "
                 + "add () to My shorthand", Inputs.emptyBrackets(this), new Ticked() {
             @Override
@@ -200,29 +189,26 @@ public class MainActivity extends Activity {
                 Scripts.emptyBrackets(MainActivity.this, on);
             }
         });
-
         check("Spanish with Spain's accent (off: Latin America's)", Inputs.spain(this), new Ticked() {
             @Override
             public void ticked(boolean on) {
                 Inputs.setSpain(MainActivity.this, on);
             }
         });
-
         text("Notes in brackets, such as (noun) or (no D), are read after the question. If your cards "
                 + "have signs or short forms of your own, say here what they mean.");
-        Button signs = new Button(this);
-        signs.setText("My shorthand");
-        signs.setOnClickListener(new View.OnClickListener() {
+        button("My shorthand", new Runnable() {
             @Override
-            public void onClick(View v) {
+            public void run() {
                 editShorthand(Inputs.shorthand(MainActivity.this));
             }
         });
-        root.addView(signs);
+    }
 
+    private void addAndroidAuto() {
         heading("Android Auto (test)");
         text("Shows the card you're on beside the map, the way a music app shows its song. You still "
-                + "grade with the watch. Play and pause go on with and stop the reading.");
+                + "grade with the watch. Pause stops the reading, and play carries on.");
         radios(new String[] {"Off", "Text as big as fits (drawn as the cover picture)", "Text as the song title"},
                 CarDisplay.mode(this), new Picked() {
             @Override
@@ -234,64 +220,49 @@ public class MainActivity extends Activity {
                 + "info\" ten times and choose OK. In the menu at the top, open Developer settings and tick "
                 + "Unknown sources. Connect the car again and open Review Remote on its screen. If it isn't "
                 + "there, look under Customize launcher in Android Auto's settings.");
+    }
 
+    private void addInputs() {
         heading("What each watch input does");
         text("Tap a row to change it. A grade pressed while the question shows first shows the "
                 + "answer; the next press grades the card.");
         for (int i = 0; i < Inputs.COUNT; i++) {
             final int input = i;
-            Button b = new Button(this);
-            b.setAllCaps(false);
-            b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-            b.setOnClickListener(new View.OnClickListener() {
+            mapButtons[i] = button("", new Runnable() {
                 @Override
-                public void onClick(View v) {
+                public void run() {
                     pickAction(input);
                 }
             });
-            mapButtons[i] = b;
-            root.addView(b);
+            mapButtons[i].setAllCaps(false);
+            mapButtons[i].setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         }
-        glanceBox = new CheckBox(this);
-        glanceBox.setText("Glance at the card on the watch with a single tap");
-        glanceBox.setOnClickListener(new View.OnClickListener() {
+        // Another name for the single tap's row above, so each follows the other.
+        glanceBox = check("Glance at the card on the watch with a single tap", Inputs.glance(this), new Ticked() {
             @Override
-            public void onClick(View v) {
-                Inputs.setGlance(MainActivity.this, glanceBox.isChecked());
+            public void ticked(boolean on) {
+                if (on == Inputs.glance(MainActivity.this)) return;
+                Inputs.setGlance(MainActivity.this, on);
                 refresh();
                 pushToWatch();
             }
         });
-        root.addView(glanceBox);
-        Button reset = new Button(this);
-        reset.setText("Reset all to defaults");
-        reset.setOnClickListener(new View.OnClickListener() {
+        button("Reset all to defaults", new Runnable() {
             @Override
-            public void onClick(View v) {
+            public void run() {
                 confirmReset();
             }
         });
-        root.addView(reset);
+    }
 
+    private void addBuzz() {
         heading("Watch buzz");
         text("A short buzz confirms that AnkiDroid got the press, handy when you can't see the "
                 + "phone. Changes reach the watch straight away if the remote is open.");
-        for (int i = 0; i < vibeBoxes.length; i++) {
-            final int bit = VIBE_BITS[i];
-            CheckBox cb = new CheckBox(this);
-            cb.setText(VIBE_NAMES[i]);
-            cb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-                @Override
-                public void onCheckedChanged(CompoundButton b, boolean on) {
-                    if (((Inputs.vibes(MainActivity.this) & bit) != 0) == on) return;
-                    Inputs.setVibe(MainActivity.this, bit, on);
-                    pushToWatch();
-                }
-            });
-            vibeBoxes[i] = cb;
-            root.addView(cb);
-        }
-
+        vibe("Buzz when a button press works", Inputs.VIBE_CLICK);
+        vibe("Buzz when a hold works", Inputs.VIBE_HOLD);
+        vibe("Buzz when a tap or swipe works", Inputs.VIBE_TOUCH);
+        vibe("Double buzz when a press fails", Inputs.VIBE_FAIL);
         text("Buzz strength:");
         radios(new String[] {"Light", "Medium", "Strong"}, Inputs.vibeLevel(this), new Picked() {
             @Override
@@ -300,41 +271,59 @@ public class MainActivity extends Activity {
                 pushToWatch();
             }
         });
+    }
 
+    private void vibe(String name, final int bit) {
+        check(name, (Inputs.vibes(this) & bit) != 0, new Ticked() {
+            @Override
+            public void ticked(boolean on) {
+                Inputs.setVibe(MainActivity.this, bit, on);
+                pushToWatch();
+            }
+        });
+    }
+
+    private void addScrolling() {
         heading("Scroll long cards");
+        final int[] modes = {1, 2, 0};  // the order here, in Inputs.scrollMode's numbers
+        int now = Inputs.scrollMode(this);
         radios(new String[] {
                 "Hold a finger on the watch until it buzzes, then slide up or down",
                 "Swipe up or down (replaces the up and down swipe actions)",
                 "Off: use buttons (set any input above to Scroll up or Scroll down)"},
-                Inputs.scrollMode(this) == 1 ? 0 : Inputs.scrollMode(this) == 2 ? 1 : 2,
+                now == modes[0] ? 0 : now == modes[1] ? 1 : 2,
                 new Picked() {
                     @Override
                     public void picked(int index) {
-                        Inputs.setScrollMode(MainActivity.this, new int[] {1, 2, 0}[index]);
+                        Inputs.setScrollMode(MainActivity.this, modes[index]);
                         pushToWatch();
                     }
                 });
+    }
 
+    private void addWatchScreen() {
         heading("Watch screen and battery");
-        text("The first three are off by default to save battery: the screen only changes when you "
-                + "press (it shows the last card's time and session minutes). The watch lights up with every button press by itself; the remote "
-                + "switches that off again straight away, unless a card is showing or the first setting is on.");
-        for (int i = 0; i < displayBoxes.length; i++) {
-            final int bit = DISPLAY_BITS[i];
-            CheckBox cb = new CheckBox(this);
-            cb.setText(DISPLAY_NAMES[i]);
-            cb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-                @Override
-                public void onCheckedChanged(CompoundButton b, boolean on) {
-                    if (((Inputs.display(MainActivity.this) & bit) != 0) == on) return;
-                    Inputs.setDisplay(MainActivity.this, bit, on);
-                    pushToWatch();
-                }
-            });
-            displayBoxes[i] = cb;
-            root.addView(cb);
-        }
+        text("Leaving the first two off saves battery. The watch lights up with every button press by "
+                + "itself; the remote switches that off again straight away, unless a card is showing or the "
+                + "first setting is on.");
+        display("Backlight on with each press, tap and swipe, and when a card arrives", Inputs.DISP_LIGHT);
+        display("Show seconds in the session time", Inputs.DISP_LIVE);
+        display("Review on the watch: always show each card on the watch screen", Inputs.DISP_CARDS);
+        display("Hold a finger on the watch (without sliding) to keep the card showing, or to stop", Inputs.DISP_HOLD_CARD);
+        display("Keep the card showing when the review was started from the watch", Inputs.DISP_START_CARD);
+    }
 
+    private void display(String name, final int bit) {
+        check(name, (Inputs.display(this) & bit) != 0, new Ticked() {
+            @Override
+            public void ticked(boolean on) {
+                Inputs.setDisplay(MainActivity.this, bit, on);
+                pushToWatch();
+            }
+        });
+    }
+
+    private void addOpenAndClose() {
         heading("Open and close the remote by itself");
         text("Open it on the watch, with a buzz:");
         radios(new String[] {"When a review starts", "When AnkiDroid opens", "Never"},
@@ -353,89 +342,83 @@ public class MainActivity extends Activity {
                 Inputs.setCloseWhen(MainActivity.this, i);
             }
         });
-        text("Turning the screen off during a review keeps the remote open. Both need tap mode on.");
+        text("Turning the screen off during a review keeps the remote open.");
+    }
 
+    private void addStart() {
         heading("Start a review from the watch");
         text("Open the remote on the watch while no review is open, and it lists the decks that have "
                 + "cards to do, with this one selected. With the phone locked, only decks that are read aloud can "
                 + "start, as nothing can unlock the phone for you.");
-        startButton = new Button(this);
-        startButton.setAllCaps(false);
-        startButton.setText("Deck to start");
-        startButton.setOnClickListener(new View.OnClickListener() {
+        startButton = button("Select first", new Runnable() {
             @Override
-            public void onClick(View v) {
+            public void run() {
                 pickStart();
             }
         });
-        root.addView(startButton);
+        startButton.setAllCaps(false);
+    }
 
+    private void addTest() {
         heading("Test");
         text("Press the button, then switch to AnkiDroid's review screen within 5 seconds. The "
                 + "watch's Up button action is done once.");
-        Button test = new Button(this);
-        test.setText("Do the Up action in 5 seconds");
-        test.setOnClickListener(new View.OnClickListener() {
+        button("Do the Up action in 5 seconds", new Runnable() {
             @Override
-            public void onClick(View v) {
+            public void run() {
                 testAction();
             }
         });
-        root.addView(test);
+    }
 
+    private void addLog() {
         heading("Recent messages from the watch");
-        text("Shows whether the watch's presses arrive here and what happened to them (newest "
-                + "first).");
-        Button copy = new Button(this);
-        copy.setText("Copy messages");
-        copy.setOnClickListener(new View.OnClickListener() {
+        text("Shows whether the watch's presses arrive here and what happened to them (newest first).");
+        button("Copy messages", new Runnable() {
             @Override
-            public void onClick(View v) {
+            public void run() {
                 copyLog();
             }
         });
-        root.addView(copy);
         logText = text("");
         logText.setTextIsSelectable(true);
         logText.setTypeface(Typeface.MONOSPACE);
         logText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        Button reload = new Button(this);
-        reload.setText("Refresh");
-        reload.setOnClickListener(new View.OnClickListener() {
+        button("Refresh", new Runnable() {
             @Override
-            public void onClick(View v) {
+            public void run() {
                 refresh();
             }
         });
-        root.addView(reload);
+    }
 
+    private void addAbout() {
         heading("How it works");
-        text("A game controller works because it tells the phone it's a keyboard. A Pebble can't "
-                + "do that, so this helper is its partner on the phone:\n"
-                + "1. You press a watch button. The watch sends a small message (e.g. \"Up\") through "
-                + "the Pebble app to this helper.\n"
-                + "2. The helper looks up what Up means (Good) and presses AnkiDroid's own Good "
-                + "button, as your finger would. On the question side it presses Show answer first.\n"
-                + "3. It tells the watch \"done\" (one buzz) or why it failed (double buzz).");
+        text("A Pebble can't act as a Bluetooth keyboard or game controller, so it needs this helper on the "
+                + "phone. The watch sends each press through the Pebble app. The helper looks up what it means "
+                + "(Up = Good), presses that button in AnkiDroid as your finger would, and tells the watch "
+                + "whether it worked.");
 
         heading("Privacy and security");
         text("Android warns that accessibility apps get \"full control\", because in general they can "
                 + "read and press anything on screen. This helper is limited:\n"
-                + "- It only reads AnkiDroid's screen. Of other apps it only sees the name, to notice that AnkiDroid is closed.\n"
-                + "- It only looks when the watch sends a press, finds one button and presses it.\n"
-                + "- Pocket mode asks AnkiDroid which card is next and sends back your grade. It "
-                + "only reads and grades cards in the decks you switched on.\n"
-                + "- It has no internet permission, so nothing can leave the phone.\n"
+                + "- Android only shows it AnkiDroid's screen. It looks there for buttons, when the watch sends "
+                + "a press and when the screen changes, to see whether a review is open and which side shows. Of "
+                + "other apps it only sees the name, to notice that AnkiDroid is closed.\n"
+                + "- If you allow it, it gets your cards from AnkiDroid itself, to read them aloud or show them "
+                + "on the watch or in the car. With the screen off it also sends back your grades, only for the "
+                + "decks you switched on.\n"
+                + "- It has no internet permission. Card text only goes to your watch, through the Pebble app, "
+                + "to the phone's own voice, and to Android Auto if you switch that on.\n"
                 + "- Only the Pebble app can send it messages.\n"
-                + "- It stores your button mapping and a short log of recent presses (above).\n"
+                + "- It stores your settings, a short log of recent presses (above), and which language each "
+                + "kind of card is usually in. No cards.\n"
                 + "- The code is open source on GitHub (anki-pebble-remote).");
 
-        heading("Tips for hands-free reviews");
+        heading("Tips");
         text("- Turn on AnkiDroid > Settings > Reviewing > Keep screen on.\n"
-                + "- If Android says Accessibility for this app is restricted: Settings > Apps > "
-                + "Review Remote > ⋮ > Allow restricted settings, then try again.\n"
-                + "- Undo only works while AnkiDroid shows its Undo button.\n"
-                + "- Holding Back on the watch exits the remote.");
+                + "- Undo is quickest when AnkiDroid shows it on its top bar. Otherwise the helper looks in the "
+                + "⋮ menu.");
     }
 
     @Override
@@ -448,26 +431,27 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         boolean tap = TapService.isOn();
-        tapText.setText(setupChecklist(tap));
+        setupText.setText(setupChecklist(tap));
         tapButton.setVisibility(tap ? View.GONE : View.VISIBLE);
         boolean cards = Pocket.allowed(this);
-        pocketText.setText((cards ? "✓ Can use AnkiDroid's cards." : "✗ Needs your permission to use AnkiDroid's cards.")
+        aloudText.setText((cards ? "✓ Can use AnkiDroid's cards." : "✗ Needs your permission to use AnkiDroid's cards.")
                 + "\nLast time: " + Pocket.lastStart + "\n" + Pocket.lastPress);
-        pocketButton.setVisibility(cards ? View.GONE : View.VISIBLE);
+        cardsButton.setVisibility(cards ? View.GONE : View.VISIBLE);
         StringBuilder names = new StringBuilder();
-        for (String d : Decks.on(this)) names.append(names.length() == 0 ? "On: " : "\n").append(d.replace("::", " > "));
-        for (String d : Decks.off(this)) names.append("\nExcept: ").append(d.replace("::", " > "));
+        for (String d : Decks.on(this)) names.append(names.length() == 0 ? "On: " : "\n").append(arrows(d));
+        for (String d : Decks.off(this)) names.append("\nExcept: ").append(arrows(d));
         decksText.setText(names.length() == 0 ? "No decks are on." : names);
         for (int i = 0; i < Inputs.COUNT; i++) {
-            Inputs.Key k = Inputs.get(this, i);
-            mapButtons[i].setText(Inputs.NAMES[i] + ":  " + (k.isNone() ? "nothing" : k.label));
+            String action = Inputs.get(this, i);
+            mapButtons[i].setText(Inputs.NAMES[i] + ":  " + (action.equals(Inputs.NONE) ? "nothing" : action));
         }
         glanceBox.setChecked(Inputs.glance(this));
-        int vibes = Inputs.vibes(this);
-        for (int i = 0; i < vibeBoxes.length; i++) vibeBoxes[i].setChecked((vibes & VIBE_BITS[i]) != 0);
-        int disp = Inputs.display(this);
-        for (int i = 0; i < displayBoxes.length; i++) displayBoxes[i].setChecked((disp & DISPLAY_BITS[i]) != 0);
         logText.setText(Remote.readLog(this));
+    }
+
+    /** A deck's full name the way it's shown here: "Languages > French". */
+    private static String arrows(String deck) {
+        return deck.replace("::", " > ");
     }
 
     /** The setup checklist at the top: each line says what's fine or what to do next. */
@@ -477,7 +461,7 @@ public class MainActivity extends Activity {
         try {
             getPackageManager().getPackageInfo("com.ichi2.anki", 0);
             anki = true;
-        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+        } catch (PackageManager.NameNotFoundException e) {
             anki = false;
         }
         b.append(anki ? "✓ AnkiDroid is installed.\n" : "✗ AnkiDroid isn't installed. Install it from the Play Store or F-Droid.\n");
@@ -554,8 +538,8 @@ public class MainActivity extends Activity {
                         }
                         String[] items = new String[decks.size() + 1];
                         items[0] = "The deck last opened in AnkiDroid";
-                        for (int i = 1; i < items.length; i++) items[i] = decks.get(i - 1).name.replace("::", " > ");
-                        new AlertDialog.Builder(MainActivity.this).setTitle("Deck to start")
+                        for (int i = 1; i < items.length; i++) items[i] = arrows(decks.get(i - 1).name);
+                        new AlertDialog.Builder(MainActivity.this).setTitle("Select first")
                                 .setItems(items, new DialogInterface.OnClickListener() {
                                     @Override
                                     public void onClick(DialogInterface d, int which) {
@@ -569,18 +553,17 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    /** Shows the deck on the button, and sends it to the watch if it is another one. */
+    /** Shows on the button which deck is selected first. */
     private void showStart() {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                Start.refreshName(MainActivity.this);
-                final String name = Start.shownName(MainActivity.this);
+                final String name = Start.firstName(MainActivity.this);
                 final boolean last = Start.chosen(MainActivity.this) == 0;
                 main.post(new Runnable() {
                     @Override
                     public void run() {
-                        startButton.setText("Deck to start:  " + (last ? "the one last opened"
+                        startButton.setText("Select first:  " + (last ? "the deck last opened"
                                 + (name.isEmpty() ? "" : " (now " + name + ")") : name));
                     }
                 });
@@ -688,7 +671,7 @@ public class MainActivity extends Activity {
                     List<String> playing = Decks.playing(MainActivity.this);
                     if (playing.isEmpty()) b.append("\n\u2713 That is done for all the decks read aloud.");
                     else b.append("\nNot turned on yet for:");
-                    for (int i = 0; i < playing.size() && i < 8; i++) b.append("\n").append(playing.get(i).replace("::", " > "));
+                    for (int i = 0; i < playing.size() && i < 8; i++) b.append("\n").append(arrows(playing.get(i)));
                     if (playing.size() > 8) b.append("\nand ").append(playing.size() - 8).append(" more");
                 } catch (RuntimeException e) {
                     Remote.log(MainActivity.this, "Couldn't get the deck options: " + e);
@@ -720,7 +703,7 @@ public class MainActivity extends Activity {
                         line = "✗ " + deck + ": couldn't be checked (" + e + ").";
                     }
                     if (line == null) ready++;
-                    else b.append(line.replace("::", " > ")).append("\n");
+                    else b.append(arrows(line)).append("\n");
                     final String soFar = b + (++done < added.size() ? "Checked " + done + " of " + added.size() + "\u2026"
                             : ready == 0 ? "" : "\u2713 " + ready + (ready == 1 ? " deck is" : " decks are") + " ready.");
                     main.post(new Runnable() {
@@ -734,11 +717,11 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    /** Lists what pocket mode needs, and says a line in English and Spanish. */
-    private void checkPocket() {
+    /** Lists what reading aloud needs, and says a line in English and Spanish. */
+    private void checkReadAloud() {
         StringBuilder b = new StringBuilder();
         b.append(TapService.isOn() ? "✓ Tap mode is on.\n" : "✗ Tap mode is off (see Setup above).\n");
-        b.append(Inputs.pocket(this) ? "" : "✗ The pocket mode box above isn't ticked.\n");
+        b.append(Inputs.pocket(this) ? "" : "✗ \"" + CARRY_ON + "\" isn't ticked.\n");
         b.append(ListenerService.remoteOpen ? "✓ The remote is open on the watch.\n"
                 : "✗ The remote isn't open on the watch. Open it before you turn the screen off.\n");
         String deck = Pocket.allowed(this) ? Pocket.deckProblem(this)
@@ -770,7 +753,7 @@ public class MainActivity extends Activity {
         }
         String out = "";
         if (Pocket.language(testVoice, "en")) {
-            testVoice.speak("Pocket mode can speak English, and Spanish:", TextToSpeech.QUEUE_ADD, null, "en");
+            testVoice.speak("This is the English voice. And in Spanish:", TextToSpeech.QUEUE_ADD, null, "en");
             out += "✓ English voice found.\n";
         } else {
             out += "✗ No English voice on this phone.\n";
@@ -822,10 +805,10 @@ public class MainActivity extends Activity {
         String version = "?";
         try {
             version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-        } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {
+        } catch (PackageManager.NameNotFoundException ignored) {
             // can't happen for our own package
         }
-        String all = "Review Remote helper " + version + ", Android " + android.os.Build.VERSION.RELEASE + "\n"
+        String all = "Review Remote helper " + version + ", Android " + Build.VERSION.RELEASE + "\n"
                 + "Tap mode " + (TapService.isOn() ? "on" : "off")
                 + ", card access " + (Pocket.allowed(this) ? "allowed" : "not allowed")
                 + ", read aloud: screen on " + (Inputs.aloud(this) ? "yes" : "no")
@@ -862,16 +845,15 @@ public class MainActivity extends Activity {
     }
 
     private void pickAction(final int input) {
-        final int n = Inputs.PRESETS.length;
-        String[] items = new String[n + 1];
-        for (int i = 0; i < n; i++) items[i] = Inputs.PRESETS[i].label;
+        final int n = Inputs.ACTIONS.size();
+        String[] items = Inputs.ACTIONS.toArray(new String[n + 1]);
         items[n] = "Nothing";
         new AlertDialog.Builder(this)
                 .setTitle(Inputs.NAMES[input])
                 .setItems(items, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
-                        Inputs.set(MainActivity.this, input, which < n ? Inputs.PRESETS[which] : Inputs.NONE);
+                        Inputs.set(MainActivity.this, input, which < n ? Inputs.ACTIONS.get(which) : Inputs.NONE);
                         refresh();
                         pushToWatch();
                     }
@@ -917,7 +899,7 @@ public class MainActivity extends Activity {
         void ticked(boolean on);
     }
 
-    private void check(String name, boolean on, final Ticked ticked) {
+    private CheckBox check(String name, boolean on, final Ticked ticked) {
         CheckBox box = new CheckBox(this);
         box.setText(name);
         box.setChecked(on);
@@ -928,6 +910,20 @@ public class MainActivity extends Activity {
             }
         });
         root.addView(box);
+        return box;
+    }
+
+    private Button button(String name, final Runnable pressed) {
+        Button b = new Button(this);
+        b.setText(name);
+        b.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pressed.run();
+            }
+        });
+        root.addView(b);
+        return b;
     }
 
     private interface Picked {

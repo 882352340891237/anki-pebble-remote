@@ -40,7 +40,6 @@ public final class WatchLink {
     public static final int KEY_CARD_A = 9;
     public static final int KEY_LABEL0 = 10;
     /** Starting a review from the watch (see Start). */
-    public static final int KEY_DECK_NAME = 27;
     public static final int KEY_REVIEW_OPEN = 28;
     public static final int KEY_START_DECK = 29;
     public static final int KEY_DECKS = 30;
@@ -123,8 +122,7 @@ public final class WatchLink {
         putInt(dict, KEY_SCROLL, Inputs.scrollMode(c));
         Start.describe(c, dict);
         for (int i = 0; i < Inputs.COUNT; i++) {
-            Inputs.Key k = Inputs.get(c, i);
-            putText(dict, KEY_LABEL0 + i, k.isNone() ? "" : k.label);
+            putText(dict, KEY_LABEL0 + i, Inputs.get(c, i));
         }
         return dict;
     }
