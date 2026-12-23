@@ -258,7 +258,7 @@ Helper 0.20.0, watch app 0.20.0.
 - The deck list can be asked for during a review, and leaves the review alone. The open deck is the one selected, and picking it again carries on with the review.
 - Fixed: with the phone locked, picking a deck that can't be read aloud stopped the review that was going on.
 
-## 0.20.1 (not released yet)
+## 0.20.1 (not released on its own: it is part of 0.21.0)
 
 A review of the whole project for bugs, unclear words and leftovers. Install the watch app and the helper together.
 
@@ -314,9 +314,11 @@ The phone app and Android Auto:
 - The log no longer loses lines.
 - Android Auto shows long Japanese, Chinese and Thai sentences as big as other text, and "All done" when the cards run out.
 
-## 0.21.0 (not released yet)
+## 0.21.0 (24 December 2026)
 
-Helper only.
+Helper 0.21.0 and watch app 0.21.0, with everything listed under 0.20.1. Install both together.
+
+- Watch: the hints at the bottom of the single look at a card are grey, like on the other screens.
 
 - The one long settings page is now a first screen that fits on the phone, with each group of settings on a screen of its own.
 - New look in the current Material Design (Material 3 Expressive), with a dark mode that follows the phone and, from Android 12, the phone's own colours.

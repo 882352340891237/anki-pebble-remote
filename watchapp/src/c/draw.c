@@ -372,7 +372,7 @@ static void draw_glance(GContext *ctx, int w, int h) {
     if (app.card_a[0]) {
       y += qs.h + 8;
       graphics_context_set_stroke_color(ctx, LINE_COLOR);
-      graphics_draw_line(ctx, GPoint(4, y), GPoint(w - 5, y));
+      graphics_draw_line(ctx, GPoint(4, y), GPoint(tw + 6, y));
       graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE(GColorMintGreen, GColorWhite));
       graphics_draw_text(ctx, app.card_a, f_a, GRect(6, y + 2, tw, as.h + 6), GTextOverflowModeWordWrap,
                          GTextAlignmentLeft, NULL);
@@ -389,7 +389,7 @@ static void draw_glance(GContext *ctx, int w, int h) {
                   : app.glance_max > 0 ? (keep ? "Slide>more   Hold>toggle card off" : "Slide>more   Tap>back")
                   : keep ? "Tap>back   Hold>toggle card off"
                   : "Tap>back";
-  draw_footer(ctx, w, h, how, GColorWhite);
+  draw_footer(ctx, w, h, how, GColorLightGray);
 }
 
 // A status that stops a review from being started, shown on the deck list and the screen before it.
