@@ -287,7 +287,7 @@ final class Wording {
     private static final Pattern PICTURE = Pattern.compile("(?i)<(img|svg|canvas|video)\\b");
     private static final Pattern PICTURE_TAG = Pattern.compile("(?i)<img\\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*+>");
     private static final Pattern NOT_TEXT = Pattern.compile(
-            "(?is)<!--.*?-->|<(script|style|svg|button|audio|video|rt|rp)\\b.*?</\\1\\s*>|\\[(sound|anki):[^\\]]*\\]|\\[\\[type:[^\\]]*\\]\\]");
+            "(?is)<!--.*?-->|<a\\b[^>]*class=[\"']?hint\\b.*?</a\\s*>|<(script|style|svg|button|audio|video|rt|rp)\\b.*?</\\1\\s*>|\\[(sound|anki):[^\\]]*\\]|\\[\\[type:[^\\]]*\\]\\]");
     /** Opening tag of an element that is hidden or in tiny print (such as a rank number). */
     private static final Pattern HIDDEN = Pattern.compile(
             "(?i)<([a-z0-9]+)\\b(?=[^>]*?"
@@ -356,17 +356,27 @@ final class Wording {
         s = BREAK.matcher(s).replaceAll("\n");
         s = BOLD.matcher(s).replaceAll("\u0012");
         s = BOLD_END.matcher(s).replaceAll("\u0013");
+        s = FORMULA.matcher(s).replaceAll("\\\\(");
+        s = FORMULA_END.matcher(s).replaceAll("\\\\)");
         s = ANY_TAG.matcher(s).replaceAll("");
-        s = maths(entities(s));
+        s = entities(s);
+        s = spoken ? maths(s) : signs(s);
         if (spoken) s = READING.matcher(s).replaceAll("");
         List<String> out = new ArrayList<>();
         for (String l : s.split("\n")) {
+            l = ANKI_TAG.matcher(l).replaceAll(" ");
             l = l.replaceAll("[\\s\u00a0\u200b\u200e\u200f\ufeff]+", " ").replaceAll("^ | $", "");
             if (l.equals("--") || l.equals("-") || l.equals("\u2013")) l = SEPARATOR;
             if (!l.replaceAll("[\u0012\u0013 ]", "").isEmpty()) out.add(l);
         }
         return out;
     }
+
+    /** Anki's older and own ways to write \\(...\\). */
+    private static final Pattern FORMULA = Pattern.compile("(?i)\\[(latex|\\$\\$?)\\]|<anki-mathjax\\b[^>]*>");
+    private static final Pattern FORMULA_END = Pattern.compile("(?i)\\[/(latex|\\$\\$?)\\]|</anki-mathjax\\s*>");
+    /** A card's tags, where the template shows them: "#Course::Week1". */
+    private static final Pattern ANKI_TAG = Pattern.compile("(?<!\\S)#[^\\s:]+::\\S+");
 
     /** How a Japanese word is said, in brackets after it: the voice knows that. "\u98df[\u305f]\u3079\u308b" */
     private static final Pattern READING = Pattern.compile(
@@ -416,6 +426,14 @@ final class Wording {
         {"\\\\([a-zA-Z]+)", " $1 "}, {"[\\\\{}$&]", " "},
     };
 
+    /** Inner parts first: the last two rules, which drop what is left of the TeX, wait for the end. */
+    private static String replaced(String f, String[][] rules) {
+        for (int i = 0; i < 4; i++) {
+            for (int j = 0; j < rules.length - (i < 3 ? 2 : 0); j++) f = f.replaceAll(rules[j][0], rules[j][1]);
+        }
+        return f;
+    }
+
     /** Formulas in words, as far as simple rules go: "x^2" is "x squared". */
     private static String maths(String s) {
         if (s.indexOf('\\') >= 0) {
@@ -423,7 +441,7 @@ final class Wording {
             StringBuffer b = new StringBuffer();
             while (m.find()) {
                 String f = m.group(1) != null ? m.group(1) : m.group(2);
-                for (int i = 0; i < 3; i++) for (String[] t : TEX) f = f.replaceAll(t[0], t[1]);
+                f = replaced(f, TEX);
                 m.appendReplacement(b, Matcher.quoteReplacement("\u0010\u0002" + f.replace('\n', ' ') + "\u0010"));
             }
             s = m.appendTail(b).toString();
@@ -435,6 +453,33 @@ final class Wording {
             m.appendReplacement(b, n.equals("2") ? " squared" : n.equals("3") ? " cubed" : " to the power of " + n);
         }
         return m.appendTail(b).toString();
+    }
+
+    private static final String[][] TEX_SIGNS = {
+        {"\\\\(text|mathrm|mathbf|mathit|operatorname|left|right|displaystyle|quad)(?![a-z])", " "}, {"\\\\[,;:!]", " "},
+        {"\\\\[dt]?frac\\s*\\{(\\w+)\\}\\s*\\{(\\w+)\\}", " $1/$2 "}, {"\\\\[dt]?frac\\s*\\{([^{}]*)\\}\\s*\\{([^{}]*)\\}", " ($1)/($2) "},
+        {"\\\\sqrt\\s*\\{(\\w+)\\}", " \u221a$1 "}, {"\\\\sqrt\\s*\\{([^{}]*)\\}", " \u221a($1) "},
+        {"\\s*\\^\\s*\\{?2\\}?(?!\\d)", "\u00b2"}, {"\\s*\\^\\s*\\{?3\\}?(?!\\d)", "\u00b3"},
+        {"\\s*\\^\\s*\\{(\\w+)\\}", "^$1"}, {"\\s*\\^\\s*\\{([^{}]*)\\}", "^($1)"}, {"_\\s*\\{([^{}]*)\\}|_(\\w)", "$1$2"},
+        {"\\\\times(?![a-z])", "\u00d7"}, {"\\\\cdot(?![a-z])", "\u00b7"}, {"\\\\div(?![a-z])", "\u00f7"}, {"\\\\pm(?![a-z])", "\u00b1"},
+        {"\\\\leq?(?![a-z])", "\u2264"}, {"\\\\geq?(?![a-z])", "\u2265"}, {"\\\\neq?(?![a-z])", "\u2260"},
+        {"\\\\approx(?![a-z])", "\u2248"}, {"\\\\infty(?![a-z])", "\u221e"}, {"\\\\(to|rightarrow)(?![a-z])", "\u2192"},
+        {"\\\\int(?![a-z])", "\u222b"}, {"\\\\sum(?![a-z])", "\u2211"}, {"\\\\([a-zA-Z]+)", " $1 "}, {"[\\\\{}$&]", " "},
+    };
+
+    /** Formulas to look at, with signs: "x\u00b2", "1/3". */
+    private static String signs(String s) {
+        if (s.indexOf('\\') >= 0) {
+            Matcher m = MATHS.matcher(s);
+            StringBuffer b = new StringBuffer();
+            while (m.find()) {
+                String f = m.group(1) != null ? m.group(1) : m.group(2);
+                f = replaced(f, TEX_SIGNS);
+                m.appendReplacement(b, Matcher.quoteReplacement(f.replace('\n', ' ').trim()));
+            }
+            s = m.appendTail(b).toString();
+        }
+        return s.replaceAll("\\^\\{2\\}", "\u00b2").replaceAll("\\^\\{3\\}", "\u00b3").replaceAll("(?<=[\\p{L}\\p{N})])\\^\\{([-\u2212]?\\d+)\\}", "^$1");
     }
 
     /**
@@ -499,7 +544,10 @@ final class Wording {
                 + "Aacute=Á Eacute=É Iacute=Í Oacute=Ó Uacute=Ú Ntilde=Ñ Uuml=Ü iexcl=¡ iquest=¿ agrave=à egrave=è "
                 + "ograve=ò ccedil=ç acirc=â ecirc=ê icirc=î ocirc=ô ucirc=û auml=ä euml=ë iuml=ï ouml=ö amacr=ā "
                 + "emacr=ē imacr=ī omacr=ō umacr=ū deg=° times=× divide=÷ frac12=½ frac14=¼ frac34=¾ rarr=→ larr=← "
-                + "harr=↔ rArr=⇒ ordm=º ordf=ª bull=• middot=· euro=€ pound=£ ne=≠ le=≤ ge=≥ asymp=≈ plusmn=±").split(" ");
+                + "harr=↔ rArr=⇒ ordm=º ordf=ª bull=• middot=· euro=€ pound=£ ne=≠ le=≤ ge=≥ asymp=≈ plusmn=± "
+                + "uarr=↑ darr=↓ radic=√ minus=\u2212 infin=∞ sup2=² sup3=³ alpha=α beta=β gamma=γ delta=δ Delta=Δ lambda=λ mu=μ pi=π sigma=σ "
+                + "omega=ω Omega=Ω szlig=ß Auml=Ä Ouml=Ö Uuml=Ü aring=å Aring=Å aelig=æ AElig=Æ oslash=ø Oslash=Ø oelig=œ atilde=ã otilde=õ "
+                + "Agrave=À Egrave=È Ccedil=Ç Ecirc=Ê igrave=ì ugrave=ù yacute=ý scaron=š thorn=þ eth=ð zwnj= shy=").split(" ");
         for (String e : n) if (e.indexOf('=') > 0) NAMED.put(e.substring(0, e.indexOf('=')), e.substring(e.indexOf('=') + 1));
         NAMED.put("nbsp", " ");
     }
@@ -767,6 +815,7 @@ final class Wording {
     static {
         for (String e : ("v=verb,vb=verb,verb=verb,adj=adjective,adjective=adjective,adv=adverb,adverb=adverb,"
                 + "n=noun,noun=noun,sustantivo=noun,verbo=verb,adjetivo=adjective,adverbio=adverb,nc=noun,nm=masculine,nf=feminine,m=masculine,f=feminine,masc=masculine,fem=feminine,"
+                + "impf=imperfective,ipf=imperfective,imperf=imperfective,pf=perfective,perf=perfective,sep=separable,insep=inseparable,"
                 + "conj=conjunction,prep=preposition,pron=pronoun,num=number,interj=interjection,art=article,"
                 + "pl=plural,sing=singular,sg=singular,nmf=masculine or feminine,nm/f=masculine or feminine,"
                 + "m/f=masculine or feminine,nf el=feminine").split(",")) {
@@ -856,12 +905,15 @@ final class Wording {
         {"\\.{2,}|\u2026", ", "},
         // arrows and maths
         {"\\s*(->|=>|\u2192|\u21d2|\u27f6)\\s*", " \u0004 "}, {"(^|[\\s(\\[])=\\s+", "$1 \u0005 "}, {"(\\d)\\+(?=\\s|$)", "$1 plus", WORDS}, {"\\s*÷\\s*", " \u000f "}, {"\\s*\u2260\\s*", " \u0006 "},
-        {"\\s\\+\\s", " \u0007 "}, {"\\s*\u2248\\s*", ", about ", WORDS}, {"(^|\\s)~\\s*(?=\\d)", "$1about ", WORDS},
+        {"\\s\\+\\s", " \u0007 "}, {"\\s*\u2248\\s*", ", about ", WORDS}, {"(^|\\s)~\\s*(?=[$€£]?\\d)", "$1about ", WORDS},
         {"(\\d)\\s*[x\u00d7]\\s*(?=\\d)", "$1 times ", WORDS}, {"\\s*\u2264\\s*", " at most ", WORDS}, {"\\s*\u2265\\s*", " at least ", WORDS},
         {"(^|[\\s(])<\\s*(?=[-\u2212]?\\d)", "$1less than ", WORDS}, {"(^|[\\s(])>\\s*(?=[-\u2212]?\\d)", "$1more than ", WORDS},
-        {"\\s*\u2191\\s*", " increased ", WORDS}, {"\\s*\u2193\\s*", " decreased ", WORDS}, {"(?<=\\b[A-G])\u266f", " sharp", WORDS}, {"(?<=\\b[A-G])\u266d", " flat", WORDS},
+        {"\\s*\u2191\\s*(?=[\\p{L}\\d])|(?<=[\\p{L}\\d] ?)\u2191\\s*", " increased ", WORDS}, {"\\s*\u2193\\s*(?=[\\p{L}\\d])|(?<=[\\p{L}\\d] ?)\u2193\\s*", " decreased ", WORDS}, {"(?<=\\b[A-G])\u266f", " sharp", WORDS}, {"(?<=\\b[A-G])\u266d", " flat", WORDS},
         {"(?<=\\d ?)(" + UNIT + ")/(" + UNIT + ")\\b", "$1 per $2", WORDS}, {"\\s&\\s", " \u0008 "},
         {"\\s*\u00b7\\s*|\\s*\u2022\\s*", ", "}, {"(^|\\s)-(?=\\p{L})", "$1"}, {"(?<=\\p{L})-(?=\\s|$)", ""}, {"\\s[/|]\\s", " \u000e "}, {"(?<=\\p{L})/(?=\\p{L})", ", "},
+        // minus: "-2", "x = -2", "7 - 5 = ?" (but not "10 - 20 days")
+        {"(^|[(=<>\u0005\u0006\u0007,]\\s*|\\p{L}\\s+)[-\u2212](?=[.\\d])", "$1 \u0015 "}, {"\\s*\u2212\\s*", " \u0015 "},
+        {"(?<=\\d) - (?=\\d.*[=\u0005])", " \u0015 "}, {"\\s*\u221a\\s*(?=[\\p{L}\\d(])", " the square root of ", WORDS},
         {"\\s[\u2013\u2014-]\\s", ", "}, {"^[-*\u2013\u2014]\\s*", ""},
         {"[*#´^\\\\<>\\{\\}~|]", " "},
     };
@@ -890,6 +942,7 @@ final class Wording {
     private static final String[][] SAID = {
         {"\u0004", ", ", ", ", ", "}, {"\u0005", "is", "es", "="}, {"\u0006", "is not", "no es", "\u2260"},
         {"\u0007", "plus", "más", "+"}, {"\b", "and", "y", "&"}, {"\u000f", "divided by", "dividido por", "\u00f7"},
+        {"\u0015", "minus", "menos", "\u2212"},
     };
 
     // ------------------------------------------------------------------ 3. languages
@@ -1061,11 +1114,15 @@ final class Wording {
             + "from by at as was were have has had can will would if but so there their them us our which one "
             + "than then up out about into name names word words also called used don't doesn't versa per vs it's i'm you're isn't").split(" ")));
 
+    /** In "y = mx + b", the y isn't Spanish and the a of "a + b" isn't English. */
+    private static final Pattern FORMULA_SIGN = Pattern.compile("[=\u0005\u0006\u0007\u0015\u00b2\u00b3^]");
+
     /** How Spanish (+) or English (-) a text is. 0 means there's nothing to go on. */
     private double score(String text) {
         double sum = 0;
         Matcher m = WORD.matcher(text);
-        while (m.find()) sum += wordScore(m.group());
+        boolean formula = FORMULA_SIGN.matcher(text).find();
+        while (m.find()) if (!formula || m.group().length() > 1) sum += wordScore(m.group());
         if (text.indexOf('¿') >= 0 || text.indexOf('¡') >= 0) sum += 4;
         return sum;
     }

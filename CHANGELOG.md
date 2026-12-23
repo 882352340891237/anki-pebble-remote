@@ -264,13 +264,15 @@ A review of the whole project for bugs, unclear words and leftovers. Install the
 
 New:
 - **Any alphabet on the watch.** Cards in Japanese, Chinese, Korean, Russian, Greek, Arabic, Hebrew, Hindi, Thai, Vietnamese and others showed as empty boxes, because the watch's fonts only have Latin letters. The phone now draws such cards for the watch. Signs such as ×, ← and ✓ show too, and deck names are spelled out in Latin letters (Android 10 or later).
-- **"My language".** One side of the cards no longer has to be English: a deck such as "Polish" is split between Polish and your own language. With English set, cards are read as before.
+- **"My language".** One side of the cards no longer has to be English: a deck such as "Polish" is split between Polish and your own language. English is the default.
 - **Nearly every language** is known by the deck's name, not just 28. Name the deck after it, such as "Swahili".
 
 Reading aloud:
 - Far fewer mix-ups on short cards in French, Italian, German, Dutch and similar decks, and on cards with an example sentence under the meaning.
 - Russian, Arabic and Hebrew words with accents or vowel marks are read in one piece. Japanese readings in brackets aren't said a second time.
 - More signs become words: ≥, <, ↑, ♯, units such as mg/kg, and sums, limits and integrals in formulas. Pronunciation between slashes is left out.
+- Minus is said: an answer of "-2" was read as "2". Maths such as "y = mx + b" no longer gets a Spanish voice.
+- Hint links that aren't open yet, and tags such as #Course::Week1, are left out.
 - It stops when the phone rings. Replay reads the card again.
 - A side with only a sign or a gap on it no longer stops the card from being read, and very long cards are read as far as Android allows.
 - It uses your phone's own kind of a language, such as Austrian German.
@@ -284,6 +286,7 @@ Picking a deck on the watch:
 The card on the watch:
 - With "always show each card" on, the first card shows after a locked start, and holding a finger hides the card the first time.
 - A quick press right after a review opens no longer stops the cards from showing, and a card switched off stays off.
+- Formulas show with signs, such as "x²" and "1/3", not written out in words.
 - Holding a finger works even if no tap or swipe does anything.
 - A note about a failed press stays when the card starts or stops showing.
 

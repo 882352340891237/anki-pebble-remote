@@ -1067,7 +1067,7 @@ final class Pocket {
                 text = likeSpanish(text);
             }
             if (!language(tts, kind)) {
-                log("no " + new Locale(kind).getDisplayLanguage(Locale.ENGLISH) + " voice on this phone, so the user's own language");
+                log("no " + new Locale(kind).getDisplayLanguage(Locale.ENGLISH) + " voice on this phone, so the one for your own language is used");
                 if (!language(tts, Inputs.home(context))) language(tts, "en");
             }
             if (tts.speak(text, TextToSpeech.QUEUE_ADD, new Bundle(), id) == TextToSpeech.ERROR && !restarted) {
