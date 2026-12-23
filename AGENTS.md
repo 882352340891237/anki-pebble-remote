@@ -1,11 +1,12 @@
 # Notes for AI coding tools
 
 - Two parts that must stay in step: `watchapp/` (Pebble C app) and `helper/` (Android, plain Java, no Gradle).
-- Watch app files: `app.h` (all shared state in `app`, and a list of the files), `main.c`, `link.c` (messages), `input.c`, `decks.c`, `pace.c`, `draw.c`.
-- Input numbers 0-18 are shared (13/14 scroll steps, 16 deck list, 17/18 keep the card showing / stop; 15 is no longer used): `watchapp/src/c/app.h` (IN_*) and `helper/src/com/reviewremote/helper/Inputs.java`. Message keys (INPUT=0, STATUS=1, VIBES=3, VIBE_LEVEL=4, DISPLAY=5, SCROLL=6, CARD_TAG/Q/A=7..9, LABEL0..12=10..22, REVIEW_OPEN=28, START_DECK=29, DECKS=30, COUNTS=31 "new,learning,review"; 27 is no longer used) are in `watchapp/package.json` and `WatchLink.java`.
+- Watch app files: `app.h` (all shared state in `app`, and a list of the files), `main.c`, `link.c` (messages), `input.c`, `decks.c`, `pace.c`, `draw.c`, `picture.c`.
+- Input numbers 0-18 are shared (13/14 scroll steps, 16 deck list, 17/18 keep the card showing / stop; 15 is no longer used): `watchapp/src/c/app.h` (IN_*) and `helper/src/com/reviewremote/helper/Inputs.java`. Message keys (INPUT=0, STATUS=1, VIBES=3, VIBE_LEVEL=4, DISPLAY=5, SCROLL=6, CARD_TAG/Q/A=7..9, LABEL0..12=10..22, REVIEW_OPEN=28, START_DECK=29, DECKS=30, COUNTS=31 "new,learning,review", CARD_PICTURE=32; 27 is no longer used) are in `watchapp/package.json` and `WatchLink.java`.
 - Phone side flow: Pebble app binds `ListenerService` (PebbleKit Android 2 protocol, hand-written) -> `Remote.deliver` -> `TapService` (accessibility, presses AnkiDroid's English buttons). Shizuku key mode (real key events) is parked on branch `shizuku-key-mode`.
 - Words people read (settings page, watch, spoken lines): no internal names. "Tap mode" is on the settings page; "pocket mode" and "key mode" are for the code only. Watch notes need a `brief` wording that fits 120 px (`status_wording`).
 - Sample screens for pictures and tests: `watchapp/src/c/demo.h`.
+- The watch's fonts have Latin letters and some signs only (list in `WatchText.SHOWN`). Cards with anything else are drawn on the phone (`WatchText.java`) and sent as a 1-bit picture in parts, which `picture.c` puts together.
 - Default controls are the owner's choice; change them in both `Inputs.DEFAULTS` and `DEFAULT_LABELS`.
 - Helper code must stay Java 8 without lambdas (dx is used, no desugaring).
 - Never commit signing keys, personal names, emails or locations.
