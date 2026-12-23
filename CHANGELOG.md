@@ -275,6 +275,7 @@ Watch app and helper: a review of the whole project for bugs, unclear words and 
 - Watch: changing to a deck with a similar number of cards left no longer counts as cards done in the time to go.
 - "Check pocket mode" is now "Can't do that while locked". With the phone locked, Undo with nothing to undo says so instead of showing as a fault.
 - Reading aloud knows nearly every language by the deck's name, not just 28. Name the deck after it, such as "Swahili".
+- Reading aloud mixes up the languages of short cards much less in French, Italian, German, Dutch and similar decks. It used only an English word list, which also has "la", "chat" and "table" in it. It now also goes by how typical the letters are of each language, and compares the two sides.
 - Reading aloud no longer needs one side of the cards to be English. Set "My language" on the helper's page, and a deck such as "Polish" is split between Polish and your language. With English set, cards are read as before.
 - Helper: "Reset all to defaults" also resets how brackets are read straight away, not only after a restart.
 - Watch: nothing overlaps any more on the smaller Pebbles or with wide times such as 22:48.

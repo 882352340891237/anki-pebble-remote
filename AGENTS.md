@@ -21,7 +21,7 @@
 - Reading aloud with the screen on (`Pocket.readScreen`): AnkiDroid stays in charge and presses are still taps, because the API can't show an answer. `TapService.side()` tells question from answer by the buttons on screen. The API's top card can change while a card is showing, so only read an answer for the card whose question was seen; stay quiet when unsure.
 - Window events with Android's own class names (FrameLayout, DrawerLayout: menus, lock screen) say nothing about AnkiDroid's screen. Only `com.ichi2.anki` classes count.
 - `testdeck/make.py` makes the test deck and its wording together. Never commit wording made from someone's own collection.
-- The user's own language (`Inputs.home`) is the EN slot in `Wording.java`. With English the word lists decide. With any other, `helper/assets/letters.bin` does (made by `tools/make_letters.py`), and rules that write English words are skipped. Reading with English set must not change by accident: compare before and after on a big deck.
+- The user's own language (`Inputs.home`) is the EN slot in `Wording.java`. With English the word lists decide, together with `helper/assets/letters.bin` for every deck language but Spanish. With any other home language, letters.bin alone does (made by `tools/make_letters.py`), and rules that write English words are skipped. Reading with English set must not change by accident: compare before and after on a big deck.
 - Wording rules must be general. Signs that only one person uses belong in their own "My shorthand" list (`Wording.shorthand`), not in the code.
 
 ## Test touch on the watch app without a person
