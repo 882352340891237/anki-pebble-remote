@@ -22,8 +22,8 @@ public class ListenerService extends Service {
     static volatile boolean remoteOpen;
     /** The watch asked to be sent every card, until it closes. */
     static volatile boolean keepCard;
-    /** When the remote was last closed on the watch itself, with Back. */
-    static volatile long closedByHand;
+    /** The remote was closed on the watch itself, with Back, and AnkiDroid hasn't been left since. */
+    static volatile boolean dismissed;
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
 
@@ -90,8 +90,9 @@ public class ListenerService extends Service {
         if ("APP_CLOSED".equals(action)) {
             Remote.log(this, "Watch closed Review Remote");
             // When this app closes the remote, it sets remoteOpen to false first.
-            if (remoteOpen) closedByHand = System.currentTimeMillis();
+            if (remoteOpen) dismissed = true;
             remoteOpen = false;
+            TapService.checkAway();
             keepCard = false;
             return new Bundle();
         }
