@@ -176,3 +176,13 @@ Watchapp 0.15.1 (unchanged), helper 0.16.1.
 ## 0.16.2 (23 December 2026)
 
 - Phone helper: voices for every language are now found by language only (no country), the same way for all languages. Nothing else changes.
+
+## 0.17.0 (23 December 2026)
+
+Watchapp 0.17.0, helper 0.17.0.
+
+- Deck list: starts collapsed. Select opens a deck that has others inside it, and Select again starts it.
+- With the phone locked, decks that can't start (those not read aloud) are grey.
+- The start screen offers a deck that has cards to do, if the one you last opened is finished.
+- Keep the card showing: hold a finger on the watch without sliding, and again to stop. A review started from the watch shows the card from the start. Both are settings in the helper, on by default.
+- Small coloured marks beside the card show what each button does.

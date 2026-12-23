@@ -20,6 +20,8 @@ import io.rebble.pebblekit2.common.UniversalRequestResponse;
 public class ListenerService extends Service {
     /** True while the remote is open on the watch (from the Pebble app's open/close events). */
     static volatile boolean remoteOpen;
+    /** The watch asked to be sent every card, until it closes. */
+    static volatile boolean keepCard;
     /** When the remote was last closed on the watch itself, with Back. */
     static volatile long closedByHand;
 
@@ -78,6 +80,7 @@ public class ListenerService extends Service {
 
         if ("APP_OPENED".equals(action)) {
             Remote.log(this, "Watch opened Review Remote");
+            keepCard = false;
             remoteOpen = true;
             TapService.checkAway();
             Remote.clearProblem();
@@ -89,6 +92,7 @@ public class ListenerService extends Service {
             // When this app closes the remote, it sets remoteOpen to false first.
             if (remoteOpen) closedByHand = System.currentTimeMillis();
             remoteOpen = false;
+            keepCard = false;
             return new Bundle();
         }
         if (!"ACTION_RECEIVE_DATA_FROM_WATCH".equals(action)) {
@@ -103,6 +107,13 @@ public class ListenerService extends Service {
             if (!remoteOpen) TapService.checkAway();
             remoteOpen = true;
             start(pebblePackage, watchId, input, line);
+            return received(true);
+        }
+        if (input == Inputs.KEEP_CARD || input == Inputs.DROP_CARD) {
+            if (!remoteOpen) TapService.checkAway();
+            remoteOpen = true;
+            keepCard = input == Inputs.KEEP_CARD;
+            if (keepCard) showAgain();
             return received(true);
         }
         boolean ok;
@@ -149,6 +160,20 @@ public class ListenerService extends Service {
                     Pocket.showAgain();
                 } catch (RuntimeException e) {
                     Remote.log(ListenerService.this, "Couldn't get the deck's name: " + e);
+                }
+            }
+        });
+    }
+
+    /** Sends the card that is up, once the press itself has been answered. */
+    private void showAgain() {
+        worker.execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Pocket.showAgain();
+                } catch (RuntimeException e) {
+                    Remote.log(ListenerService.this, "Couldn't show the card: " + e);
                 }
             }
         });

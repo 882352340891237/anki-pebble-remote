@@ -12,7 +12,9 @@ import android.os.Looper;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -33,7 +35,9 @@ final class Start {
     static final int LOCKED = 9, NO_DECK = 10, NOTHING_DUE = 11;
 
     /** Space for the deck list and for one name on the watch, in bytes. */
-    static final int LIST_BYTES = 900, NAME_BYTES = 40, ROW_BYTES = 30;
+    static final int LIST_BYTES = 900, LIST_ROWS = 48, NAME_BYTES = 40;
+    /** Longest name in the list. The shorter ones are only used if the list doesn't fit otherwise. */
+    private static final int[] ROW_BYTES = {30, 24, 18};
 
     static final class Deck {
         final long id;
@@ -106,7 +110,7 @@ final class Start {
     private static String name(Context c) {
         Deck d = deck(c);
         String name = d == null ? "" : WatchLink.fit(DeckTree.shortName(d.name), NAME_BYTES);
-        prefs(c).edit().putString("name", name).apply();
+        prefs(c).edit().putString("name", name).putLong("named", d == null ? 0 : d.id).apply();
         return name;
     }
 
@@ -152,13 +156,32 @@ final class Start {
         return null;
     }
 
-    /** The deck that Start opens, or null if AnkiDroid doesn't say. */
+    /**
+     * The deck that Start opens, or null if AnkiDroid doesn't say: the chosen one, or the one last
+     * opened. If that one is finished, a deck above it, or else the first one that can start.
+     */
     private static Deck deck(Context c) {
-        long id = chosen(c);
-        Deck d = id == 0 ? null : find(all(c), id);
+        List<Deck> all = all(c);
+        Deck d = find(all, chosen(c));
         if (d != null) return d;
-        List<Deck> last = query(c, SELECTED);
-        return last.isEmpty() ? null : last.get(0);
+        List<Deck> selected = query(c, SELECTED);
+        if (selected.isEmpty()) return null;
+        Deck last = find(all, selected.get(0).id);
+        if (last == null) return selected.get(0);
+        boolean locked = Pocket.phoneLocked();
+        Deck best = null;
+        for (Deck o : all) {
+            if (o.due == 0 || locked && !byEar(c, o)) continue;
+            if (o == last) return o;
+            boolean above = last.name.startsWith(o.name + "::");
+            if (best == null || above) best = o;  // the closest one above comes last
+        }
+        return best == null ? last : best;
+    }
+
+    /** Whether the deck can start with the phone locked. */
+    private static boolean byEar(Context c, Deck d) {
+        return Inputs.pocket(c) && Decks.isOn(c, d.name);
     }
 
     /** The decks for the watch's list: those with cards due, as many levels as there is room for. */
@@ -170,26 +193,34 @@ final class Start {
             out.add(d);
             deepest = Math.max(deepest, depth(d.name));
         }
-        for (; deepest > 0 && size(out) > LIST_BYTES; deepest--) {
+        for (; deepest > 0 && !fits(out); deepest--) {
             List<Deck> fewer = new ArrayList<>();
             for (Deck d : out) if (depth(d.name) < deepest) fewer.add(d);
             out = fewer;
         }
-        while (size(out) > LIST_BYTES) out.remove(out.size() - 1);
+        while (!fits(out)) out.remove(out.size() - 1);
         return out;
     }
 
-    static String lines(List<Deck> decks) {
-        StringBuilder b = new StringBuilder();
-        for (Deck d : decks) {
-            b.append(depth(d.name)).append('\t')
-                    .append(WatchLink.fit(DeckTree.shortName(d.name).replaceAll("\\s+", " "), ROW_BYTES)).append('\n');
+    /** The list as text: "1<tab>Name" with the depth, and a "g" in front if the deck can't start now. */
+    static String lines(List<Deck> decks, Set<Deck> grey) {
+        String all = "";
+        for (int most : ROW_BYTES) {
+            StringBuilder b = new StringBuilder();
+            for (Deck d : decks) {
+                b.append(grey.contains(d) ? "g" : "").append(depth(d.name)).append('\t')
+                        .append(WatchLink.fit(DeckTree.shortName(d.name).replaceAll("\\s+", " "), most)).append('\n');
+            }
+            all = b.toString();
+            if (all.getBytes(StandardCharsets.UTF_8).length <= LIST_BYTES) break;
         }
-        return b.toString();
+        return all;
     }
 
-    private static int size(List<Deck> decks) {
-        return lines(decks).getBytes(StandardCharsets.UTF_8).length;
+    /** Whether the list fits, even if all of it is grey. */
+    private static boolean fits(List<Deck> decks) {
+        return decks.size() <= LIST_ROWS
+                && lines(decks, new HashSet<>(decks)).getBytes(StandardCharsets.UTF_8).length <= LIST_BYTES;
     }
 
     private static int depth(String deck) {
@@ -207,14 +238,18 @@ final class Start {
         for (Deck d : decks) ids.append(ids.length() == 0 ? "" : ",").append(d.id);
         prefs(c).edit().putString("list", ids.toString()).apply();
         Bundle dict = new Bundle();
-        WatchLink.putText(dict, WatchLink.KEY_DECKS, lines(decks));
+        Set<Deck> grey = new HashSet<>();
+        if (Pocket.phoneLocked()) for (Deck d : decks) if (!byEar(c, d)) grey.add(d);
+        WatchLink.putText(dict, WatchLink.KEY_DECKS, lines(decks, grey));
         if (decks.isEmpty()) WatchLink.putInt(dict, WatchLink.KEY_STATUS, Pocket.allowed(c) ? NOTHING_DUE : NO_DECK);
         return dict;
     }
 
     /** Starts the deck on the start screen. Returns the message for the watch. */
     static Bundle start(Context c) {
-        return result(c, start(c, deck(c)));
+        // The one the watch names, even if another would be offered by now.
+        Deck d = find(all(c), prefs(c).getLong("named", 0));
+        return result(c, start(c, d != null && d.due > 0 ? d : deck(c)));
     }
 
     /** Starts the deck on this line of the last list. */

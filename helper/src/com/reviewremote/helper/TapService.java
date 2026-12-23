@@ -98,6 +98,7 @@ public class TapService extends AccessibilityService {
         Remote.log(this, "AnkiDroid has gone from the screen: closing the remote on the watch");
         WatchLink.stopApp(this);
         ListenerService.remoteOpen = false;
+        ListenerService.keepCard = false;
         reviewShowing = false;  // so that the next review opens the remote again
         lastClass = "";
         lastStart = 0;

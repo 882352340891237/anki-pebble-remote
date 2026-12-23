@@ -1,7 +1,7 @@
 # Notes for AI coding tools
 
 - Two parts that must stay in step: `watchapp/` (Pebble C app) and `helper/` (Android, plain Java, no Gradle).
-- Input numbers 0-16 are shared (13/14 scroll steps, 15 start, 16 deck list): `watchapp/src/c/main.c` (enum IN_*) and `helper/src/com/reviewremote/helper/Inputs.java`. Message keys (INPUT=0, STATUS=1, VIBES=3, VIBE_LEVEL=4, DISPLAY=5, SCROLL=6, CARD_TAG/Q/A=7..9, LABEL0..12=10..22, DECK_NAME=27, REVIEW_OPEN=28, START_DECK=29, DECKS=30) are in `watchapp/package.json` and `WatchLink.java`.
+- Input numbers 0-18 are shared (13/14 scroll steps, 15 start, 16 deck list, 17/18 keep the card showing / stop): `watchapp/src/c/main.c` (enum IN_*) and `helper/src/com/reviewremote/helper/Inputs.java`. Message keys (INPUT=0, STATUS=1, VIBES=3, VIBE_LEVEL=4, DISPLAY=5, SCROLL=6, CARD_TAG/Q/A=7..9, LABEL0..12=10..22, DECK_NAME=27, REVIEW_OPEN=28, START_DECK=29, DECKS=30) are in `watchapp/package.json` and `WatchLink.java`.
 - Phone side flow: Pebble app binds `ListenerService` (PebbleKit Android 2 protocol, hand-written) -> `Remote.deliver` -> `TapService` (accessibility, presses AnkiDroid's English buttons). Shizuku key mode (real key events) is parked on branch `shizuku-key-mode`.
 - Default controls are the owner's choice; change them in both `Inputs.defaultFor` and `DEFAULT_LABELS`.
 - Helper code must stay Java 8 without lambdas (dx is used, no desugaring).

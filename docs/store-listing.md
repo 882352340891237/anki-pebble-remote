@@ -16,8 +16,8 @@ Turn your Pebble into a remote for AnkiDroid reviews, like a small Bluetooth gam
 - Buttons: Up = Good (hold for Easy), Select = Again (hold for Hard), Down = Undo.
 - Pebble Time 2 touch: swipe up/right/left/down for Good/Easy/Hard/Again, double tap for Undo, hold a finger and slide to scroll long cards.
 - Every input can be changed, with extra actions: replay audio, bury, suspend, mark, flags, show card.
-- Start a review from the watch: your last deck, or one from a list of decks with cards due. With the phone locked, decks that are read aloud start by ear.
-- Review on the watch (optional): every card's question and answer on the watch screen, text only.
+- Start a review from the watch: your last deck, or one from a collapsible list of decks with cards to do. With the phone locked, decks that are read aloud start by ear.
+- Review on the watch (optional): every card's question and answer on the watch screen, text only. Hold a finger on the watch to keep the card showing. Small coloured marks show what each button does.
 - Card glance (optional): tap to see the current card on the watch. Short cards get big text, long ones scroll.
 - Hands-free (optional): the phone reads each card aloud in its own language while you grade with the watch, even with the phone in your pocket and the screen off. Works with your own decks; notes, cloze gaps and formulas are read in words.
 - Opens on the watch by itself, with a buzz, when you start a review, and closes when AnkiDroid does.

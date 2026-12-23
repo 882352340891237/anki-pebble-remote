@@ -129,6 +129,8 @@ public final class Inputs {
     public static final int SCROLL_UP = 13, SCROLL_DOWN = 14;
     /** On the watch's start screen: start the deck shown, and ask for the deck list. */
     public static final int START = 15, DECK_LIST = 16;
+    /** The watch keeps the card showing from now on, or no longer. */
+    public static final int KEEP_CARD = 17, DROP_CARD = 18;
     static final Key SCROLL_UP_KEY = new Key(KeyEvent.KEYCODE_DPAD_UP, 0, "Scroll up");
     static final Key SCROLL_DOWN_KEY = new Key(KeyEvent.KEYCODE_DPAD_DOWN, 0, "Scroll down");
 
@@ -171,19 +173,23 @@ public final class Inputs {
     public static final int DISP_LIVE = 2;
     public static final int DISP_QUIET = 4;
     public static final int DISP_CARDS = 8;
+    public static final int DISP_HOLD_CARD = 16;
+    public static final int DISP_START_CARD = 32;
+    /** These are on by default. They are kept the other way round, so that settings saved before they existed fit. */
+    private static final int DISP_ON = DISP_HOLD_CARD | DISP_START_CARD;
 
     public static int display(Context c) {
-        return prefs(c).getInt("display", 0);
+        return prefs(c).getInt("display", 0) ^ DISP_ON;
     }
 
-    /** Whether the watch shows every card, for reviewing on the watch itself. Default off. */
+    /** Whether the watch shows every card: always (a setting, default off), or since it asked for that. */
     static boolean cardsOnWatch(Context c) {
-        return (display(c) & DISP_CARDS) != 0;
+        return ListenerService.keepCard || (display(c) & DISP_CARDS) != 0;
     }
 
     public static void setDisplay(Context c, int bit, boolean on) {
         int v = display(c);
-        prefs(c).edit().putInt("display", on ? (v | bit) : (v & ~bit)).apply();
+        prefs(c).edit().putInt("display", (on ? (v | bit) : (v & ~bit)) ^ DISP_ON).apply();
     }
 
     /** Scrolling long cards by touch: 0 off (use buttons), 1 hold then swipe (default), 2 up/down swipes. */
