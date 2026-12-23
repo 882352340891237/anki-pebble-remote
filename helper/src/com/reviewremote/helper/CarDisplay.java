@@ -202,7 +202,7 @@ public class CarDisplay extends MediaBrowserService {
             title = "No card yet";
             below = "Start a review in AnkiDroid";
         } else if (mode(app) == PICTURE) {
-            title = answer.isEmpty() ? "Question" : "Answer";
+            title = deck.isEmpty() ? "All done" : answer.isEmpty() ? "Question" : "Answer";
             below = deck;
             m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CardPicture.draw(question, answer));
         } else {

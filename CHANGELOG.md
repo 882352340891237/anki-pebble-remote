@@ -280,6 +280,9 @@ Watch app and helper: a review of the whole project for bugs, unclear words and 
 - Helper: "Reset all to defaults" also resets how brackets are read straight away, not only after a restart.
 - Cards in Japanese, Chinese, Korean, Russian, Greek, Arabic, Hebrew, Hindi, Thai, Vietnamese and other letters can now be read on the watch. They showed as empty boxes, because the watch's fonts only have Latin letters. The phone now draws such cards for the watch.
 - Android Auto: long Japanese, Chinese and Thai sentences are as big as other text. They were tiny, because they have no spaces to break the lines at.
+- Watch: holding a finger to show the card also works when every tap and swipe is set to "nothing" and scrolling is off.
+- Watch: no row of dashes at the bottom when swipes do nothing.
+- Android Auto: says "All done" when there are no more cards, not "Question".
 - Watch: the lines between question, answer and header show on black and white Pebbles.
 - Watch: nothing overlaps any more on the smaller Pebbles or with wide times such as 22:48.
 - Helper: the voice test tries the languages of your own decks, not always Spanish.

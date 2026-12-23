@@ -26,11 +26,10 @@ static void follow_set(bool on) {
   s_toast_timer = app_timer_register(1500, toast_end, NULL);
 }
 
-// PebbleOS lights the backlight on
-// every button press and apps can't stop it. Unless "backlight on presses" (DISP_LIGHT) is on, the
-// remote switches it off again as soon as the press is handled: light_enable(false) hands the light
-// back to the system, which turns it off when no button is down, so a press only blinks it. The
-// light is left alone while a card shows and for WAKE_MS after a tap on the screen (you're looking).
+// PebbleOS lights the screen on every button press, and apps can't stop it. Unless "backlight on
+// presses" (DISP_LIGHT) is on, the remote switches it off again straight after, so that it only
+// blinks: light_enable(false) hands the light back to the system, which turns it off once no button
+// is down. While a card shows, and for WAKE_MS after a tap on the screen, you're looking: it stays.
 #define WAKE_MS 6000
 
 static time_t s_looked_until;
@@ -243,11 +242,12 @@ static void flick_handler(AccelAxisType axis, int32_t direction) {
 
 static bool s_flick;  // listening for wrist flicks
 
-// Turns touch and flick on only when something is mapped to them.
+// Turns touch and flick on only when they do something.
 void apply_inputs(void) {
   bool want_touch = false;
   for (int i = IN_TAP; i <= IN_SWIPE_DOWN; i++) if (app.labels[i][0]) want_touch = true;
   if (app.labels[IN_DOUBLE_TAP][0] || app.scroll != SCROLL_OFF) want_touch = true;
+  if (app.display & (DISP_HOLD_KEEP | DISP_CARDS)) want_touch = true;  // a hold puts the card away, a tap brings it back
   want_touch = want_touch && touch_service_is_enabled();
   bool want_flick = app.labels[IN_FLICK][0] != '\0';
   if (want_touch != app.touch) {

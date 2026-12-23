@@ -690,8 +690,10 @@ static void canvas_draw(GContext *ctx, int w, int h) {
     graphics_draw_text(ctx, "min to go", f_small, GRect(7, y + (big ? 20 : 18), lw, 16), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
   }
 
-  // Swipe legend along the bottom (touch watches only); a status pill takes its place.
-  if (app.touch && app.status == ST_READY) {
+  // Swipe legend along the bottom (touch watches only), if swipes do anything; a status pill takes its place.
+  bool swipes = app.scroll == SCROLL_SWIPE;
+  for (int i = IN_SWIPE_LEFT; i <= IN_SWIPE_DOWN; i++) if (app.labels[i][0]) swipes = true;
+  if (app.touch && swipes && app.status == ST_READY) {
     int lh = 18, ly = h - lh - 2, cw = w / 4;
     static const int order[4] = { IN_SWIPE_LEFT, IN_SWIPE_RIGHT, IN_SWIPE_UP, IN_SWIPE_DOWN };
     graphics_context_set_stroke_color(ctx, LINE_COLOR);
