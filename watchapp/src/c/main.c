@@ -88,11 +88,11 @@ static bool s_card_hidden;
 #define IN_FOLLOW_OFF 18
 static bool s_follow;
 static bool s_follow_pending;      // turn it on once the review started from the watch opens
-static bool s_follow_told;         // the helper has heard 17 since this launch (it forgets on open/close)
+static bool s_follow_told;         // what the helper last heard (it starts at off whenever the remote opens)
 #define PERSIST_FOLLOW 108         // (107 was used up to 0.20.0)
 
 static void redraw(void) { layer_mark_dirty(s_canvas); }
-static void send_input(int input);
+static void follow_sync(void);
 static void buzz(int pulses);
 // A short note after the toggle, so it's clear which way it went.
 static const char *s_toast;
@@ -101,8 +101,7 @@ static void toast_end(void *d) { s_toast_timer = NULL; s_toast = NULL; redraw();
 static void follow_set(bool on) {
   s_follow = on;
   s_card_hidden = !on;
-  s_follow_told = on;
-  send_input(on ? IN_FOLLOW_ON : IN_FOLLOW_OFF);
+  follow_sync();
   buzz(1);
   s_toast = on ? "Card stays on" : "Card stays off";
   if (s_toast_timer) app_timer_cancel(s_toast_timer);
@@ -350,6 +349,12 @@ static void send_input(int input) {
   send_now(input);
 }
 
+// Tells the helper whether to send every card, once nothing else is on its way. This doesn't go in the
+// one-place queue: a press there would replace it, or it a press.
+static void follow_sync(void) {
+  if (s_heard && s_review_open && !s_sending && s_follow != s_follow_told) send_now(s_follow ? IN_FOLLOW_ON : IN_FOLLOW_OFF);
+}
+
 // What was just pressed, as a dot in the grade's colour (AnkiDroid does the same), shown in the
 // card view's top line once the phone has the press, and taken away if the phone says it failed.
 static int s_dot = -1;
@@ -365,11 +370,13 @@ static void outbox_sent(DictionaryIterator *it, void *ctx) {
   }
   if (s_in_flight >= 0) {
     if (s_in_flight < N_INPUTS) note_sent(s_in_flight);
+    if (s_in_flight == IN_FOLLOW_ON || s_in_flight == IN_FOLLOW_OFF) s_follow_told = s_in_flight == IN_FOLLOW_ON;
     if (s_status >= ST_NOT_ANKIDROID) s_status = ST_READY;  // a press worked, so clear old problems
     if (s_in_flight < N_INPUTS && (s_vibes & vibe_kind(s_in_flight))) buzz(1);
   }
   s_in_flight = -1;
   if (s_pending >= 0) { int n = s_pending; s_pending = -1; send_now(n); }
+  else follow_sync();
   redraw();
 }
 
@@ -454,7 +461,11 @@ static void inbox_received(DictionaryIterator *it, void *ctx) {
       s_deck_list = false;
       s_decks_asked = false;
       s_card_q[0] = '\0';
-      if (s_follow_pending) { s_follow = true; s_card_hidden = false; s_follow_told = false; }
+      if (s_follow_pending) {
+        s_follow = true;
+        s_card_hidden = false;
+        s_follow_told = false;  // say it again: the helper answers with the card that is up
+      }
     }
     if (open) {
       s_follow_pending = false;
@@ -462,7 +473,7 @@ static void inbox_received(DictionaryIterator *it, void *ctx) {
     }
     if (!open) s_follow = false;
     s_review_open = open;
-    if (open && s_follow && !s_follow_told) { s_follow_told = true; send_input(IN_FOLLOW_ON); }
+    follow_sync();
   }
   t = dict_find(it, MESSAGE_KEY_COUNTS);
   if (t && t->type == TUPLE_CSTRING) {
@@ -1520,7 +1531,8 @@ static void init(void) {
   // the same session if it was left less than 10 minutes ago.
   if (persist_exists(PERSIST_LEFT_AT) && time(NULL) - persist_read_int(PERSIST_LEFT_AT) < SESSION_KEEP_S) {
     s_cards = persist_read_int(PERSIST_CARDS);
-    s_session_start = persist_read_int(PERSIST_SESSION_START);
+    // The break itself doesn't count as time spent.
+    s_session_start = persist_read_int(PERSIST_SESSION_START) + (time(NULL) - persist_read_int(PERSIST_LEFT_AT));
     s_follow = persist_exists(PERSIST_FOLLOW) && persist_read_bool(PERSIST_FOLLOW);
   }
   if (persist_exists(PERSIST_PACE)) persist_read_data(PERSIST_PACE, s_pace, sizeof(s_pace));

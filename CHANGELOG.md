@@ -265,6 +265,9 @@ Watch app and helper: a review of the whole project for bugs, unclear words and 
 - Watch: notes such as "Unlock the phone to start" no longer get cut off on the older, smaller Pebbles. They use shorter words there.
 - Watch: while a deck opens, its own name shows. It was the name of the deck selected first.
 - Watch: picking another deck during a review shows that it's opening, not the old deck's buttons and card.
+- Watch: a quick press right after a review opens no longer stops the cards from showing, and a card switched off stays off.
+- Watch: closing the remote for a few minutes no longer adds to the time spent.
+- With "always show each card" on, the first card shows when a deck is started with the phone locked.
 - Watch: if a picked deck doesn't open, the deck list comes back with the reason.
 - Watch: a wrist flick no longer grades a card while the deck list is showing.
 - Watch: with "always show each card" on, holding a finger hides the card the first time (it took two), and the line at the bottom says "on" while the card shows.

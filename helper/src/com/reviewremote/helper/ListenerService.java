@@ -197,6 +197,8 @@ public class ListenerService extends Service {
                     WatchLink.putInt(answer, WatchLink.KEY_STATUS, Start.NO_DECK);
                 }
                 WatchLink.send(ListenerService.this, pebblePackage, watchId, answer);
+                // By ear, the first card went out before this answer, and the watch drops cards from before it.
+                if (line >= 0 && Pocket.running()) showAgain();
             }
         });
     }
