@@ -744,7 +744,7 @@ static const char *status_text(void) {
     case ST_TAP_OFF: return "Turn on tap mode on phone";
     case ST_POCKET: return "Check pocket mode";
     case ST_UNLOCK: return "Unlock the phone to start";
-    case ST_NO_DECK: return "Couldn't open that deck";
+    case ST_NO_DECK: return s_deck_count ? "Couldn't open that deck" : "Can't read your decks";
     case ST_NONE_DUE: return "No cards due";
     case ST_NO_UNDO: return "Nothing to undo";
     case ST_NO_ANSWER: return "Phone didn't take it";
@@ -1062,6 +1062,16 @@ static void draw_glance(GContext *ctx, int w, int h) {
 // big clock and what's happening. Any button asks for the deck list again.
 static void draw_start(GContext *ctx, int w, int h, bool big) {
   draw_big_clock(ctx, w, big);
+  if (s_status == ST_NONE_DUE) {  // not a problem: say so plainly, in the middle
+    GFont fb = fonts_get_system_font(big ? FONT_KEY_GOTHIC_28_BOLD : FONT_KEY_GOTHIC_24_BOLD);
+    graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE(GColorGreen, GColorWhite));
+    graphics_draw_text(ctx, "All reviews done", fb, GRect(6, h / 2 - (big ? 18 : 16), w - 12, 70),
+                       GTextOverflowModeWordWrap, GTextAlignmentCenter, NULL);
+    graphics_context_set_text_color(ctx, GColorLightGray);
+    graphics_draw_text(ctx, "Nothing is due in any deck", fonts_get_system_font(FONT_KEY_GOTHIC_14),
+                       GRect(6, h / 2 + (big ? 18 : 14), w - 12, 34), GTextOverflowModeWordWrap, GTextAlignmentCenter, NULL);
+    return;
+  }
   GFont f_small = fonts_get_system_font(FONT_KEY_GOTHIC_14);
   int y = big ? 52 : 40;
   bool blocked = s_status == ST_UNLOCK || s_status == ST_NONE_DUE || s_status == ST_NO_DECK || s_status == ST_TAP_OFF
@@ -1079,6 +1089,11 @@ static void draw_start(GContext *ctx, int w, int h, bool big) {
 // Deck list, a collapsed tree: Up/Down choose, Select opens a parent (and starts it once open)
 // or starts a deck, Back closes the open parent. Grey decks can't start now (phone locked and the
 // deck isn't read aloud); grey parents still open.
+static bool all_grey(void) {
+  for (int i = 0; i < s_deck_count; i++) if (!s_deck_grey[i]) return false;
+  return s_deck_count > 0;
+}
+
 static bool deck_pill(void) {
   return s_status == ST_UNLOCK || s_status == ST_NO_DECK || s_status == ST_NONE_DUE || s_status == ST_NO_HELPER
       || s_status == ST_NO_ANSWER || s_status == ST_TAP_OFF;
@@ -1127,7 +1142,8 @@ static void draw_decks(GContext *ctx, int w, int h) {
                        GTextAlignmentLeft, NULL);
   }
   int n = s_deck_sel;
-  const char *how = (deck_has_kids(n) && !s_deck_open[n]) ? "Select>open"
+  const char *how = all_grey() ? "Phone locked: unlock it to start"
+                  : (deck_has_kids(n) && !s_deck_open[n]) ? "Select>open"
                   : s_deck_grey[n] ? "Unlock the phone to start this"
                   : "Select>start";
   if (!deck_pill()) draw_footer(ctx, w, h, how, GColorLightGray);
@@ -1248,7 +1264,7 @@ static void canvas_draw(Layer *layer, GContext *ctx, int w, int h) {
   }
   if (start_screen()) {
     draw_start(ctx, w, h, big);
-    if (s_status == ST_UNLOCK || s_status == ST_NO_DECK || s_status == ST_NONE_DUE || s_status == ST_TAP_OFF
+    if (s_status == ST_UNLOCK || s_status == ST_NO_DECK || s_status == ST_TAP_OFF
         || s_status == ST_NO_HELPER || s_status == ST_NO_ANSWER) {
       draw_banner(ctx, w, h);
     }
