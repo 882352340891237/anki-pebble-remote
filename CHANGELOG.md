@@ -287,6 +287,10 @@ Watch app and helper: a review of the whole project for bugs, unclear words and 
 - Watch: if tap mode is off, picking a deck goes back to the list instead of staying on "Opening...".
 - Watch: signs its fonts lack, such as ×, ←, ✓ and ₂, no longer show as empty boxes in cards.
 - Watch: deck names in other alphabets are spelled out in Latin letters instead of empty boxes (Android 10 or later).
+- Reading aloud: stops when the phone rings. Replay reads the card again afterwards.
+- Reading aloud: very long cards are read as far as Android allows, instead of not at all.
+- Reading aloud: uses your phone's own kind of a language, such as Austrian German, if it is the same language.
+- Changing "My language" forgets what was learnt about each kind of card, so the first cards no longer get the wrong voice.
 - Watch: the lines between question, answer and header show on black and white Pebbles.
 - Watch: nothing overlaps any more on the smaller Pebbles or with wide times such as 22:48.
 - Helper: the voice test tries the languages of your own decks, not always Spanish.
