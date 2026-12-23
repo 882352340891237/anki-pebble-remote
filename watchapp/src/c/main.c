@@ -1295,9 +1295,9 @@ static void draw_card_footer(GContext *ctx, int w, int h) {
 
 // The dot for the last press, just right of the small clock.
 static void draw_dot(GContext *ctx) {
+  if (s_dot < 0 || !s_labels[s_dot][0]) return;
   const char *l = s_labels[s_dot];
   (void)l;  // black-and-white watches: no colour to look up
-  const char *l = s_labels[s_dot];
   GColor c = PBL_IF_COLOR_ELSE(label_color(l), GColorWhite);
 #ifdef PBL_COLOR
   if (label_is(l, "Undo") || gcolor_equal(c, GColorWhite)) c = GColorLightGray;
