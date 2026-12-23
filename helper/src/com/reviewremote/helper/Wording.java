@@ -516,7 +516,7 @@ final class Wording {
 
     /** Between two meanings; not inside brackets. */
     private static final Pattern LIST = Pattern.compile("[,;/](?![^()\\[\\]]*[)\\]])");
-    /** A whole meaning in brackets, or all but a small word of it: "to (yield)", "(opt) for". */
+    /** A whole meaning in brackets, or all but a small word of it: "to (finish)", "(look) for". */
     private static final Pattern ITEM = Pattern.compile("((?:\\p{L}{1,3} )?)\\(([^()]*\\p{L}[^()]*)\\)((?: \\p{L}{1,3})?)");
     private static final Pattern BOLD_ITEM = Pattern.compile("((?:\\p{L}{1,3} )?)\u0012([^\u0012\u0013]*\\p{L}[^\u0012\u0013]*)\u0013((?: \\p{L}{1,3})?)");
     private static final Pattern SENTENCE = Pattern.compile("[?¿!¡:\u0003\u0010]|\\.(\\s|$)");
