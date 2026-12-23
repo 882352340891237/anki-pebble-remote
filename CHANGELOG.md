@@ -219,3 +219,9 @@ Watchapp 0.18.0, helper 0.18.0.
 - The watch gets the new, learning and review cards left in the open deck, as AnkiDroid counts them, after every grade and undo.
 - A card on the watch comes with its deck's full name, so that the parent decks can be shown too.
 - The text of the backlight setting now says what it does.
+
+## 0.19.0 (23 December 2026)
+
+Helper 0.19.0.
+
+- The deck list says which deck to select first: the one you last opened, or the one chosen in the helper. If that one is finished, a deck above it, or else the first one that can start.

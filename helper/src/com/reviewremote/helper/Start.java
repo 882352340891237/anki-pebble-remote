@@ -23,8 +23,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Starting a review from the watch. While no review is open the watch shows a start screen with one
- * deck, and a list of the others.
+ * Starting a review from the watch. While no review is open the watch shows the decks that have cards
+ * to do, with one of them selected.
  *
  * With the phone unlocked, the deck opens in AnkiDroid. A locked phone can't be unlocked from here,
  * so then the review goes by ear (see {@link Pocket}), if the deck is one that is read aloud.
@@ -61,7 +61,7 @@ final class Start {
         return c.getSharedPreferences("start", Context.MODE_PRIVATE);
     }
 
-    /** The deck chosen for the start screen, or 0 for the one last opened in AnkiDroid. */
+    /** The deck chosen to be selected first on the watch, or 0 for the one last opened in AnkiDroid. */
     static long chosen(Context c) {
         return prefs(c).getLong("deck", 0);
     }
@@ -99,7 +99,7 @@ final class Start {
                     lastCounts = left;
                     WatchLink.putText(dict, WatchLink.KEY_COUNTS, left);
                 }
-                // Going to the start screen, the deck last opened may be another one by now.
+                // Going back to the deck list, the deck last opened may be another one by now.
                 if (told == 0) WatchLink.putText(dict, WatchLink.KEY_DECK_NAME, name(c));
                 sendAll(c, dict);
             }
@@ -245,7 +245,10 @@ final class Start {
      * opened. If that one is finished, a deck above it, or else the first one that can start.
      */
     private static Deck deck(Context c) {
-        List<Deck> all = all(c);
+        return deck(c, all(c));
+    }
+
+    private static Deck deck(Context c, List<Deck> all) {
         Deck d = find(all, chosen(c));
         if (d != null) return d;
         List<Deck> selected = query(c, SELECTED);
@@ -286,13 +289,16 @@ final class Start {
         return out;
     }
 
-    /** The list as text: "1<tab>Name" with the depth, and a "g" in front if the deck can't start now. */
-    static String lines(List<Deck> decks, Set<Deck> grey) {
+    /**
+     * The list as text: "1<tab>Name" with the depth, a "g" in front if the deck can't start now, and
+     * a "*" before all that for the deck the watch selects.
+     */
+    static String lines(List<Deck> decks, Set<Deck> grey, Deck first) {
         String all = "";
         for (int most : ROW_BYTES) {
             StringBuilder b = new StringBuilder();
             for (Deck d : decks) {
-                b.append(grey.contains(d) ? "g" : "").append(depth(d.name)).append('\t')
+                b.append(d == first ? "*" : "").append(grey.contains(d) ? "g" : "").append(depth(d.name)).append('\t')
                         .append(WatchLink.fit(DeckTree.shortName(d.name).replaceAll("\\s+", " "), most)).append('\n');
             }
             all = b.toString();
@@ -303,8 +309,17 @@ final class Start {
 
     /** Whether the list fits, even if all of it is grey. */
     private static boolean fits(List<Deck> decks) {
-        return decks.size() <= LIST_ROWS
-                && lines(decks, new HashSet<>(decks)).getBytes(StandardCharsets.UTF_8).length <= LIST_BYTES;
+        return decks.size() <= LIST_ROWS && lines(decks, new HashSet<>(decks), decks.isEmpty() ? null : decks.get(0)).getBytes(StandardCharsets.UTF_8).length <= LIST_BYTES;
+    }
+
+    /** The line for this deck, or for the closest one above it that is in the list. Null if there is none. */
+    private static Deck lineFor(Deck deck, List<Deck> decks) {
+        Deck best = null;
+        for (Deck d : decks) {
+            if (deck == null || d.id == deck.id) return deck == null ? null : d;
+            if (deck.name.startsWith(d.name + "::")) best = d;  // the closest one comes last
+        }
+        return best;
     }
 
     private static int depth(String deck) {
@@ -317,19 +332,19 @@ final class Start {
 
     /** The answer to "send me the deck list". The list is kept, as the watch then names a line of it. */
     static Bundle list(Context c) {
-        List<Deck> decks = forWatch(all(c));
+        List<Deck> all = all(c), decks = forWatch(all);
         StringBuilder ids = new StringBuilder();
         for (Deck d : decks) ids.append(ids.length() == 0 ? "" : ",").append(d.id);
         prefs(c).edit().putString("list", ids.toString()).apply();
         Bundle dict = new Bundle();
         Set<Deck> grey = new HashSet<>();
         if (Pocket.phoneLocked()) for (Deck d : decks) if (!byEar(c, d)) grey.add(d);
-        WatchLink.putText(dict, WatchLink.KEY_DECKS, lines(decks, grey));
+        WatchLink.putText(dict, WatchLink.KEY_DECKS, lines(decks, grey, lineFor(deck(c, all), decks)));
         if (decks.isEmpty()) WatchLink.putInt(dict, WatchLink.KEY_STATUS, Pocket.allowed(c) ? NOTHING_DUE : NO_DECK);
         return dict;
     }
 
-    /** Starts the deck on the start screen. Returns the message for the watch. */
+    /** Starts the deck the watch was given by name (watch apps before 0.19). Returns the message for the watch. */
     static Bundle start(Context c) {
         // The one the watch names, even if another would be offered by now.
         Deck d = find(all(c), prefs(c).getLong("named", 0));

@@ -356,8 +356,8 @@ public class MainActivity extends Activity {
         text("Turning the screen off during a review keeps the remote open. Both need tap mode on.");
 
         heading("Start a review from the watch");
-        text("Open the remote on the watch while no review is open, and it offers this deck and a list of "
-                + "the others that have cards due. With the phone locked, only decks that are read aloud can "
+        text("Open the remote on the watch while no review is open, and it lists the decks that have "
+                + "cards to do, with this one selected. With the phone locked, only decks that are read aloud can "
                 + "start, as nothing can unlock the phone for you.");
         startButton = new Button(this);
         startButton.setAllCaps(false);
@@ -534,7 +534,7 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    /** Chooses the deck for the watch's start screen. */
+    /** Chooses the deck that is selected first in the watch's deck list. */
     private void pickStart() {
         startButton.setText("Getting your decks\u2026");
         new Thread(new Runnable() {

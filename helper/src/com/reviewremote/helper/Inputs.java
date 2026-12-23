@@ -127,7 +127,7 @@ public final class Inputs {
 
     /** Extra watch inputs that aren't settings: the scroll steps of the scroll gesture. */
     public static final int SCROLL_UP = 13, SCROLL_DOWN = 14;
-    /** On the watch's start screen: start the deck shown, and ask for the deck list. */
+    /** Start the deck given by name (watch apps before 0.19), and ask for the deck list. */
     public static final int START = 15, DECK_LIST = 16;
     /** The watch keeps the card showing from now on, or no longer. */
     public static final int KEEP_CARD = 17, DROP_CARD = 18;

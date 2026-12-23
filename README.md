@@ -2,7 +2,7 @@
 
 Use a Pebble watch as a hands-free remote for **AnkiDroid** reviews: the card stays on your phone screen, and the watch's buttons, swipes and taps grade it. Made for reviewing on a treadmill without holding a game controller.
 
-*Phone helper 0.18.0, watch app 0.18.0. A personal project, shared as it is: tested on a Pebble Time 2 with an Android phone (grades, undo, auto-open, reviewing with the screen off, the card glance), while the newest features are not all tried on a device yet. Not on the Pebble app store yet. The apps are called "Review Remote" on the watch and phone. Not affiliated with Anki, AnkiDroid or Core Devices.*
+*Phone helper 0.19.0, watch app 0.18.0. A personal project, shared as it is: tested on a Pebble Time 2 with an Android phone (grades, undo, auto-open, reviewing with the screen off, the card glance), while the newest features are not all tried on a device yet. Not on the Pebble app store yet. The apps are called "Review Remote" on the watch and phone. Not affiliated with Anki, AnkiDroid or Core Devices.*
 
 ![Review Remote on a Pebble Time 2](screenshots/emery-ready.png)
 
@@ -39,8 +39,8 @@ Or get both from the **[latest release](https://github.com/882352340891237/anki-
 - Buzz settings for each kind of press, buzz strength, and a battery saver (on by default).
 
 **Start a review from the watch**
-- With no review open, the watch shows a start screen: start the deck you last opened (or one you choose in the helper), or pick another from the decks that have cards to do.
-- The deck list starts collapsed. Select opens a deck that has others inside it, and Select again starts it.
+- With no review open, the watch shows the decks that have cards to do, with the one you last opened selected (or one you choose in the helper).
+- Decks inside others are folded away, except around the selected one. Select opens a deck that has others inside it, and Select again starts it.
 - With the phone unlocked, the deck opens in AnkiDroid. With the phone locked, decks that are read aloud start by ear, and the others are grey in the list.
 - The card shows on the watch from the start (can be switched off).
 
