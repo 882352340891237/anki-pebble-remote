@@ -154,7 +154,7 @@ public class CarDisplay extends MediaBrowserService {
     }
 
     private static void open(final Context app) {
-        session = new MediaSession(app, "Review Remote");
+        session = new MediaSession(app, "Hands-free Review");
         session.setCallback(new Buttons(app), new Handler(Looper.getMainLooper()));
         session.setActive(true);
         watcher = new BroadcastReceiver() {

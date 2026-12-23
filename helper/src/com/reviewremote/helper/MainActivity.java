@@ -12,7 +12,7 @@ public class MainActivity extends Page {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        frame("Review Remote", false);
+        frame("Hands-free Review", false);
     }
 
     @Override

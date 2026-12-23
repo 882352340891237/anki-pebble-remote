@@ -88,7 +88,7 @@ public class ListenerService extends Service {
         Pocket.attach(this);  // also without tap mode: then reviews go through AnkiDroid's API only
 
         if ("APP_OPENED".equals(request)) {
-            Remote.log(this, "Watch opened Review Remote");
+            Remote.log(this, "Watch opened Hands-free Review");
             keepCard = false;
             remoteOpen = true;
             TapService.checkAway();
@@ -97,7 +97,7 @@ public class ListenerService extends Service {
             return new Bundle();
         }
         if ("APP_CLOSED".equals(request)) {
-            Remote.log(this, "Watch closed Review Remote");
+            Remote.log(this, "Watch closed Hands-free Review");
             // When this app closes the remote, it sets remoteOpen to false first.
             if (remoteOpen) dismissed = true;
             remoteOpen = false;

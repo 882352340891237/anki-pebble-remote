@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the Review Remote helper APK without Gradle (plain javac + aapt2 + dx).
+# Builds the Hands-free Review phone app APK without Gradle (plain javac + aapt2 + dx).
 # Needs: a JDK (javac) plus Java 8's rt.jar for java.* classes, Ubuntu packages aapt apksigner zipalign dalvik-exchange,
 # and an android.jar with framework resources in $ANDROID_JAR (Robolectric's android-all 14 works).
 set -e

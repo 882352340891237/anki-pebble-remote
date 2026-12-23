@@ -1,4 +1,4 @@
-// Review Remote: grades AnkiDroid reviews on the phone from the watch.
+// Hands-free Review: grades AnkiDroid reviews on the phone from the watch.
 //
 // The watch only sends an input number (button, hold, tap, swipe, flick). The Android helper
 // (com.reviewremote.helper) looks up what that input does and presses AnkiDroid's own button. It sends

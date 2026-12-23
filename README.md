@@ -1,4 +1,4 @@
-# Anki Pebble Remote
+# Hands-free Review for AnkiDroid
 
 Review **AnkiDroid** cards hands-free with a Pebble watch. The author made it to review on a treadmill without their 8BitDo controller, and on walks with the phone screen off and multi-language TTS.
 
@@ -8,7 +8,9 @@ Review **AnkiDroid** cards hands-free with a Pebble watch. The author made it to
 - **Screen off:** the phone reads, the watch grades.
 - **Android Auto:** the card shows and is read in the car.
 
-![Review Remote on a Pebble Time 2](screenshots/emery-ready.png)
+![Hands-free Review on a Pebble Time 2](screenshots/emery-ready.png)
+
+Formerly called Anki Pebble Remote, and Review Remote on the watch and phone.
 
 Needs Android 8 or newer. AnkiDroid can be in any language, though only English has been tried. Not on the Pebble app store yet. Only tested on the author's Pebble Time 2 and phone.
 
@@ -16,17 +18,17 @@ Needs Android 8 or newer. AnkiDroid can be in any language, though only English 
 
 Get both files on your Android phone:
 
-- **[Phone app (.apk)](https://github.com/882352340891237/anki-pebble-remote/raw/main/release/anki-pebble-remote-helper.apk)**
-- **[Watch app (.pbw)](https://github.com/882352340891237/anki-pebble-remote/raw/main/release/anki-pebble-remote.pbw)**
+- **[Phone app (.apk)](https://github.com/882352340891237/hands-free-review-for-ankidroid/raw/main/release/hands-free-review-helper.apk)**
+- **[Watch app (.pbw)](https://github.com/882352340891237/hands-free-review-for-ankidroid/raw/main/release/hands-free-review.pbw)**
 
-Both are called **Review Remote** once installed.
+Both are called **Hands-free Review** once installed.
 
 1. Open the .apk and install it. Allow installs from your browser if Android asks.
 2. Open the .pbw with the Pebble app.
-3. Open Review Remote on the phone. Tap the box at the top and fix what it lists, until it says **Ready**. The main step is turning on **Review Remote taps** in Android's Accessibility settings. Without it, the remote still works for reviews on the watch through AnkiDroid's API, but the phone screen doesn't follow and undo only goes back one card.
+3. Open Hands-free Review on the phone. Tap the box at the top and fix what it lists, until it says **Ready**. The main step is turning on **Hands-free Review taps** in Android's Accessibility settings. Without it, the remote still works for reviews on the watch through AnkiDroid's API, but the phone screen doesn't follow and undo only goes back one card.
 4. Start a review in AnkiDroid. The remote opens on the watch.
 
-If Android says the setting is restricted: Settings > Apps > Review Remote > ⋮ > **Allow restricted settings**.
+If Android says the setting is restricted: Settings > Apps > Hands-free Review > ⋮ > **Allow restricted settings**.
 
 ## Demos
 

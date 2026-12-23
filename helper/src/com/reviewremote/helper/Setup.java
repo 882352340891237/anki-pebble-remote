@@ -38,12 +38,12 @@ final class Setup {
                 + "through AnkiDroid's cards directly and the phone screen doesn't follow. Turn it on to have AnkiDroid's "
                 + "own buttons pressed: the phone flips and grades as you watch, undo goes back more than one card, and "
                 + "Replay, flags and marks work. Tap here to turn it on.", ACCESSIBILITY)
-                : new Step(false, "Tap mode is off", "Tap here, choose Review Remote taps (sometimes under Installed apps or "
-                + "Downloaded apps) and turn it on. If Android says it's restricted: Settings > Apps > Review Remote "
+                : new Step(false, "Tap mode is off", "Tap here, choose Hands-free Review taps (sometimes under Installed apps or "
+                + "Downloaded apps) and turn it on. If Android says it's restricted: Settings > Apps > Hands-free Review "
                 + "> \u22ee > Allow restricted settings.", ACCESSIBILITY));
         long heard = Remote.lastHeard(c);
         out.add(heard != 0 ? new Step(true, "The watch is connected", "Last heard: " + ago(heard), NOTHING)
-                : new Step(false, "No word from the watch yet", "Install Review Remote on the watch and open it once.", NOTHING));
+                : new Step(false, "No word from the watch yet", "Install Hands-free Review on the watch and open it once.", NOTHING));
         if (!Locale.getDefault().getLanguage().equals("en")) {
             out.add(new Step(true, "AnkiDroid in another language", "The remote finds AnkiDroid's buttons in the phone's "
                     + "language too, but has only been tried in English. If a press isn't found, set AnkiDroid > Settings > "

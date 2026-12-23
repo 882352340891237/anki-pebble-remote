@@ -1,7 +1,7 @@
 {
-  "name": "review-remote",
-  "author": "Review Remote",
-  "version": "0.22.0",
+  "name": "hands-free-review",
+  "author": "Hands-free Review",
+  "version": "0.24.0",
   "keywords": [
     "pebble-app",
     "anki",
@@ -12,7 +12,7 @@
   "license": "GPL-3.0-or-later",
   "dependencies": {},
   "pebble": {
-    "displayName": "Review Remote",
+    "displayName": "Hands-free Review",
     "uuid": "ecb6aecc-cfc9-40e4-b5a6-d8c991f3bce1",
     "sdkVersion": "3",
     "enableMultiJS": false,
@@ -27,7 +27,7 @@
     },
     "companionApp": {
       "android": {
-        "url": "https://github.com/882352340891237/anki-pebble-remote",
+        "url": "https://github.com/882352340891237/hands-free-review-for-ankidroid",
         "apps": [
           {
             "package": "com.reviewremote.helper"

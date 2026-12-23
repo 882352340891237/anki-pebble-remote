@@ -1,7 +1,7 @@
 # Makes a GitHub release from what's already in the repo. It only runs when someone presses
 # "Run workflow" on the Actions tab (never on push or on a schedule).
 # Version: watchapp/package.json. Notes: that version's section of CHANGELOG.md.
-# Files: release/anki-pebble-remote-helper.apk and release/anki-pebble-remote.pbw.
+# Files: release/hands-free-review-helper.apk and release/hands-free-review.pbw.
 name: Make a release
 
 on:
@@ -37,7 +37,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v${{ steps.info.outputs.version }}" \
-            release/anki-pebble-remote-helper.apk release/anki-pebble-remote.pbw \
+            release/hands-free-review-helper.apk release/hands-free-review.pbw \
             --target "$GITHUB_SHA" \
-            --title "Anki Pebble Remote ${{ steps.info.outputs.version }}" \
+            --title "Hands-free Review for AnkiDroid ${{ steps.info.outputs.version }}" \
             --notes-file notes.md --latest

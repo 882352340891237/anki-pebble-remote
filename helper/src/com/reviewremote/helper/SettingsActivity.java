@@ -304,7 +304,7 @@ public class SettingsActivity extends Page {
         note("This is still a test. You grade with the watch as always. Pause stops the reading, and play carries on.");
         card("Do this once on the phone", "1. Open Android Auto's settings and tap Version, then tap \"Version and permission info\" "
                 + "ten times and choose OK.\n2. In the menu at the top, open Developer settings and tick Unknown sources.\n"
-                + "3. Connect the car again and open Review Remote on its screen.\n\nIf it isn't there, look under Customize "
+                + "3. Connect the car again and open Hands-free Review on its screen.\n\nIf it isn't there, look under Customize "
                 + "launcher in Android Auto's settings.");
     }
 
@@ -426,14 +426,14 @@ public class SettingsActivity extends Page {
 
     /** Copies the log, with the version and setup that make sense of it. */
     private void copyLog() {
-        String all = "Review Remote helper " + MainActivity.version(this) + ", Android " + Build.VERSION.RELEASE + "\n"
+        String all = "Hands-free Review phone app " + MainActivity.version(this) + ", Android " + Build.VERSION.RELEASE + "\n"
                 + "Tap mode " + (TapService.isOn() ? "on" : "off")
                 + ", card access " + (Pocket.allowed(this) ? "allowed" : "not allowed")
                 + ", read aloud: screen on " + (Inputs.aloud(this) ? "yes" : "no")
                 + ", screen off " + (Inputs.pocket(this) ? "yes" : "no") + "\n"
                 + "Last screen off: " + Pocket.lastStart + "\n" + Pocket.lastPress + "\n\n" + Remote.readLog(this);
         ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE))
-                .setPrimaryClip(ClipData.newPlainText("Review Remote messages", all));
+                .setPrimaryClip(ClipData.newPlainText("Hands-free Review messages", all));
         if (Build.VERSION.SDK_INT < 33) toast("Copied.");  // from Android 13 on, the phone says so itself
     }
 
@@ -453,7 +453,7 @@ public class SettingsActivity extends Page {
                 + "to the phone's own voice, and to Android Auto if you switch that on.");
         card("What it keeps", "Your settings, a short log of recent presses, and which language each kind of card is usually "
                 + "in. No cards. Only the Pebble app can send it messages.");
-        card("This app", "Version " + MainActivity.version(this) + "\nThe code is open source on GitHub (anki-pebble-remote).\n"
+        card("This app", "Version " + MainActivity.version(this) + "\nThe code is open source on GitHub (hands-free-review-for-ankidroid).\n"
                 + "Icons: Material Symbols by Google, Apache License 2.0.");
     }
 }

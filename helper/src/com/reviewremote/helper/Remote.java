@@ -94,7 +94,7 @@ public final class Remote {
 
     public static String readLog(Context c) {
         String s = c.getSharedPreferences("log", Context.MODE_PRIVATE).getString("log", "");
-        return s.isEmpty() ? "Nothing from the watch yet. Open Review Remote on the watch and press a button." : s;
+        return s.isEmpty() ? "Nothing from the watch yet. Open Hands-free Review on the watch and press a button." : s;
     }
 
     public static String describe(int code) {

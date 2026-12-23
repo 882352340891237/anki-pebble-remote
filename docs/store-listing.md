@@ -2,7 +2,7 @@
 
 The appstore hosts only the watch app. The phone helper is downloaded from this repository.
 
-**Title:** Anki Pebble Remote
+**Title:** Hands-free Review for AnkiDroid
 
 **Category:** Tools & Utilities
 
@@ -23,11 +23,11 @@ Hands-free AnkiDroid reviews, on a treadmill or on a walk. This started as a rem
 - Shows the cards left, the time spent and a guess at the time to go.
 
 **Needs a free helper app on the phone (Android only).** It reads the cards aloud, and presses AnkiDroid's own buttons for you using Android's Accessibility feature. Android only shows it AnkiDroid's screen, and it has no internet access. Download it and follow the setup steps at:
-https://github.com/882352340891237/anki-pebble-remote
+https://github.com/882352340891237/hands-free-review-for-ankidroid
 
 AnkiDroid needs to be set to English. Not affiliated with Anki, AnkiDroid or Core Devices. Open source (GPL-3.0), made with Claude.
 
-**Source code URL:** https://github.com/882352340891237/anki-pebble-remote
+**Source code URL:** https://github.com/882352340891237/hands-free-review-for-ankidroid
 
 **Screenshots:** take new ones in the emulator for each platform (emery 200x228, basalt 144x168) with `watchapp/src/c/demo.h`.
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tap_service_label">Review Remote taps</string>
+    <string name="tap_service_label">Hands-free Review taps</string>
     <string name="tap_service_description">Lets your Pebble press AnkiDroid\'s buttons while you review. Android only shows this service the AnkiDroid screen. It also checks whether AnkiDroid is still showing, to close the remote when you\'re done. Nothing leaves your phone and watch.</string>
 </resources>

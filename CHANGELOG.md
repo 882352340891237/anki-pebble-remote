@@ -349,3 +349,9 @@ Helper only; the watch app stays 0.22.0.
 - AnkiDroid's buttons are found in any language: first by their ids, which don't change with the language (AnkiDroid's study screen and top bar), then by AnkiDroid's own words in the phone's languages, then in English as before. Bury, suspend, mark and flags in the ⋮ menu are still found by their English words. Only tried in English so far.
 - Works without the Accessibility permission. Then every review goes through AnkiDroid's own interface for other apps, as with the screen off: start a deck on the watch and go through it there, silently unless the deck is read aloud. The phone screen doesn't follow, and undo only goes back one card. Setup says what turning on tap mode adds, and doesn't count it as a problem.
 
+## 0.24.0 (24 December 2026)
+
+Watch app and helper 0.24.0. Install both together, over the old ones.
+
+- New name: Hands-free Review for AnkiDroid, shown as "Hands-free Review" on the watch and phone. The repository is now hands-free-review-for-ankidroid, and the download files are hands-free-review.pbw and hands-free-review-helper.apk. Nothing else changes: it installs as an update, keeps every setting, and tap mode stays switched on (its name in Accessibility is now "Hands-free Review taps").
+
