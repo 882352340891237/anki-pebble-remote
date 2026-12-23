@@ -446,13 +446,19 @@ static void inbox_received(DictionaryIterator *it, void *ctx) {
   t = dict_find(it, MESSAGE_KEY_REVIEW_OPEN);
   if (t) {
     bool open = t->value->int32 != 0;
-    if (open && !s_review_open) {
+    // A deck picked during a review starts afresh too: then its counts aren't known yet. (With
+    // counts, it was the open deck and the review just carries on.)
+    Tuple *c = dict_find(it, MESSAGE_KEY_COUNTS);
+    bool other_deck = s_opening[0] && c && c->type == TUPLE_CSTRING && !c->value->cstring[0];
+    if (open && (!s_review_open || other_deck)) {
       s_deck_list = false;
       s_decks_asked = false;
-      s_opening[0] = '\0';
       s_card_q[0] = '\0';
       if (s_follow_pending) { s_follow = true; s_card_hidden = false; s_follow_told = false; }
+    }
+    if (open) {
       s_follow_pending = false;
+      s_opening[0] = '\0';
     }
     if (!open) s_follow = false;
     s_review_open = open;
@@ -513,9 +519,11 @@ static void glance_keep(void) {
   else s_glance_timer = app_timer_register(GLANCE_MS, glance_timeout, NULL);
 }
 
-static bool start_screen(void) { return s_heard && !s_review_open && !s_glance; }
+// No review to show: none is open, or another deck is being opened (a press must not reach the old one).
+static bool start_screen(void) { return s_heard && (!s_review_open || s_opening[0]) && !s_glance; }
 static bool card_mode(void) {
-  return ((s_display & DISP_CARDS) || s_follow) && s_review_open && !s_card_hidden && s_card_q[0] && !s_glance;
+  return ((s_display & DISP_CARDS) || s_follow) && s_review_open && !s_opening[0] && !s_card_hidden && s_card_q[0]
+      && !s_glance;
 }
 
 static bool deck_has_kids(int n) { return n + 1 < s_deck_count && s_deck_depth[n + 1] > s_deck_depth[n]; }
@@ -1110,7 +1118,7 @@ static bool start_problem(void) {
       || s_status == ST_NO_ANSWER || s_status == ST_TAP_OFF;
 }
 
-// No review open and no deck list yet (asking the phone, starting a deck, or nothing due):
+// No review and no deck list yet (asking the phone, starting a deck, or nothing due):
 // big clock and what's happening. Any button asks for the deck list again.
 static void draw_start(GContext *ctx, int w, int h, bool big) {
   draw_big_clock(ctx, w, big);
