@@ -84,7 +84,10 @@ void send_now(int input) {
   if (app_message_outbox_begin(&it) != APP_MSG_OK) { send_failed(input); return; }
   if (input >= START_DECK_BASE) dict_write_int32(it, MESSAGE_KEY_START_DECK, input - START_DECK_BASE);
   else if (input >= 0) dict_write_int32(it, MESSAGE_KEY_INPUT, input);
-  else dict_write_int32(it, MESSAGE_KEY_STATUS, 0);  // "hello": asks the phone for labels
+  else {  // "hello": asks the phone for labels, and tells it how much room a card has (see picture.c)
+    GSize s = layer_get_bounds(window_get_root_layer(window_stack_get_top_window())).size;
+    dict_write_int32(it, MESSAGE_KEY_STATUS, (s.w - CARD_EDGES) * 1000 + s.h - CARD_TOP - 2 - CARD_BOTTOM);
+  }
   if (input >= 0) app.last_sent = input;
   if (app_message_outbox_send() != APP_MSG_OK) { send_failed(input); return; }
   s_sending = true;
@@ -122,7 +125,7 @@ void outbox_sent(DictionaryIterator *it, void *ctx) {
   if (s_in_flight >= 0) {
     if (s_in_flight < N_INPUTS) note_sent(s_in_flight);
     if (s_in_flight == IN_FOLLOW_ON || s_in_flight == IN_FOLLOW_OFF) s_follow_told = s_in_flight == IN_FOLLOW_ON;
-    if (app.status >= ST_NOT_ANKIDROID) app.status = ST_READY;  // a press worked, so clear old problems
+    else if (app.status >= ST_NOT_ANKIDROID) app.status = ST_READY;  // a press worked, so clear old problems
     if (s_in_flight < N_INPUTS && (app.vibes & vibe_kind(s_in_flight))) buzz(1);
   }
   s_in_flight = -1;
@@ -140,6 +143,7 @@ void inbox_received(DictionaryIterator *it, void *ctx) {
     Tuple *a = dict_find(it, MESSAGE_KEY_CARD_A), *g = dict_find(it, MESSAGE_KEY_CARD_TAG);
     strncpy(app.card_q, q->value->cstring, sizeof(app.card_q) - 1);
     app.card_a[0] = app.card_tag[0] = '\0';
+    picture_clear();
     if (a && a->type == TUPLE_CSTRING) strncpy(app.card_a, a->value->cstring, sizeof(app.card_a) - 1);
     if (g && g->type == TUPLE_CSTRING) strncpy(app.card_tag, g->value->cstring, sizeof(app.card_tag) - 1);
     s_answer_shown = app.card_a[0] != '\0';  // the phone says which side shows: keeps the grade count right
@@ -151,6 +155,8 @@ void inbox_received(DictionaryIterator *it, void *ctx) {
     if (app.display & DISP_LIGHT) light_enable_interaction();
     redraw();
   }
+  Tuple *p = dict_find(it, MESSAGE_KEY_CARD_PICTURE);  // comes with the card, and in the messages after it
+  if (p && p->type == TUPLE_BYTE_ARRAY) { picture_part(p->value->data, p->length); redraw(); }
   Tuple *t = dict_find(it, MESSAGE_KEY_VIBES);
   if (t) { app.vibes = t->value->int32; persist_write_int(PERSIST_VIBES, app.vibes); }
   t = dict_find(it, MESSAGE_KEY_VIBE_LEVEL);
@@ -172,6 +178,7 @@ void inbox_received(DictionaryIterator *it, void *ctx) {
       app.deck_list = false;
       app.decks_asked = false;
       app.card_q[0] = '\0';
+      picture_clear();
       if (app.follow_pending) {
         app.follow = true;
         app.card_hidden = false;
@@ -211,7 +218,7 @@ void inbox_received(DictionaryIterator *it, void *ctx) {
   if (t) {
     app.status = t->value->int32;
     if (app.status != ST_READY) app.dot = -1;  // the press didn't work: no dot
-    if (app.status == ST_UNLOCK || app.status == ST_NO_DECK || app.status == ST_NONE_DUE) start_failed();
+    if (app.opening[0] && app.status != ST_READY) start_failed();
   }
   for (int i = 0; i < N_INPUTS; i++) {
     t = dict_find(it, MESSAGE_KEY_LABEL0 + i);

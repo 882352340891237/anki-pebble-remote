@@ -119,6 +119,7 @@ public class ListenerService extends Service {
         if (input < 0) {
             // A "hello" without an input: the watch asks for labels and status.
             Remote.log(this, "Watch said hello");
+            Remote.setCardRoom(this, dict == null ? 0 : WatchLink.getInt(dict, WatchLink.KEY_STATUS));
             remoteOpen = true;
             TapService.checkAway();
             Remote.clearProblem();
@@ -208,18 +209,20 @@ public class ListenerService extends Service {
         worker.execute(new Runnable() {
             @Override
             public void run() {
-                Bundle card = null;
+                String[] card = null;
                 try {
-                    card = WatchLink.card(ListenerService.this);
+                    card = Pocket.glance(ListenerService.this);
                 } catch (RuntimeException e) {
                     Remote.log(ListenerService.this, "Couldn't get the card for the watch: " + e);
                 }
                 Remote.log(ListenerService.this, "Show card: " + (card == null ? "no card found" : "sent"));
-                if (card == null) {
-                    card = new Bundle();
-                    WatchLink.putInt(card, WatchLink.KEY_STATUS, TapService.NOT_FOUND);
+                if (card != null) {
+                    WatchLink.sendCard(ListenerService.this, pebblePackage, watchId, card[0], card[1], card[2]);
+                    return;
                 }
-                WatchLink.send(ListenerService.this, pebblePackage, watchId, card);
+                Bundle none = new Bundle();
+                WatchLink.putInt(none, WatchLink.KEY_STATUS, TapService.NOT_FOUND);
+                WatchLink.send(ListenerService.this, pebblePackage, watchId, none);
             }
         });
     }

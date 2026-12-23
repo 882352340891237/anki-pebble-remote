@@ -10,6 +10,9 @@ import android.os.IBinder;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import io.rebble.pebblekit2.common.SendDataCallback;
 import io.rebble.pebblekit2.common.UniversalRequestResponse;
@@ -45,6 +48,10 @@ public final class WatchLink {
     public static final int KEY_DECKS = 30;
     /** Cards left in the open deck, "new,learning,review", or "" if not known. */
     public static final int KEY_COUNTS = 31;
+    /** The card as a picture, in parts (see WatchText). */
+    public static final int KEY_CARD_PICTURE = 32;
+    /** How much of a picture goes in one message. */
+    private static final int PART = 850;
     /** Room on the watch for the deck's name above a card, in bytes. */
     private static final int TAG_TEXT = 90;
     /** The watch keeps this much of each text, in bytes. */
@@ -91,18 +98,43 @@ public final class WatchLink {
         return s;
     }
 
-    /** The message for a glance at the card, or null if no card can be found. */
-    static Bundle card(Context c) {
-        String[] text = Pocket.glance(c);
-        return text == null ? null : card(text[0], text[1], text[2]);
+    /** Counts the cards sent, so that the parts of a picture stop when there is a newer card. */
+    private static final AtomicInteger cardsSent = new AtomicInteger();
+
+    /** Sends a card: as text, or as a picture if the watch has no letters for it. Not for the main thread. */
+    static void sendCard(Context c, String pebblePackage, String watchId, String tag, String question, String answer) {
+        int id = cardsSent.incrementAndGet();
+        Bundle dict = new Bundle();
+        putText(dict, KEY_CARD_TAG, fit(WatchText.name(tag), TAG_TEXT));
+        int room = Remote.cardRoom(c);
+        String q = WatchText.plain(question), a = WatchText.plain(answer);
+        if (room == 0 || !WatchText.needed(q + a)) {
+            putText(dict, KEY_CARD_Q, fit(q));
+            putText(dict, KEY_CARD_A, fit(a));
+            send(c, pebblePackage, watchId, dict);
+            return;
+        }
+        WatchText t = WatchText.draw(question, answer, room / 1000, room % 1000, Scripts.language(c, tag));
+        // The texts only say which sides there are.
+        putText(dict, KEY_CARD_Q, "?");
+        putText(dict, KEY_CARD_A, answer.isEmpty() ? "" : "!");
+        for (int at = 0; at < t.dots.length && id == cardsSent.get(); at += PART) {
+            dict.putString(KEY_CARD_PICTURE + "_TYPE", "ByteArray");
+            dict.putByteArray(KEY_CARD_PICTURE + "_VALUE", t.part(id & 255, at, PART));
+            if (!sendAndWait(c, pebblePackage, watchId, dict)) return;
+            dict = new Bundle();
+        }
     }
 
-    static Bundle card(String tag, String question, String answer) {
-        Bundle dict = new Bundle();
-        putText(dict, KEY_CARD_TAG, fit(tag, TAG_TEXT));
-        putText(dict, KEY_CARD_Q, fit(question));
-        putText(dict, KEY_CARD_A, fit(answer));
-        return dict;
+    /** Waits until the watch has the message: parts of a picture must arrive in order. */
+    private static boolean sendAndWait(Context c, String pebblePackage, String watchId, Bundle dict) {
+        CountDownLatch done = new CountDownLatch(1);
+        send(c, pebblePackage, watchId, dict, done);
+        try {
+            return done.await(5, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            return false;
+        }
     }
 
     /** Reads an int from a received dictionary bundle, or -1. */
@@ -132,12 +164,16 @@ public final class WatchLink {
      * Fire and forget: the result only matters for logging.
      */
     public static void send(Context context, String pebblePackage, String watchId, Bundle dict) {
+        send(context, pebblePackage, watchId, dict, null);
+    }
+
+    private static void send(Context context, String pebblePackage, String watchId, Bundle dict, CountDownLatch done) {
         Bundle request = new Bundle();
         request.putString("ACTION", "SEND_DATA_TO_WATCH");
         request.putString("WATCHAPP_UUID", APP_UUID);
         request.putBundle("DATA_DICTIONARY", dict);
         if (watchId != null) request.putStringArray("WATCHES_ID", new String[] {watchId});
-        request(context, pebblePackage, request);
+        request(context, pebblePackage, request, done);
     }
 
     /** Asks the Pebble app to open the remote on the watch (does nothing if it is already open). */
@@ -156,10 +192,10 @@ public final class WatchLink {
         Bundle request = new Bundle();
         request.putString("ACTION", action);
         request.putString("WATCHAPP_UUID", APP_UUID);
-        request(context, apps.get(0), request);  // the first Pebble app is enough
+        request(context, apps.get(0), request, null);  // the first Pebble app is enough
     }
 
-    private static void request(Context context, String pebblePackage, final Bundle request) {
+    private static void request(Context context, String pebblePackage, final Bundle request, final CountDownLatch done) {
         final Context c = context.getApplicationContext();
 
         Intent intent = new Intent(SEND_DATA).setPackage(pebblePackage);
@@ -172,6 +208,7 @@ public final class WatchLink {
                             new SendDataCallback.Stub() {
                                 @Override
                                 public void onResult(Bundle bundle) {
+                                    if (done != null) done.countDown();
                                     unbind(c, self);
                                 }
                             });

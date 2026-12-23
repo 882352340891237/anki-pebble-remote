@@ -260,30 +260,49 @@ Helper 0.20.0, watch app 0.20.0.
 
 ## 0.20.1 (not released yet)
 
-Watch app and helper: a review of the whole project for bugs, unclear words and leftovers.
+A review of the whole project for bugs, unclear words and leftovers. Install the watch app and the helper together.
 
-- Watch: notes such as "Unlock the phone to start" no longer get cut off on the older, smaller Pebbles. They use shorter words there.
-- Watch: while a deck opens, its own name shows. It was the name of the deck selected first.
-- Watch: picking another deck during a review shows that it's opening, not the old deck's buttons and card.
-- Watch: a quick press right after a review opens no longer stops the cards from showing, and a card switched off stays off.
-- Watch: closing the remote for a few minutes no longer adds to the time spent.
-- With "always show each card" on, the first card shows when a deck is started with the phone locked.
-- Watch: if a picked deck doesn't open, the deck list comes back with the reason.
-- Watch: a wrist flick no longer grades a card while the deck list is showing.
-- Watch: with "always show each card" on, holding a finger hides the card the first time (it took two), and the line at the bottom says "on" while the card shows.
-- Watch: a note in the card view takes the place of the bottom line instead of covering half of it. The dot is grey, not red, while waiting for the phone.
-- Watch: changing to a deck with a similar number of cards left no longer counts as cards done in the time to go.
-- "Check pocket mode" is now "Can't do that while locked". With the phone locked, Undo with nothing to undo says so instead of showing as a fault.
-- Reading aloud knows nearly every language by the deck's name, not just 28. Name the deck after it, such as "Swahili".
-- Reading aloud mixes up the languages of short cards much less in French, Italian, German, Dutch and similar decks. It used only an English word list, which also has "la", "chat" and "table" in it. It now also goes by how typical the letters are of each language, and compares the two sides.
-- Reading aloud no longer needs one side of the cards to be English. Set "My language" on the helper's page, and a deck such as "Polish" is split between Polish and your language. With English set, cards are read as before.
-- Helper: "Reset all to defaults" also resets how brackets are read straight away, not only after a restart.
-- Watch: nothing overlaps any more on the smaller Pebbles or with wide times such as 22:48.
-- Helper: the voice test tries the languages of your own decks, not always Spanish.
-- Helper: "Red flag" can no longer press AnkiDroid's "Redo" instead.
-- Helper: clearer settings page. The privacy text says exactly when AnkiDroid's screen is looked at and where card text goes.
-- Helper: the log no longer loses lines.
-- README about half as long, with each thing said once.
+New:
+- **Any alphabet on the watch.** Cards in Japanese, Chinese, Korean, Russian, Greek, Arabic, Hebrew, Hindi, Thai, Vietnamese and others showed as empty boxes, because the watch's fonts only have Latin letters. The phone now draws such cards for the watch. Signs such as ×, ← and ✓ show too, and deck names are spelled out in Latin letters (Android 10 or later).
+- **"My language".** One side of the cards no longer has to be English: a deck such as "Polish" is split between Polish and your own language. English is the default.
+- **Nearly every language** is known by the deck's name, not just 28. Name the deck after it, such as "Swahili".
+
+Reading aloud:
+- Far fewer mix-ups on short cards in French, Italian, German, Dutch and similar decks, and on cards with an example sentence under the meaning.
+- Russian, Arabic and Hebrew words with accents or vowel marks are read in one piece. Japanese readings in brackets aren't said a second time.
+- More signs become words: ≥, <, ↑, ♯, units such as mg/kg, and sums, limits and integrals in formulas. Pronunciation between slashes is left out.
+- Minus is said: an answer of "-2" was read as "2". Maths such as "y = mx + b" no longer gets a Spanish voice.
+- Hint links that aren't open yet, and tags such as #Course::Week1, are left out.
+- It stops when the phone rings. Replay reads the card again.
+- A side with only a sign or a gap on it no longer stops the card from being read, and very long cards are read as far as Android allows.
+- It uses your phone's own kind of a language, such as Austrian German.
+- "My shorthand" also works with emoji.
+
+Picking a deck on the watch:
+- While a deck opens, its own name shows, also during another review. If it doesn't open, the list comes back with the reason.
+- The selection no longer jumps back when a fresh list arrives, and the list no longer comes back over a deck picked quickly.
+- A wrist flick no longer grades a card behind the list.
+
+The card on the watch:
+- With "always show each card" on, the first card shows after a locked start, and holding a finger hides the card the first time.
+- A quick press right after a review opens no longer stops the cards from showing, and a card switched off stays off.
+- Formulas show with signs, such as "x²" and "1/3", not written out in words.
+- Holding a finger works even if no tap or swipe does anything.
+- A note about a failed press stays when the card starts or stops showing.
+
+The rest of the watch app:
+- Nothing overlaps or gets cut off any more on the smaller Pebbles, at wide times such as 22:48, or with thousands of cards left.
+- The lines between question, answer and header show on black and white Pebbles, and so do decks that can't start while the phone is locked.
+- Time spent leaves out the minutes that the remote was closed. Time to go no longer counts a change of deck as cards done.
+- "Check pocket mode" is now "Can't do that while locked". The dot is grey, not red, while waiting for the phone or with nothing to undo.
+
+The phone app and Android Auto:
+- "Red flag" can no longer press AnkiDroid's "Redo" instead.
+- The voice test tries the languages of your own decks, not always Spanish.
+- "Reset all to defaults" also resets how brackets are read straight away.
+- A clearer settings page. The privacy text says exactly when AnkiDroid's screen is looked at and where card text goes.
+- The log no longer loses lines.
+- Android Auto shows long Japanese, Chinese and Thai sentences as big as other text, and "All done" when the cards run out.
 
 ## 0.21.0 (not released yet)
 

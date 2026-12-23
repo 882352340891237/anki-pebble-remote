@@ -53,6 +53,14 @@ final class Start {
             this.name = name;
             this.due = due;
         }
+
+        private String onWatch;
+
+        /** Its name in the watch's list. Kept, because spelling out other alphabets is slow. */
+        String onWatch() {
+            if (onWatch == null) onWatch = WatchText.name(DeckTree.shortName(name)).replaceAll("\\s+", " ");
+            return onWatch;
+        }
     }
 
     // ------------------------------------------------------------------ settings
@@ -280,7 +288,7 @@ final class Start {
             StringBuilder b = new StringBuilder();
             for (Deck d : decks) {
                 b.append(d == first ? "*" : "").append(grey.contains(d) ? "g" : "").append(depth(d.name)).append('\t')
-                        .append(WatchLink.fit(DeckTree.shortName(d.name).replaceAll("\\s+", " "), most))
+                        .append(WatchLink.fit(d.onWatch(), most))
                         .append('\t').append(d.due).append('\n');
             }
             all = b.toString();

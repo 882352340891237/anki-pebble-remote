@@ -72,6 +72,8 @@ public class WordingTest {
         check(en, "<span style=\"display:none\">secret</span>Shown &amp; read", "a = b", "en:Shown and read", "en:a is b");
         check(en, "<img src=\"x.png\">", "Everest", "null", "en:Everest");
         check(en, "Q", "Answer<hr>A long note", "en:Q", "en:Answer");
+        check(en, "=", "equals", "null", "en:equals");
+        check(en, "<span class=\"cloze\">[...]</span>", "x", "en:blank", "en:x");
         // Notes and hints in brackets are read in English, and only with the question.
         check(es, "sofa (no S)", "diván (nm)", "en:sofa|p:150|en:no letter S", "es:el diván");
         check(es, "sofa (not sofá)", "diván (nm)", "en:sofa|p:150|en:not|es:sofá", "es:el diván");
@@ -134,6 +136,31 @@ public class WordingTest {
         check(es, "(noun) table (long) desk (x)", "mesa (nf)", "en:noun|p:150|en:table|p:150|en:long|p:150|en:desk|p:150|en:x", "es:la mesa");
         check(es, "ilustre", ")famous(, great ()", "es:ilustre", "en:famous, great");
         check(en, "WOTD", "(remark(", "en:word of the day", "en:remark");
+        // Vocabulary cards as shared decks have them
+        check("French", "maison", "house<br>La maison est grande.", "fr:maison", "en:house|p:350|fr:La maison est grande.");
+        check("Italian", "Come stai?", "How are you?", "it:Come stai?", "en:How are you?");
+        check("Russian", "соба\u0301ка", "dog", "ru:соба\u0301ка", "en:dog");
+        check("Japanese", "食[た]べる", "to eat", "ja:食べる", "en:to eat");
+        check("Mandarin", "你好", "nǐ hǎo<br>hello", "zh:你好", "zh:nǐ hǎo|p:350|en:hello");
+        // Signs and units
+        check(en, "BP ≥ 140", "enoxaparin 1 mg/kg", "en:BP at least 140", "en:enoxaparin 1 mg per kg");
+        check(en, "How tall?", "> 1000 m", "en:How tall?", "en:more than 1000 m");
+        check(en, "\\(\\int_0^1 x\\,dx\\)", "↑ K+", "en:the integral from 0 to 1 of x dx", "en:increased K+");
+        check(en, "ubiquitous /juːˈbɪkwɪtəs/", "everywhere", "en:ubiquitous", "en:everywhere");
+        // Maths, and parts of a card that aren't for reading
+        check("Maths", "-5 + 3 = ?", "-2", "en:minus 5 plus 3 is?", "en:minus 2");
+        check("Maths", "y = mx + b", "\u221a2", "en:y is mx plus b", "en:the square root of 2");
+        check("Maths", "How many days?", "10 - 20 days", "en:How many days?", "en:10, 20 days");
+        check(es, "It is -2", "es -2 grados", "en:It is minus 2", "es:es menos 2 grados");
+        check("Maths", "\\(\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}\\)", "[latex]F = ma[/latex]",
+                "en:minus b plus or minus the square root of b squared minus 4ac over 2a", "en:F equals ma");
+        check(en, "Name it<a class=hint href=\"#\">Show Hint</a> #Bio::Week1", "Mitosis", "en:Name it", "en:Mitosis");
+        String[] f = Wording.plain("\\(x^2 \\leq \\frac{1}{3}\\)", "10<sup>8</sup>", Collections.<String>emptySet());
+        if (!f[0].equals("x\u00b2 \u2264 1/3") || !f[1].equals("10^8")) {
+            bad++;
+            System.out.println("FAILED signs: " + f[0] + " >> " + f[1]);
+        }
+        check("Japanese", "\u7d42\u6226", "1945\u5e74", "ja:\u7d42\u6226", "ja:1945\u5e74");
         // Plain text for the watch
         String[] t = Wording.plain("The <b>sky</b> is " + gap + "[...]" + end + "<br><img src='a.png'>",
                 "The <b>sky</b> is " + gap + "blue" + end, Collections.<String>emptySet());

@@ -115,6 +115,16 @@ static void draw_banner(GContext *ctx, int w, int h) {
                      GTextAlignmentCenter, NULL);
 }
 
+static int left_counts_width(GFont f, int gap) {
+  int total = 2 * gap;
+  for (int i = 0; i < 3; i++) {
+    char num[8];
+    snprintf(num, sizeof(num), "%d", app.left[i]);
+    total += text_size(num, f, 200).w;
+  }
+  return total;
+}
+
 // What's left, AnkiDroid style: "12 3 45" in blue, red and green, starting at x = left (or, with
 // left < 0, ending at x = -left). Returns the width (0 if unknown, and then draws nothing).
 static int draw_left_counts(GContext *ctx, int left, int y, GFont f, int gap) {
@@ -163,7 +173,7 @@ static void draw_header(GContext *ctx, int w, const char *tag) {
   graphics_context_set_text_color(ctx, GColorLightGray);
   graphics_draw_text(ctx, tag, fonts_get_system_font(FONT_KEY_GOTHIC_14), GRect(56, 1, w - 62, 18),
                      GTextOverflowModeTrailingEllipsis, GTextAlignmentRight, NULL);
-  graphics_context_set_stroke_color(ctx, GColorDarkGray);
+  graphics_context_set_stroke_color(ctx, LINE_COLOR);
   graphics_draw_line(ctx, GPoint(4, 22), GPoint(w - 5, 22));
 }
 
@@ -218,7 +228,7 @@ static int draw_how(GContext *ctx, int x, int y, int w, const char *how, GColor 
 
 static void draw_footer(GContext *ctx, int w, int h, const char *how, GColor c) {
   if (!how[0]) return;
-  graphics_context_set_stroke_color(ctx, GColorDarkGray);
+  graphics_context_set_stroke_color(ctx, LINE_COLOR);
   graphics_draw_line(ctx, GPoint(4, h - 20), GPoint(w - 5, h - 20));
   draw_how(ctx, -1, h - 19, w, how, c, NULL, c, false);
 }
@@ -236,8 +246,6 @@ static bool latin1_only(const char *t) {
 // Bitham only has Latin-1 letters, so other cards start at Gothic 28.
 // Bitham 30 has no light weight, so at that size both are bold (the answer still in green).
 #define CARD_TIERS 5
-#define CARD_EDGES 16  // left margin, and room on the right for the button marks
-
 #define CARD_BITHAM 2  // tiers below this use Bitham
 
 static const char *const CARD_Q_FONTS[CARD_TIERS] = { FONT_KEY_BITHAM_42_BOLD, FONT_KEY_BITHAM_30_BLACK,
@@ -345,26 +353,30 @@ static void draw_glance(GContext *ctx, int w, int h) {
   graphics_fill_rect(ctx, GRect(0, 0, w, h), 0, GCornerNone);
 
   // Card text first (it scrolls under the header and footer), then the header and footer on top.
-  int top = 24, foot = app.touch ? 20 : 0, tw = w - CARD_EDGES, view = h - top - foot;  // the hints are all about touch
+  int top = CARD_TOP, foot = app.touch ? 20 : 0, tw = w - CARD_EDGES, view = h - top - foot;  // the hints are all about touch
   // Short cards get big text: take the biggest size at which the whole card fits without
   // scrolling. Long cards fall back to the smallest, Gothic 24, and scroll.
   GFont f_q = NULL, f_a = NULL;
   GSize qs = GSize(0, 0), as = GSize(0, 0);
   int total = 0;
-  card_fit(0, CARD_TIERS - 2, tw, view, &f_q, &f_a, &qs, &as, &total);  // smallest Gothic 24; longer cards scroll
+  if (!app.picture_h) card_fit(0, CARD_TIERS - 2, tw, view, &f_q, &f_a, &qs, &as, &total);  // smallest Gothic 24; longer cards scroll
   app.glance_max = total > view ? total - view : 0;
   if (app.glance_y > app.glance_max) app.glance_y = app.glance_max;
-  int y = top - app.glance_y;
-  graphics_context_set_text_color(ctx, GColorWhite);
-  graphics_draw_text(ctx, app.card_q, f_q, GRect(6, y, tw, qs.h + 6), GTextOverflowModeWordWrap,
-                     GTextAlignmentLeft, NULL);
-  if (app.card_a[0]) {
-    y += qs.h + 8;
-    graphics_context_set_stroke_color(ctx, GColorDarkGray);
-    graphics_draw_line(ctx, GPoint(4, y), GPoint(w - 5, y));
-    graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE(GColorMintGreen, GColorWhite));
-    graphics_draw_text(ctx, app.card_a, f_a, GRect(6, y + 2, tw, as.h + 6), GTextOverflowModeWordWrap,
+  if (app.picture_h) {
+    picture_draw(ctx, 6, top + 2);
+  } else {
+    int y = top - app.glance_y;
+    graphics_context_set_text_color(ctx, GColorWhite);
+    graphics_draw_text(ctx, app.card_q, f_q, GRect(6, y, tw, qs.h + 6), GTextOverflowModeWordWrap,
                        GTextAlignmentLeft, NULL);
+    if (app.card_a[0]) {
+      y += qs.h + 8;
+      graphics_context_set_stroke_color(ctx, LINE_COLOR);
+      graphics_draw_line(ctx, GPoint(4, y), GPoint(w - 5, y));
+      graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE(GColorMintGreen, GColorWhite));
+      graphics_draw_text(ctx, app.card_a, f_a, GRect(6, y + 2, tw, as.h + 6), GTextOverflowModeWordWrap,
+                         GTextAlignmentLeft, NULL);
+    }
   }
 
   graphics_context_set_fill_color(ctx, GColorBlack);
@@ -402,7 +414,7 @@ static void draw_start(GContext *ctx, int w, int h, bool big) {
     int ss = (int)(time(NULL) - app.session_start);
     if (app.cards > 0 && ss > 0) {
       static char line1[40], line2[32];
-      int mins = (ss + 30) / 60;
+      int mins = ss < 90 ? 1 : (ss + 30) / 60;
       snprintf(line1, sizeof(line1), "%d card%s in %d min", app.cards, app.cards == 1 ? "" : "s", mins);
       snprintf(line2, sizeof(line2), "%d s per card", ss / app.cards);
       int y = h - (big ? 64 : 54);
@@ -432,6 +444,8 @@ static void draw_start(GContext *ctx, int w, int h, bool big) {
 // Deck list, a collapsed tree: Up/Down choose, Select opens a parent (and starts it once open)
 // or starts a deck, Back closes the open parent. Grey decks can't start now (phone locked and the
 // deck isn't read aloud); grey parents still open.
+#define GREY_DECK PBL_IF_COLOR_ELSE(GColorDarkGray, GColorWhite)
+
 static bool all_grey(void) {
   for (int i = 0; i < app.deck_count; i++) if (!app.decks[i].grey) return false;
   return app.deck_count > 0;
@@ -460,7 +474,7 @@ static void draw_decks(GContext *ctx, int w, int h) {
     }
     int x = 6 + 12 * (app.decks[n].depth > 4 ? 4 : app.decks[n].depth);
     GColor ink = on ? PBL_IF_COLOR_ELSE(GColorWhite, GColorBlack) : GColorWhite;
-    if (app.decks[n].grey) ink = on ? PBL_IF_COLOR_ELSE(GColorLightGray, GColorDarkGray) : GColorDarkGray;
+    if (app.decks[n].grey) ink = on ? PBL_IF_COLOR_ELSE(GColorLightGray, GColorBlack) : GREY_DECK;
     if (deck_has_kids(n)) {  // > closed, v open
       int cy = y + row / 2;
       graphics_context_set_stroke_color(ctx, ink);
@@ -481,13 +495,15 @@ static void draw_decks(GContext *ctx, int w, int h) {
       snprintf(due, sizeof(due), "%d", app.decks[n].due);
       GFont fd = fonts_get_system_font(FONT_KEY_GOTHIC_18);
       int dw = text_size(due, fd, 100).w;
-      graphics_context_set_text_color(ctx, on ? ink : app.decks[n].grey ? GColorDarkGray : GColorLightGray);
+      graphics_context_set_text_color(ctx, on ? ink : app.decks[n].grey ? GREY_DECK : GColorLightGray);
       graphics_draw_text(ctx, due, fd, GRect(w - 8 - dw - 2, y + 3, dw + 4, row), GTextOverflowModeFill,
                          GTextAlignmentRight, NULL);
       right = w - 8 - dw - 8;
     }
     graphics_context_set_text_color(ctx, ink);
-    graphics_draw_text(ctx, app.decks[n].name, f, GRect(x, y - 2, right - x, row), GTextOverflowModeTrailingEllipsis,
+    // Black and white watches have no grey that shows: thinner letters there.
+    GFont fn = PBL_IF_COLOR_ELSE(f, app.decks[n].grey ? fonts_get_system_font(FONT_KEY_GOTHIC_24) : f);
+    graphics_draw_text(ctx, app.decks[n].name, fn, GRect(x, y - 2, right - x, row), GTextOverflowModeTrailingEllipsis,
                        GTextAlignmentLeft, NULL);
   }
   int n = app.deck_sel;
@@ -504,7 +520,7 @@ static void draw_card_footer(GContext *ctx, int w, int h) {
   bool hold = app.touch && (app.display & DISP_HOLD_KEEP);
   int m = minutes_to_go();
   if (!hold && m < 0) return;
-  graphics_context_set_stroke_color(ctx, GColorDarkGray);
+  graphics_context_set_stroke_color(ctx, LINE_COLOR);
   graphics_draw_line(ctx, GPoint(4, h - 20), GPoint(w - 5, h - 20));
   const char *how = "Hold>toggle card ";
   GColor on = PBL_IF_COLOR_ELSE(GColorGreen, GColorWhite);
@@ -542,7 +558,12 @@ static void draw_card_mode(GContext *ctx, int w, int h, bool footer) {
   draw_button_marks(ctx, w, h, true);
   draw_dot(ctx);
   int tw = w - CARD_EDGES;
-  int top = 24, view = h - top - 22;
+  if (app.picture_h) {
+    picture_draw(ctx, 6, CARD_TOP + 2);
+    if (footer) draw_card_footer(ctx, w, h);
+    return;
+  }
+  int top = CARD_TOP, view = h - top - CARD_BOTTOM;
   GFont fq = NULL, fa = NULL;
   GSize qs = GSize(0, 0), as = GSize(0, 0);
   int total = 0;
@@ -552,7 +573,7 @@ static void draw_card_mode(GContext *ctx, int w, int h, bool footer) {
   if (app.card_a[0]) {
     int y = top + qs.h + 7;  // clear of the tails of g, p and y
     if (y < top + view - 20) {
-      graphics_context_set_stroke_color(ctx, GColorDarkGray);
+      graphics_context_set_stroke_color(ctx, LINE_COLOR);
       graphics_draw_line(ctx, GPoint(4, y), GPoint(tw + 6, y));
       graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE(GColorMintGreen, GColorWhite));
       graphics_draw_text(ctx, app.card_a, fa, GRect(6, y + 2, tw, top + view - y - 2), GTextOverflowModeTrailingEllipsis,
@@ -665,8 +686,16 @@ static void canvas_draw(GContext *ctx, int w, int h) {
   int y = h * 22 / 100;
   // What's left in the deck, AnkiDroid's colours; nothing if the phone hasn't said.
   if (app.left_known) {
+    // Thousands of cards need smaller numbers to stay clear of the first button's labels.
+    static char hold[LABEL_LEN + 6];
+    snprintf(hold, sizeof(hold), "hold %s", app.labels[IN_HOLD_UP]);
+    int click_w = text_size(app.labels[IN_UP], f_click, w).w, hold_w = app.labels[IN_HOLD_UP][0] ? text_size(hold, f_hold, w).w : 0;
+    int room = w - 10 - (click_w > hold_w ? click_w : hold_w) - 6 - 4;
     GFont f_left = fonts_get_system_font(big ? FONT_KEY_LECO_20_BOLD_NUMBERS : FONT_KEY_GOTHIC_18_BOLD);
-    draw_left_counts(ctx, 6, y + (big ? 6 : 4), f_left, big ? 10 : 7);
+    int gap = big ? 10 : 7, down = big ? 6 : 4;
+    if (big && left_counts_width(f_left, gap) > room) { f_left = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD); gap = 7; }
+    if (left_counts_width(f_left, gap) > room) { f_left = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD); gap = 4; down += 3; }
+    draw_left_counts(ctx, 6, y + down, f_left, gap);
     graphics_context_set_text_color(ctx, GColorLightGray);
     graphics_draw_text(ctx, "cards left", f_small, GRect(7, y + (big ? 30 : 22), lw, 16), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
   }
@@ -683,11 +712,13 @@ static void canvas_draw(GContext *ctx, int w, int h) {
     graphics_draw_text(ctx, "min to go", f_small, GRect(7, y + (big ? 20 : 18), lw, 16), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
   }
 
-  // Swipe legend along the bottom (touch watches only); a status pill takes its place.
-  if (app.touch && app.status == ST_READY) {
+  // Swipe legend along the bottom (touch watches only), if swipes do anything; a status pill takes its place.
+  bool swipes = app.scroll == SCROLL_SWIPE;
+  for (int i = IN_SWIPE_LEFT; i <= IN_SWIPE_DOWN; i++) if (app.labels[i][0]) swipes = true;
+  if (app.touch && swipes && app.status == ST_READY) {
     int lh = 18, ly = h - lh - 2, cw = w / 4;
     static const int order[4] = { IN_SWIPE_LEFT, IN_SWIPE_RIGHT, IN_SWIPE_UP, IN_SWIPE_DOWN };
-    graphics_context_set_stroke_color(ctx, GColorDarkGray);
+    graphics_context_set_stroke_color(ctx, LINE_COLOR);
     graphics_draw_line(ctx, GPoint(4, ly - 2), GPoint(w - 5, ly - 2));
     for (int i = 0; i < 4; i++) {
       int in = order[i];

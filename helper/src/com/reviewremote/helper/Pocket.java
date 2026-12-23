@@ -148,6 +148,7 @@ final class Pocket {
         instance.main.removeCallbacks(instance.lookNow);
         instance.main.removeCallbacks(instance.voiceOff);
         instance.main.removeCallbacks(instance.afterSound);
+        instance.main.removeCallbacks(instance.hushForCall);
         instance.stopVoice();
         if (instance.explainer != null) instance.explainer.shutdown();
         try {
@@ -538,6 +539,9 @@ final class Pocket {
     /** The action the watch just did on AnkiDroid's screen, to say before the next card. */
     private volatile String doneOnScreen;
     private volatile long doneAt;
+    private volatile long lookDue;
+    /** Show answer was pressed after a grade whose next question hasn't been read yet. */
+    private volatile boolean flippedNext;
 
     /** A watch press worked on AnkiDroid's screen. */
     static void pressed(String action) {
@@ -550,9 +554,6 @@ final class Pocket {
         p.doneOnScreen = action;
         p.doneAt = SystemClock.elapsedRealtime();
     }
-    private volatile long lookDue;
-    /** Show answer was pressed after a grade whose next question hasn't been read yet. */
-    private volatile boolean flippedNext;
 
     /** AnkiDroid's screen changed: check soon whether there is something new to read. */
     static void look() {
@@ -734,7 +735,7 @@ final class Pocket {
 
     /** Sends a card to the watch and to Android Auto, where every card is shown there. */
     private synchronized void show(final Card c, final boolean answer) {
-        String key = c == null ? "none" : c.note + ":" + c.ord + ":" + answer;
+        final String key = c == null ? "none" : c.note + ":" + c.ord + ":" + answer;
         final boolean watch = ListenerService.remoteOpen && Inputs.cardsOnWatch(context) && !key.equals(shown);
         final boolean car = Inputs.car(context) != CarDisplay.OFF && !key.equals(shownInCar);
         if (!watch && !car) return;
@@ -747,9 +748,9 @@ final class Pocket {
                     String[] t = c == null ? new String[] {"", "No more cards for now.", ""} : Scripts.plain(context, c);
                     if (t == null) return;
                     if (car) CarDisplay.show(context, DeckTree.shortName(t[0]), t[1], answer ? t[2] : "");
-                    if (!watch) return;
+                    if (!watch || !key.equals(shown)) return;  // the next card is up already
                     for (String p : WatchLink.pebbleApps(context)) {
-                        WatchLink.send(context, p, null, WatchLink.card(t[0], t[1], answer ? t[2] : ""));
+                        WatchLink.sendCard(context, p, null, t[0], t[1], answer ? t[2] : "");
                     }
                 } catch (RuntimeException e) {
                     log("couldn't show the card: " + e);
@@ -1058,13 +1059,15 @@ final class Pocket {
             boolean stress = kind.endsWith("+");
             if (stress) kind = kind.substring(0, kind.length() - 1);
             stress(stress);
+            // Android refuses longer texts altogether.
+            text = text.substring(0, Math.min(text.length(), TextToSpeech.getMaxSpeechInputLength()));
             if (kind.equals("mi") && !language(tts, kind)) {
                 // No voice for it: a Spanish one has nearly the same vowels.
                 kind = "es";
                 text = likeSpanish(text);
             }
             if (!language(tts, kind)) {
-                log("no " + new Locale(kind).getDisplayLanguage(Locale.ENGLISH) + " voice on this phone, so the user's own language");
+                log("no " + new Locale(kind).getDisplayLanguage(Locale.ENGLISH) + " voice on this phone, so the one for your own language is used");
                 if (!language(tts, Inputs.home(context))) language(tts, "en");
             }
             if (tts.speak(text, TextToSpeech.QUEUE_ADD, new Bundle(), id) == TextToSpeech.ERROR && !restarted) {
@@ -1213,7 +1216,8 @@ final class Pocket {
             tries = own.getLanguage().equals("en") ? new Locale[] {own, Locale.UK, Locale.US}
                     : new Locale[] {Locale.UK, Locale.US};
         } else {
-            tries = new Locale[] {new Locale(kind)};
+            Locale own = Locale.getDefault();  // Austrian German before German, on an Austrian phone
+            tries = new Locale[] {own.getLanguage().equals(new Locale(kind).getLanguage()) ? own : new Locale(kind), new Locale(kind)};
         }
         for (Locale l : tries) if (tts.setLanguage(l) >= TextToSpeech.LANG_AVAILABLE) return true;
         return false;
@@ -1264,12 +1268,29 @@ final class Pocket {
                     public void onAudioFocusChange(int change) {
                         // Another app started playing for good, so ask again next time.
                         if (change == AudioManager.AUDIOFOCUS_LOSS) focusLost = true;
+                        if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) main.postDelayed(hushForCall, 300);
                     }
                 }).build();
         if (am.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_FAILED) return true;
         focus = null;
         return false;
     }
+
+    /** The phone rings while a card is read: stops. Other short sounds don't stop it. */
+    private final Runnable hushForCall = new Runnable() {
+        @Override
+        public void run() {
+            synchronized (Pocket.this) {
+                AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+                if (am.getMode() == AudioManager.MODE_NORMAL) return;
+                log("quiet during a call");
+                later = null;
+                waiting = null;
+                if (tts != null) tts.stop();
+                letCool();
+            }
+        }
+    };
 
     private void dropFocus() {
         if (focus == null) return;

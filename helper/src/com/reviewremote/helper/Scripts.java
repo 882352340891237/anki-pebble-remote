@@ -92,12 +92,13 @@ final class Scripts {
     /** Uses and keeps whether empty brackets are put in words. */
     static synchronized void emptyBrackets(Context c, boolean on) {
         Inputs.setEmptyBrackets(c, on);
-        wording(c).emptyBrackets = on ? Wording.DISSIMILAR : "";
+        wording = null;
         recent.clear();
     }
 
     /** Puts every setting back, those that the wording uses included. */
     static synchronized void reset(Context c) {
+        if (!Inputs.home(c).equals("en")) prefs(c).edit().clear().apply();
         Inputs.resetAll(c);
         wording = null;
         recent.clear();
@@ -105,6 +106,8 @@ final class Scripts {
 
     /** Uses and keeps the language the user knows. */
     static synchronized void home(Context c, String code) {
+        // What it has learnt about each kind of card is in terms of the old language.
+        if (!Inputs.home(c).equals(code)) prefs(c).edit().clear().apply();
         Inputs.setHome(c, code);
         wording = null;
         recent.clear();
