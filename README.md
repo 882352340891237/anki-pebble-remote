@@ -156,7 +156,7 @@ Android warns that accessibility apps get "full control", because in general the
 
 - Button presses need AnkiDroid's review screen in front. With the screen off, only decks that are read aloud can be reviewed, and flags, marks and whole-note actions aren't available.
 - Undo, bury, suspend, mark and flags are looked for on AnkiDroid's top bar, then in its ⋮ menu. Menus differ between AnkiDroid versions, so these are less certain than the grades. Showing Undo on the top bar is quicker.
-- Deck names on the watch use its own fonts, which only have Latin letters. In other alphabets, such as Japanese or Russian, they show as empty boxes. The cards themselves are fine.
+- Deck names in other alphabets, such as Greek or Russian, are spelled out in Latin letters on the watch, because its own fonts have no others. Japanese ones come out as if they were Chinese. On Android 9 and older they show as empty boxes. The cards themselves are fine.
 - The Android Auto display hasn't been tried in a real car. It and some newer details have only been tested on a computer. Tested on the author's watch and phone: grades, undo, opening by itself, starting from the watch, reviewing with the screen off, and showing the card for a moment.
 - The older Pebbles have no touch screen, so there a long card can't be scrolled on the watch.
 - With the screen off, the last grade is held back so that it can be undone. The cards left follow when you flip the next card.

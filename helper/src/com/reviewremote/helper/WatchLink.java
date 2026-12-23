@@ -105,11 +105,12 @@ public final class WatchLink {
     static void sendCard(Context c, String pebblePackage, String watchId, String tag, String question, String answer) {
         int id = cardsSent.incrementAndGet();
         Bundle dict = new Bundle();
-        putText(dict, KEY_CARD_TAG, fit(tag, TAG_TEXT));
+        putText(dict, KEY_CARD_TAG, fit(WatchText.name(tag), TAG_TEXT));
         int room = Remote.cardRoom(c);
-        if (room == 0 || !WatchText.needed(question + answer)) {
-            putText(dict, KEY_CARD_Q, fit(question));
-            putText(dict, KEY_CARD_A, fit(answer));
+        String q = WatchText.plain(question), a = WatchText.plain(answer);
+        if (room == 0 || !WatchText.needed(q + a)) {
+            putText(dict, KEY_CARD_Q, fit(q));
+            putText(dict, KEY_CARD_A, fit(a));
             send(c, pebblePackage, watchId, dict);
             return;
         }
