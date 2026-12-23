@@ -72,6 +72,8 @@ public class WordingTest {
         check(en, "<span style=\"display:none\">secret</span>Shown &amp; read", "a = b", "en:Shown and read", "en:a is b");
         check(en, "<img src=\"x.png\">", "Everest", "null", "en:Everest");
         check(en, "Q", "Answer<hr>A long note", "en:Q", "en:Answer");
+        check(en, "=", "equals", "null", "en:equals");
+        check(en, "<span class=\"cloze\">[...]</span>", "x", "en:blank", "en:x");
         // Notes and hints in brackets are read in English, and only with the question.
         check(es, "sofa (no S)", "diván (nm)", "en:sofa|p:150|en:no letter S", "es:el diván");
         check(es, "sofa (not sofá)", "diván (nm)", "en:sofa|p:150|en:not|es:sofá", "es:el diván");

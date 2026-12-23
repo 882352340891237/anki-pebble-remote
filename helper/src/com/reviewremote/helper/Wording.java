@@ -667,14 +667,14 @@ final class Wording {
             StringBuilder p = new StringBuilder();
             int open = 0;
             Short r = new Short();
-            for (int i = 0; i < from.length(); i++) {
-                char c = from.charAt(i);
+            for (int c, i = 0; i < from.length(); i += Character.charCount(c)) {
+                c = from.codePointAt(i);
                 if (c == '(' || c == '[') open++;
                 if ((c == ')' || c == ']') && --open < 0) r.uneven = true;
                 if (c == '*') p.append("([^()\\[\\]]{1,60}?)");
                 else if (c == ' ') p.append("\\s+");
-                else if (Character.isLetterOrDigit(c)) p.append(c);
-                else p.append("\\s*\\").append(c).append(c == '(' || c == ')' ? "+" : "").append("\\s*");
+                else if (Character.isLetterOrDigit(c)) p.appendCodePoint(c);
+                else p.append("\\s*\\").appendCodePoint(c).append(c == '(' || c == ')' ? "+" : "").append("\\s*");
             }
             if (open != 0) r.uneven = true;
             String edge = Character.isLetterOrDigit(from.charAt(0)) ? "(?<![\\p{L}\\p{N}])" : "";
@@ -902,6 +902,7 @@ final class Wording {
             at = m.end();
         }
         words(at == 0 ? text : text.substring(at), lang, mi, mixed, voice, start && at == 0, out);
+        if (out.isEmpty()) out.add("p:0");  // a lone sign, such as "=": nothing to say
     }
 
     /** Runs of text in another alphabet (Greek only from 3 letters: a single one is maths). */
