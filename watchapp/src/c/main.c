@@ -80,6 +80,7 @@ static char s_deck_name[48];
 static char s_decks_buf[1024];
 static char *s_deck_line[MAX_DECKS];
 static uint8_t s_deck_depth[MAX_DECKS];
+static int16_t s_deck_due[MAX_DECKS];  // cards left in the deck and its subdecks, -1 = not sent
 static bool s_deck_grey[MAX_DECKS];  // "g" before the depth: can't start now (phone locked, not read aloud)
 static bool s_deck_open[MAX_DECKS];  // the tree starts collapsed; Select opens a parent, again starts it
 static int s_deck_count, s_deck_sel, s_deck_top;
@@ -336,8 +337,19 @@ static void send_input(int input) {
   send_now(input);
 }
 
+// What was just pressed, as a dot in the grade's colour (AnkiDroid does the same), shown in the
+// card view's top line once the phone has the press, and taken away if the phone says it failed.
+static int s_dot = -1;
+static AppTimer *s_dot_timer;
+static void dot_off(void *d) { s_dot_timer = NULL; s_dot = -1; layer_mark_dirty(s_canvas); }
+
 static void outbox_sent(DictionaryIterator *it, void *ctx) {
   s_sending = false;
+  if (s_in_flight >= 0 && s_in_flight < N_INPUTS && !label_is(s_labels[s_in_flight], "Show card")) {
+    s_dot = s_in_flight;
+    if (s_dot_timer) app_timer_cancel(s_dot_timer);
+    s_dot_timer = app_timer_register(1500, dot_off, NULL);
+  }
   if (s_in_flight >= 0) {
     if (s_in_flight < N_INPUTS) note_sent(s_in_flight);
     if (s_status >= ST_NOT_ANKIDROID) s_status = ST_READY;  // a press worked, so clear old problems
@@ -374,6 +386,9 @@ static void show_decks(const char *text) {
     s_deck_grey[s_deck_count] = grey;
     s_deck_open[s_deck_count] = false;
     s_deck_depth[s_deck_count] = tab ? (uint8_t)atoi(grey ? p + 1 : p) : 0;
+    s_deck_due[s_deck_count] = -1;
+    char *tab2 = tab ? strchr(tab + 1, '\t') : NULL;  // optional third field: cards left
+    if (tab2) { *tab2 = '\0'; s_deck_due[s_deck_count] = (int16_t)atoi(tab2 + 1); }
     s_deck_line[s_deck_count++] = tab ? tab + 1 : p;
     if (!nl) break;
     p = nl + 1;
@@ -396,7 +411,7 @@ static void inbox_received(DictionaryIterator *it, void *ctx) {
     if (a && a->type == TUPLE_CSTRING) strncpy(s_card_a, a->value->cstring, sizeof(s_card_a) - 1);
     if (g && g->type == TUPLE_CSTRING) strncpy(s_card_tag, g->value->cstring, sizeof(s_card_tag) - 1);
     s_glance_y = 0;
-    if (!(((s_display & DISP_CARDS) || s_follow) && s_review_open && !s_card_hidden)) {
+    if (!s_deck_list && !(((s_display & DISP_CARDS) || s_follow) && s_review_open && !s_card_hidden)) {
       s_glance = true;  // card mode shows it anyway; otherwise it's a glance
       glance_keep();
     }
@@ -451,6 +466,7 @@ static void inbox_received(DictionaryIterator *it, void *ctx) {
   t = dict_find(it, MESSAGE_KEY_STATUS);
   if (t) {
     s_status = t->value->int32;
+    if (s_status != ST_READY) s_dot = -1;  // the press didn't work: no dot
     if (s_status == ST_UNLOCK || s_status == ST_NO_DECK || s_status == ST_NONE_DUE) {
       s_follow_pending = false;
       if (!s_review_open && s_deck_count > 0) s_deck_list = true;  // a start that failed: back to the list
@@ -557,10 +573,16 @@ static void down_click(ClickRecognizerRef r, void *c) {
   if (start_screen()) { send_input(IN_DECKS); return; }
   glance_close(); send_input(IN_DOWN);
 }
+// Back: a glance closes; the review (card or not) goes to the deck list, where the same deck
+// carries on with the review; Back at the top of the list leaves.
 static void back_click(ClickRecognizerRef r, void *c) {
   if (s_deck_list) deck_back();
   else if (s_glance) glance_close();
-  else if (card_mode()) { s_card_hidden = true; layer_mark_dirty(s_canvas); }
+  else if (s_review_open && s_heard) {
+    if (s_deck_count > 0) s_deck_list = true;  // the old list at once; the phone sends a fresh one
+    send_input(IN_DECKS);
+    layer_mark_dirty(s_canvas);
+  }
   else window_stack_pop(true);
 }
 static void hold(int input) {
@@ -1151,8 +1173,19 @@ static void draw_decks(GContext *ctx, int w, int h) {
       graphics_context_set_stroke_width(ctx, 1);
     }
     x += 12;
+    int right = w - 6;
+    if (s_deck_due[n] >= 0) {  // cards left, on the right
+      static char due[8];
+      snprintf(due, sizeof(due), "%d", s_deck_due[n]);
+      GFont fd = fonts_get_system_font(FONT_KEY_GOTHIC_18);
+      int dw = text_size(due, fd, 100).w;
+      graphics_context_set_text_color(ctx, on ? ink : s_deck_grey[n] ? GColorDarkGray : GColorLightGray);
+      graphics_draw_text(ctx, due, fd, GRect(w - 8 - dw - 2, y + 3, dw + 4, row), GTextOverflowModeFill,
+                         GTextAlignmentRight, NULL);
+      right = w - 8 - dw - 8;
+    }
     graphics_context_set_text_color(ctx, ink);
-    graphics_draw_text(ctx, s_deck_line[n], f, GRect(x, y - 2, w - x - 6, row), GTextOverflowModeTrailingEllipsis,
+    graphics_draw_text(ctx, s_deck_line[n], f, GRect(x, y - 2, right - x, row), GTextOverflowModeTrailingEllipsis,
                        GTextAlignmentLeft, NULL);
   }
   int n = s_deck_sel;
@@ -1208,6 +1241,19 @@ static void draw_card_footer(GContext *ctx, int w, int h) {
            s_follow ? PBL_IF_COLOR_ELSE(GColorGreen, GColorWhite) : GColorLightGray, s_follow);
 }
 
+// The dot for the last press, just right of the small clock.
+static void draw_dot(GContext *ctx) {
+  if (s_dot < 0 || !s_labels[s_dot][0]) return;
+  const char *l = s_labels[s_dot];
+  GColor c = PBL_IF_COLOR_ELSE(label_color(l), GColorWhite);
+#ifdef PBL_COLOR
+  if (label_is(l, "Undo") || gcolor_equal(c, GColorWhite)) c = GColorLightGray;
+#endif
+  int x = 6 + text_size(clock_text(), fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD), 80).w + 9;
+  graphics_context_set_fill_color(ctx, c);
+  graphics_fill_circle(ctx, GPoint(x, 11), 5);
+}
+
 // Review on the watch: the card fills the screen, what the buttons do as marks on the right edge.
 static void draw_card_mode(GContext *ctx, int w, int h) {
   static char tag[112];
@@ -1218,6 +1264,7 @@ static void draw_card_mode(GContext *ctx, int w, int h) {
   graphics_context_set_stroke_color(ctx, GColorDarkGray);
   graphics_draw_line(ctx, GPoint(4, 22), GPoint(w - 5, 22));
   draw_button_marks(ctx, w, h, true);
+  draw_dot(ctx);
   int tw = w - 14;
   int top = 24, view = h - top - 22;
   GFont fq = NULL, fa = NULL;
@@ -1482,6 +1529,12 @@ static void init(void) {
 #ifdef DEMO_SEL
   s_deck_sel = DEMO_SEL;
 #endif
+#endif
+#ifdef DEMO_REVIEW
+  s_heard = true; s_review_open = true; s_deck_list = false;  // a review running, decks known
+#endif
+#ifdef DEMO_DOT
+  s_dot = DEMO_DOT;
 #endif
   s_display |= DISP_HOLD_KEEP | DISP_START_KEEP;
 #ifdef DEMO_FOLLOW
