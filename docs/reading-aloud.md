@@ -41,7 +41,7 @@ These are made-up cards from a deck called "Swedish" or, for the last group, "Sc
 
 ## My shorthand
 
-For signs that only you use. In the helper, tap **My shorthand** and write one per line: what's on the card, ` = `, then what to say. A `*` stands for any text.
+For signs that only you use. In the helper, open **Reading aloud > Wording > My shorthand** and write one per line: what's on the card, ` = `, then what to say. A `*` stands for any text.
 
 ```
 WOTD = word of the day

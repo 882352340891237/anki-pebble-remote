@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material 3 colour roles, light. Android 12 and up uses the colours of the phone instead (values-v31, values-v34). -->
+<resources>
+    <color name="page">#EDEDF4</color>
+    <color name="row">#FBF8FF</color>
+    <color name="dialog">#E7E7EF</color>
+    <color name="text">#191B21</color>
+    <color name="quiet">#44464F</color>
+    <color name="primary">#415E91</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="soft">#DAE2F9</color>
+    <color name="on_soft">#3E4759</color>
+    <color name="accent">#D7E3FF</color>
+    <color name="on_accent">#284677</color>
+    <color name="third">#FAD8FD</color>
+    <color name="on_third">#573E5C</color>
+    <color name="bad">#FFDAD6</color>
+    <color name="on_bad">#93000A</color>
+    <color name="outline">#757780</color>
+</resources>

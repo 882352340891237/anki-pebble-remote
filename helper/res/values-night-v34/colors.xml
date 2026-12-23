@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material 3 colour roles straight from the phone (Android 14), dark. -->
+<resources>
+    <color name="page">@android:color/system_surface_container_dark</color>
+    <color name="row">@android:color/system_surface_bright_dark</color>
+    <color name="dialog">@android:color/system_surface_container_high_dark</color>
+    <color name="text">@android:color/system_on_surface_dark</color>
+    <color name="quiet">@android:color/system_on_surface_variant_dark</color>
+    <color name="primary">@android:color/system_primary_dark</color>
+    <color name="on_primary">@android:color/system_on_primary_dark</color>
+    <color name="soft">@android:color/system_secondary_container_dark</color>
+    <color name="on_soft">@android:color/system_on_secondary_container_dark</color>
+    <color name="accent">@android:color/system_primary_container_dark</color>
+    <color name="on_accent">@android:color/system_on_primary_container_dark</color>
+    <color name="third">@android:color/system_tertiary_container_dark</color>
+    <color name="on_third">@android:color/system_on_tertiary_container_dark</color>
+    <color name="bad">@android:color/system_error_container_dark</color>
+    <color name="on_bad">@android:color/system_on_error_container_dark</color>
+    <color name="outline">@android:color/system_outline_dark</color>
+</resources>

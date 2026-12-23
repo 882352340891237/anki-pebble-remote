@@ -24,7 +24,7 @@ You need two files, both downloaded **on your Android phone**:
 
 1. Tap the **.apk** and install it. If Android asks, allow installing apps from your browser or file manager.
 2. Tap the **.pbw** and open it with the **Pebble** app, which puts it on your watch.
-3. Open **Review Remote** on the phone and follow the **Setup** checklist until every line shows ✓. The main step is turning on **Review Remote taps** in Android's Accessibility settings (sometimes under "Installed apps" or "Downloaded apps").
+3. Open **Review Remote** on the phone and tap the box at the top until it says **Ready**. The main step is turning on **Review Remote taps** in Android's Accessibility settings (sometimes under "Installed apps" or "Downloaded apps").
 4. Start a review in AnkiDroid. The remote opens on your watch by itself.
 
 If Android says the setting is **restricted**, go to Settings > Apps > Review Remote, tap ⋮ and choose **Allow restricted settings**. Android does this for apps from outside the Play Store. It also helps to turn on **Keep screen on** in AnkiDroid's Reviewing settings.
@@ -69,7 +69,7 @@ If a press doesn't work, the watch buzzes twice and says why.
 **The card on the watch.** For a moment with Show card, for as long as you like by holding a finger, or always. Text only, as big as fits.
 
 **Reading aloud.** You choose the decks.
-- To set it up, tap **Allow access to AnkiDroid's cards** in the helper, then **Choose decks**. **Test voice and check setup** says what's missing.
+- To set it up, open **Reading aloud** in the helper, tap **Access needed**, then choose your **Decks**. **Test the voice and setup** says what's missing.
 - Card shorthand is turned into words first: see [below](#from-shorthand-to-speech).
 - It can say what each press did, and it plays near-silence first so that cars and Bluetooth speakers don't cut off the first word.
 - It can replace AnkiDroid's own text-to-speech. For recordings, turn on "Don't play audio automatically" in AnkiDroid's deck options.
@@ -97,10 +97,10 @@ A deck that mixes your own language with another, such as Swedish, Korean or Pol
 **To set up a new language:**
 
 1. In Android's Text-to-speech settings, install a voice for it.
-2. If your own language isn't English, choose it under **My language** in the helper.
+2. If your own language isn't English, choose it in the helper under **Reading aloud > Wording > My language**.
 3. Put the language's English name in the deck's name, or in that of a deck above it, such as "Swedish" or "Languages::Swedish".
-4. Tick the deck under **Choose decks** in the helper.
-5. Tap **Test voice and check setup**. It tries the voice of every language in your deck names.
+4. Tick the deck in the helper under **Reading aloud > Decks**.
+5. Tap **Test the voice and setup**. It tries the voice of every language in your deck names.
 
 **What it can't do yet:** each deck has one language besides your own, not counting the other alphabets. If your own language isn't English, a single short word can get the wrong voice, most often when the two languages are alike, such as Danish and Swedish. Two languages that share another alphabet, such as Russian and Ukrainian, are read with one voice.
 

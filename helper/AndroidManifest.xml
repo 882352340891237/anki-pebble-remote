@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.reviewremote.helper"
-    android:versionCode="29"
-    android:versionName="0.20.0">
+    android:versionCode="31"
+    android:versionName="0.21.0">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -27,7 +27,7 @@
         android:label="Review Remote"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
-        android:theme="@android:style/Theme.DeviceDefault">
+        android:theme="@style/App">
 
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
@@ -35,6 +35,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".SettingsActivity" android:exported="false" android:parentActivityName=".MainActivity" />
+        <activity android:name=".ReadingActivity" android:exported="false" android:parentActivityName=".MainActivity" />
 
         <!-- The Pebble app binds here while the watchapp is open. -->
         <service android:name=".ListenerService" android:exported="true">

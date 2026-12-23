@@ -283,3 +283,13 @@ Watch app and helper: a review of the whole project for bugs, unclear words and 
 - Helper: clearer settings page. The privacy text says exactly when AnkiDroid's screen is looked at and where card text goes.
 - Helper: the log no longer loses lines.
 - README about half as long, with each thing said once.
+
+## 0.21.0 (not released yet)
+
+Helper only.
+
+- The one long settings page is now a first screen that fits on the phone, with each group of settings on a screen of its own.
+- New look in the current Material Design (Material 3 Expressive), with a dark mode that follows the phone and, from Android 12, the phone's own colours.
+- The top of the first screen says "Ready", or what to fix, and a tap goes to the right place.
+- Decks to read aloud have their own screen. Ticks are saved straight away.
+- All settings, their defaults and what you had chosen stay the same.

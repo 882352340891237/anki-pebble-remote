@@ -1,0 +1,447 @@
+package com.reviewremote.helper;
+
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Intent;
+import android.graphics.Typeface;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.util.TypedValue;
+import android.widget.TextView;
+
+import java.util.List;
+
+/** The settings screens, except those about reading aloud. Which one it is comes with the intent. */
+public class SettingsActivity extends Page {
+    static final String CONTROLS = "controls", BUZZ = "buzz", WATCH = "watch", OPENING = "opening", CAR = "car",
+            SETUP = "setup", MESSAGES = "messages", ABOUT = "about";
+    static final String[] STRENGTHS = {"Light", "Medium", "Strong"};
+
+    private String page;
+    private final Row[] inputs = new Row[Inputs.COUNT];
+    private Row first;
+    private Row[] steps;
+    private TextView log;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        page = String.valueOf(getIntent().getStringExtra(PAGE));
+        frame(title(), true);
+    }
+
+    private String title() {
+        switch (page) {
+            case CONTROLS: return "Controls";
+            case BUZZ: return "Buzz";
+            case WATCH: return "Watch screen";
+            case OPENING: return "Opening and closing";
+            case CAR: return "Android Auto";
+            case MESSAGES: return "Messages";
+            case ABOUT: return "About and privacy";
+            default: return "Setup and help";
+        }
+    }
+
+    @Override
+    void build() {
+        switch (page) {
+            case CONTROLS: controls(); break;
+            case BUZZ: buzz(); break;
+            case WATCH: watch(); break;
+            case OPENING: opening(); break;
+            case CAR: car(); break;
+            case MESSAGES: messages(); break;
+            case ABOUT: about(); break;
+            default: setup();
+        }
+    }
+
+    @Override
+    void refresh() {
+        switch (page) {
+            case CONTROLS: showInputs(); break;
+            case OPENING: showFirst(); break;
+            case MESSAGES: log.setText(Remote.readLog(this).trim()); break;
+            case SETUP: showSteps(); break;
+            default:
+        }
+    }
+
+    // ------------------------------------------------------------------ controls
+
+    private void controls() {
+        group("Buttons");
+        for (int i = 0; i < 6; i++) input(i);
+        note("While the question shows, a grade first shows the answer. The next press grades the card.");
+        group("Touch and wrist");
+        for (int i : new int[] {9, 10, 7, 8, 6, 12, 11}) input(i);
+        final int[] modes = {1, 2, 0};  // the order here, in Inputs.scrollMode's numbers
+        int now = Inputs.scrollMode(this);
+        choices("Scroll long cards", new String[] {
+                "Hold, then slide\nHold a finger on the watch until it buzzes, then slide up or down.",
+                "Swipe up or down\nTakes the place of what those swipes do above.",
+                "Off\nOr set any input above to Scroll up or Scroll down."},
+                now == modes[0] ? 0 : now == modes[1] ? 1 : 2, new Picked() {
+                    @Override
+                    public void picked(int index) {
+                        Inputs.setScrollMode(SettingsActivity.this, modes[index]);
+                        showInputs();
+                        pushToWatch();
+                    }
+                });
+    }
+
+    private void input(final int i) {
+        inputs[i] = row(Inputs.NAMES[i], null).tap(new Runnable() {
+            @Override
+            public void run() {
+                pickAction(i);
+            }
+        });
+    }
+
+    private void showInputs() {
+        for (int i = 0; i < Inputs.COUNT; i++) {
+            String a = Inputs.get(this, i);
+            boolean scrolls = Inputs.scrollMode(this) == 2 && (i == 9 || i == 10);
+            inputs[i].below(scrolls ? "Scrolls the card (see below)" : a.equals(Inputs.NONE) ? "Nothing" : a);
+        }
+    }
+
+    private void pickAction(final int input) {
+        final int n = Inputs.ACTIONS.size();
+        String[] items = new String[n + 1];
+        items[0] = "Nothing";
+        for (int i = 0; i < n; i++) items[i + 1] = Inputs.ACTIONS.get(i);
+        String now = Inputs.get(this, input);
+        pick(Inputs.NAMES[input], items, Inputs.ACTIONS.indexOf(now) + 1, new Picked() {
+            @Override
+            public void picked(int which) {
+                Inputs.set(SettingsActivity.this, input, which == 0 ? Inputs.NONE : Inputs.ACTIONS.get(which - 1));
+                showInputs();
+                pushToWatch();
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ buzz
+
+    private void buzz() {
+        group("Buzz when");
+        vibe("A button press works", null, Inputs.VIBE_CLICK);
+        vibe("A hold works", null, Inputs.VIBE_HOLD);
+        vibe("A tap or swipe works", null, Inputs.VIBE_TOUCH);
+        vibe("A press fails", "Two buzzes", Inputs.VIBE_FAIL);
+        note("A buzz says that AnkiDroid got the press, for when you can't see the phone.");
+        buttons("Strength", STRENGTHS, Inputs.vibeLevel(this), new Picked() {
+            @Override
+            public void picked(int i) {
+                Inputs.setVibeLevel(SettingsActivity.this, i);
+                pushToWatch();
+            }
+        });
+    }
+
+    private void vibe(String name, String below, final int bit) {
+        toggle(name, below, (Inputs.vibes(this) & bit) != 0, new Ticked() {
+            @Override
+            public void ticked(boolean on) {
+                Inputs.setVibe(SettingsActivity.this, bit, on);
+                pushToWatch();
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ watch screen
+
+    private void watch() {
+        group("The card on the watch");
+        display("Always show the card", "To review on the watch itself", Inputs.DISP_CARDS);
+        toggle("Tap to glance at the card", "Sets \"Tap screen\" under Controls to Show card", Inputs.glance(this), new Ticked() {
+            @Override
+            public void ticked(boolean on) {
+                Inputs.setGlance(SettingsActivity.this, on);
+                pushToWatch();
+            }
+        });
+        display("Hold to keep the card showing", "Hold a finger on the watch without sliding. Hold again to stop.", Inputs.DISP_HOLD_CARD);
+        display("Show the card after starting on the watch", "When you pick the deck on the watch, not on the phone", Inputs.DISP_START_CARD);
+        group("Battery");
+        display("Light up with each press", "Also for taps and swipes, and when a card arrives", Inputs.DISP_LIGHT);
+        display("Show seconds in the session time", null, Inputs.DISP_LIVE);
+        note("Leaving these two off saves the watch's battery.");
+    }
+
+    private void display(String name, String below, final int bit) {
+        toggle(name, below, (Inputs.display(this) & bit) != 0, new Ticked() {
+            @Override
+            public void ticked(boolean on) {
+                Inputs.setDisplay(SettingsActivity.this, bit, on);
+                pushToWatch();
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ opening and closing
+
+    private void opening() {
+        choices("Open on the watch, with a buzz", new String[] {"When a review starts", "When AnkiDroid opens", "Never"},
+                Inputs.openWhen(this), new Picked() {
+            @Override
+            public void picked(int i) {
+                Inputs.setOpenWhen(SettingsActivity.this, i);
+            }
+        });
+        choices("Go back to the watchface", new String[] {"When you leave AnkiDroid\nAfter about 2 seconds",
+                "A minute after you leave AnkiDroid", "Never\nPress Back on the watch"}, Inputs.closeWhen(this), new Picked() {
+            @Override
+            public void picked(int i) {
+                Inputs.setCloseWhen(SettingsActivity.this, i);
+            }
+        });
+        note("Turning the phone's screen off during a review keeps the remote open.");
+        group("Starting from the watch");
+        first = row("First deck in the list", " ").tap(new Runnable() {
+            @Override
+            public void run() {
+                pickFirst();
+            }
+        });
+        note("With no review open, the remote lists the decks that have cards to do. While the phone is locked, only "
+                + "decks that are read aloud can start.");
+    }
+
+    /** Shows which deck is selected first in the watch's list. */
+    private void showFirst() {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final String name = Start.firstName(SettingsActivity.this);
+                final boolean last = Start.chosen(SettingsActivity.this) == 0;
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        first.below(!last && !name.isEmpty() ? name
+                                : "The deck last opened in AnkiDroid" + (name.isEmpty() ? "" : " (now " + name + ")"));
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void pickFirst() {
+        if (!Pocket.allowed(this)) {
+            ask("Access needed", "To list your decks, this app needs access to AnkiDroid's cards. You can allow that under "
+                    + "Reading aloud.", null, "Cancel", "Open Reading aloud", false, new Runnable() {
+                @Override
+                public void run() {
+                    open(ReadingActivity.class, ReadingActivity.ALOUD);
+                }
+            });
+            return;
+        }
+        first.below("Getting your decks\u2026");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final List<Start.Deck> decks = Start.all(SettingsActivity.this);
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isFinishing() || isDestroyed()) return;
+                        showFirst();
+                        if (decks.isEmpty()) {
+                            toast("AnkiDroid didn't give its decks. Open AnkiDroid once, then try again.");
+                            return;
+                        }
+                        String[] items = new String[decks.size() + 1];
+                        items[0] = "The deck last opened in AnkiDroid";
+                        int now = 0;
+                        for (int i = 1; i < items.length; i++) {
+                            items[i] = arrows(decks.get(i - 1).name);
+                            if (decks.get(i - 1).id == Start.chosen(SettingsActivity.this)) now = i;
+                        }
+                        pick("First deck in the list", items, now, new Picked() {
+                            @Override
+                            public void picked(int which) {
+                                Start.choose(SettingsActivity.this, which == 0 ? 0 : decks.get(which - 1).id);
+                                showFirst();
+                            }
+                        });
+                    }
+                });
+            }
+        }).start();
+    }
+
+    // ------------------------------------------------------------------ Android Auto
+
+    private void car() {
+        final int[] modes = {CarDisplay.PICTURE, CarDisplay.TITLE, CarDisplay.OFF};  // the order here
+        int now = CarDisplay.mode(this);
+        choices("Show the card beside the map", new String[] {"Big text\nAs big as fits, where a song's cover would be",
+                "Song title\nWhere a song's name would be", "Off"},
+                now == modes[0] ? 0 : now == modes[1] ? 1 : 2, new Picked() {
+            @Override
+            public void picked(int index) {
+                CarDisplay.setMode(SettingsActivity.this, modes[index]);
+            }
+        });
+        note("This is still a test. You grade with the watch as always. Pause stops the reading, and play carries on.");
+        card("Do this once on the phone", "1. Open Android Auto's settings and tap Version, then tap \"Version and permission info\" "
+                + "ten times and choose OK.\n2. In the menu at the top, open Developer settings and tick Unknown sources.\n"
+                + "3. Connect the car again and open Review Remote on its screen.\n\nIf it isn't there, look under Customize "
+                + "launcher in Android Auto's settings.");
+    }
+
+    // ------------------------------------------------------------------ setup and help
+
+    private void setup() {
+        group("Checklist");
+        List<Setup.Step> all = Setup.steps(this);
+        steps = new Row[all.size()];
+        for (int i = 0; i < steps.length; i++) steps[i] = row("", null);
+        group("Help");
+        row("Test the Up button", "Tap here, then switch to AnkiDroid's review screen within 5 seconds.").tap(new Runnable() {
+            @Override
+            public void run() {
+                testAction();
+            }
+        });
+        link("Messages from the watch", "What arrived here, and what happened to it", SettingsActivity.class, MESSAGES);
+        row("Reset all settings", "Keeps your chosen decks and My shorthand").tap(new Runnable() {
+            @Override
+            public void run() {
+                confirmReset();
+            }
+        });
+        card("Tips for AnkiDroid", "\u2022 Turn on Settings > Reviewing > Keep screen on.\n"
+                + "\u2022 Undo is quickest when AnkiDroid shows it on its top bar. Otherwise the helper looks in the \u22ee menu.");
+    }
+
+    private void showSteps() {
+        List<Setup.Step> all = Setup.steps(this);
+        if (all.size() != steps.length) {  // the phone's language changed meanwhile
+            recreate();
+            return;
+        }
+        for (int i = 0; i < steps.length; i++) {
+            final Setup.Step s = all.get(i);
+            boolean info = s.ok && s.below != null && s.title.contains("English");
+            steps[i].title.setText(s.title);
+            steps[i].below(s.below).icon(info ? R.drawable.ic_info : s.ok ? R.drawable.ic_ok : R.drawable.ic_problem,
+                    s.ok ? R.color.primary : R.color.on_bad);
+            steps[i].back.color(getColor(s.ok ? R.color.row : R.color.bad));
+            steps[i].title.setTextColor(getColor(s.ok ? R.color.text : R.color.on_bad));
+            steps[i].sub.setTextColor(getColor(s.ok ? R.color.quiet : R.color.on_bad));
+            if (s.fix == Setup.ACCESSIBILITY) {
+                steps[i].tap(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                        } catch (RuntimeException e) {
+                            toast("Open Settings > Accessibility.");
+                        }
+                    }
+                });
+            } else {
+                steps[i].setOnClickListener(null);
+                steps[i].setClickable(false);
+            }
+        }
+    }
+
+    private void testAction() {
+        toast("Switch to AnkiDroid now\u2026");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException e) {
+                    return;
+                }
+                final boolean ok = Remote.deliver(SettingsActivity.this, Inputs.get(SettingsActivity.this, 0));
+                final String why = Remote.describe(Remote.status(SettingsActivity.this));
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        toast(ok ? "Done." : "Didn't work: " + why + ".");
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void confirmReset() {
+        ask("Reset all settings?", "Every setting goes back to how it started. Your chosen decks and \"My shorthand\" are kept.",
+                null, "Cancel", "Reset", false, new Runnable() {
+            @Override
+            public void run() {
+                Scripts.reset(SettingsActivity.this);
+                CarDisplay.apply(SettingsActivity.this);
+                pushToWatch();
+                toast("All settings are back to how they started.");
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ messages
+
+    private void messages() {
+        note("The newest is at the top. Copy them if you want to report a problem.");
+        log = card(null, "");
+        log.setTextIsSelectable(true);
+        log.setTypeface(Typeface.MONOSPACE);
+        log.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        button("Copy", true, new Runnable() {
+            @Override
+            public void run() {
+                copyLog();
+            }
+        });
+        button("Refresh", false, new Runnable() {
+            @Override
+            public void run() {
+                refresh();
+            }
+        });
+        card("Last time the phone's screen was off", Pocket.lastStart + "\n" + Pocket.lastPress);
+    }
+
+    /** Copies the log, with the version and setup that make sense of it. */
+    private void copyLog() {
+        String all = "Review Remote helper " + MainActivity.version(this) + ", Android " + Build.VERSION.RELEASE + "\n"
+                + "Tap mode " + (TapService.isOn() ? "on" : "off")
+                + ", card access " + (Pocket.allowed(this) ? "allowed" : "not allowed")
+                + ", read aloud: screen on " + (Inputs.aloud(this) ? "yes" : "no")
+                + ", screen off " + (Inputs.pocket(this) ? "yes" : "no") + "\n"
+                + "Last screen off: " + Pocket.lastStart + "\n" + Pocket.lastPress + "\n\n" + Remote.readLog(this);
+        ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE))
+                .setPrimaryClip(ClipData.newPlainText("Review Remote messages", all));
+        if (Build.VERSION.SDK_INT < 33) toast("Copied.");  // from Android 13 on, the phone says so itself
+    }
+
+    // ------------------------------------------------------------------ about
+
+    private void about() {
+        card("How it works", "A Pebble can't act as a Bluetooth keyboard or game controller, so it needs this app on the "
+                + "phone. The watch sends each press through the Pebble app. This app looks up what it means (Up = Good), "
+                + "presses that button in AnkiDroid as your finger would, and tells the watch whether it worked.");
+        card("Tap mode", "Android warns that accessibility apps get \"full control\", because in general they can read and "
+                + "press anything on screen. This one is limited: Android only shows it AnkiDroid's screen. It looks there "
+                + "for buttons, when the watch sends a press and when the screen changes, to see whether a review is open "
+                + "and which side shows. Of other apps it only sees the name, to notice that AnkiDroid is closed.");
+        card("Your cards", "If you allow it, this app gets your cards from AnkiDroid itself, to read them aloud or show them "
+                + "on the watch or in the car. With the screen off it also sends back your grades, only for the decks you "
+                + "switched on.\n\nIt has no internet permission. Card text only goes to your watch, through the Pebble app, "
+                + "to the phone's own voice, and to Android Auto if you switch that on.");
+        card("What it keeps", "Your settings, a short log of recent presses, and which language each kind of card is usually "
+                + "in. No cards. Only the Pebble app can send it messages.");
+        card("This app", "Version " + MainActivity.version(this) + "\nThe code is open source on GitHub (anki-pebble-remote).\n"
+                + "Icons: Material Symbols by Google, Apache License 2.0.");
+    }
+}

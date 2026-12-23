@@ -10,6 +10,7 @@
 - Helper code must stay Java 8 without lambdas (dx is used, no desugaring).
 - Never commit signing keys, personal names, emails or locations.
 - Auto open/close lives in `TapService.onAccessibilityEvent` (review screen = class name containing "Reviewer"); it calls `WatchLink.startApp` (PebbleKit 2 START_APP). `TapService.watchAnki` closes the remote again once AnkiDroid has gone (STOP_APP).
+- Helper screens: `MainActivity` is the first screen, `SettingsActivity` and `ReadingActivity` hold the others (which one comes with the intent). `Page` has the building blocks (groups of `Row`s, choices, dialogs) in the Material 3 Expressive style, in plain Android views on purpose: no Material library, to stay small and build without Gradle. Colours are the roles in `res/values*/colors.xml`; from Android 12 they come from the phone. Keep a screen to about one phone page, titles short, and the current value in the line below.
 - Menu actions (bury, suspend, mark, flags) go through `TapService.menuPath` and `pressMenu`, which opens the ⋮ menu if the item isn't on the toolbar.
 - Making a GitHub release: steps in `docs/release-notes.md` (releases are made by hand on github.com; sessions can't create them).
 - Inputs 13/14 are scroll steps from the touch scroll gesture (not settings); `TapService.scroll` uses ACTION_SCROLL on the card WebView, falling back to a drag gesture.
