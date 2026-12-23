@@ -749,7 +749,7 @@ static void draw_big_clock(GContext *ctx, int w, bool big) {
 // One line along the bottom, over the swipe legend, so nothing above it is covered.
 static void draw_banner(GContext *ctx, int w, int h) {
   int bh = 22;
-  graphics_context_set_fill_color(ctx, s_status == ST_WAITING
+  graphics_context_set_fill_color(ctx, (s_status == ST_WAITING || s_status == ST_NO_UNDO)
       ? PBL_IF_COLOR_ELSE(GColorDarkGray, GColorWhite) : PBL_IF_COLOR_ELSE(GColorDarkCandyAppleRed, GColorWhite));
   graphics_fill_rect(ctx, GRect(0, h - bh, w, bh), 0, GCornerNone);
   graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE(GColorWhite, GColorBlack));
@@ -883,14 +883,21 @@ static void draw_glance(GContext *ctx, int w, int h) {
   graphics_context_set_fill_color(ctx, GColorBlack);
   graphics_fill_rect(ctx, GRect(0, 0, w, top - 1), 0, GCornerNone);
   graphics_fill_rect(ctx, GRect(0, h - foot, w, foot), 0, GCornerNone);
-  static char tag[112];
-  deck_heading(tag, sizeof(tag), s_card_tag, -1, fonts_get_system_font(FONT_KEY_GOTHIC_14), w - 62);
-  draw_header(ctx, w, tag);
+  static char deck[96], tag[112];
+  strncpy(deck, s_card_tag, sizeof(deck) - 1);
+  char *dot = strstr(deck, " \xc2\xb7 ");  // the helper adds " · question" / " · answer": obvious here
+  if (dot) *dot = '\0';
+  GFont f14 = fonts_get_system_font(FONT_KEY_GOTHIC_14);
+  int cw = s_review_open ? draw_left_counts(ctx, -(w - 6), 1, fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD), 4) : 0;
+  deck_heading(tag, sizeof(tag), deck, -1, f14, w - 62 - (cw ? cw + 6 : 0));
+  draw_header(ctx, w - (cw ? cw + 6 : 0), tag);
+  graphics_context_set_stroke_color(ctx, GColorDarkGray);
+  graphics_draw_line(ctx, GPoint(4, 22), GPoint(w - 5, 22));
   if (s_review_open) draw_button_marks(ctx, w, h);
   bool keep = s_touch && (s_display & DISP_HOLD_KEEP) && s_review_open;
   const char *how = !s_touch ? ""
-                  : s_glance_max > 0 ? (keep ? "Slide: more  Tap: back  Hold: keep" : "Slide: more    Tap: back")
-                  : keep ? "Tap: back    Hold: keep showing"
+                  : s_glance_max > 0 ? (keep ? "Slide: more   Hold: toggle card off" : "Slide: more    Tap: back")
+                  : keep ? "Tap: back   Hold: toggle card off"
                   : "Tap: back";
   draw_footer(ctx, w, h, how, GColorWhite);
 }
@@ -908,7 +915,9 @@ static void draw_start(GContext *ctx, int w, int h, bool big) {
   graphics_draw_text(ctx, s_deck_name[0] ? s_deck_name : "Last deck", fonts_get_system_font(big ? FONT_KEY_GOTHIC_28_BOLD : FONT_KEY_GOTHIC_24_BOLD),
                      GRect(6, y + 14, w - 12, big ? 64 : 56), GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
   int col = w * 40 / 100;
-  graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE(GColorMintGreen, GColorWhite));
+  bool blocked = s_status == ST_UNLOCK || s_status == ST_NONE_DUE || s_status == ST_NO_DECK || s_status == ST_TAP_OFF
+              || s_status == ST_NO_HELPER || s_status == ST_NO_ANSWER;
+  graphics_context_set_text_color(ctx, blocked ? GColorDarkGray : PBL_IF_COLOR_ELSE(GColorMintGreen, GColorWhite));
   graphics_draw_text(ctx, "Start", fonts_get_system_font(big ? FONT_KEY_GOTHIC_24_BOLD : FONT_KEY_GOTHIC_18_BOLD),
                      GRect(w - col - 4, h * 50 / 100 - (big ? 4 : 6), col, 30), GTextOverflowModeFill, GTextAlignmentRight, NULL);
   graphics_context_set_text_color(ctx, GColorLightGray);
@@ -936,12 +945,13 @@ static void draw_decks(GContext *ctx, int w, int h) {
     int n = vis[s_deck_top + i], y = 24 + i * row;
     bool on = n == s_deck_sel;
     if (on) {
-      graphics_context_set_fill_color(ctx, PBL_IF_COLOR_ELSE(GColorCobaltBlue, GColorWhite));
+      graphics_context_set_fill_color(ctx, s_deck_grey[n] ? PBL_IF_COLOR_ELSE(GColorDarkGray, GColorWhite)
+                                                          : PBL_IF_COLOR_ELSE(GColorCobaltBlue, GColorWhite));
       graphics_fill_rect(ctx, GRect(2, y + 1, w - 4, row - 2), 4, GCornersAll);
     }
     int x = 6 + 12 * (s_deck_depth[n] > 4 ? 4 : s_deck_depth[n]);
     GColor ink = on ? PBL_IF_COLOR_ELSE(GColorWhite, GColorBlack) : GColorWhite;
-    if (s_deck_grey[n]) ink = on ? PBL_IF_COLOR_ELSE(GColorLightGray, GColorDarkGray) : GColorDarkGray;
+    if (s_deck_grey[n]) ink = on ? PBL_IF_COLOR_ELSE(GColorBlack, GColorDarkGray) : GColorDarkGray;
     if (deck_has_kids(n)) {  // > closed, v open
       int cy = y + row / 2;
       graphics_context_set_stroke_color(ctx, ink);
@@ -1046,7 +1056,7 @@ static void draw_card_mode(GContext *ctx, int w, int h) {
   graphics_context_set_text_color(ctx, GColorWhite);
   graphics_draw_text(ctx, s_card_q, fq, GRect(6, top, tw, view), GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
   if (s_card_a[0]) {
-    int y = top + qs.h + 4;
+    int y = top + qs.h + 7;  // clear of the tails of g, p and y
     if (y < top + view - 20) {
       graphics_context_set_stroke_color(ctx, GColorDarkGray);
       graphics_draw_line(ctx, GPoint(4, y), GPoint(tw + 6, y));
@@ -1061,7 +1071,7 @@ static void draw_card_mode(GContext *ctx, int w, int h) {
 // Which touch input shows the card, for the hint on the main screen (buttons and swipes already
 // show their label), or NULL.
 static const char *glance_hint(void) {
-  if (((s_display & DISP_CARDS) || s_follow) && s_card_hidden && s_review_open && s_touch) return "Tap: card view";
+  if (((s_display & DISP_CARDS) || s_follow) && s_card_hidden && s_review_open && s_touch) return "Tap: card";
   if (label_is(s_labels[IN_TAP], "Show card")) return "Tap: card";
   if (label_is(s_labels[IN_DOUBLE_TAP], "Show card")) return "Double tap: card";
   if (label_is(s_labels[IN_FLICK], "Show card")) return "Flick: card";
@@ -1099,10 +1109,10 @@ static void canvas_draw(Layer *layer, GContext *ctx, int w, int h) {
     }
     return;
   }
-  bool ok = s_status == ST_READY;
+  bool ok = s_status == ST_READY || s_status == ST_NO_UNDO;  // nothing to undo isn't a fault
   if (card_mode()) {
     draw_card_mode(ctx, w, h);
-    if (!ok && s_status != ST_WAITING) draw_banner(ctx, w, h);  // a press that failed must not go unseen
+    if ((!ok && s_status != ST_WAITING) || s_status == ST_NO_UNDO) draw_banner(ctx, w, h);  // a press that failed must not go unseen
     return;
   }
   GFont f_click = fonts_get_system_font(big ? FONT_KEY_GOTHIC_24_BOLD : FONT_KEY_GOTHIC_18_BOLD);
@@ -1187,7 +1197,7 @@ static void canvas_draw(Layer *layer, GContext *ctx, int w, int h) {
     graphics_draw_line(ctx, GPoint(4, ly - 2), GPoint(w - 5, ly - 2));
     for (int i = 0; i < 4; i++) {
       int in = order[i];
-      draw_triangle(ctx, GPoint(i * cw + 7, ly + 10), i);
+      draw_triangle(ctx, GPoint(i * cw + 7, ly + 8), i);
       if (s_flash == in) {
         draw_label(ctx, GRect(i * cw + 13, ly - 2, cw - 13, lh), s_labels[in], f_small,
                    GTextAlignmentLeft, true, s_flash_fail);
@@ -1205,7 +1215,7 @@ static void canvas_draw(Layer *layer, GContext *ctx, int w, int h) {
       }
     }
   }
-  if (!ok) draw_banner(ctx, w, h);
+  if (!ok || s_status == ST_NO_UNDO) draw_banner(ctx, w, h);
 }
 
 static void tick(struct tm *t, TimeUnits u) {
