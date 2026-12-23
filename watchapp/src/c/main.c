@@ -129,15 +129,14 @@ static int s_vibe_level = 1;       // 0 light, 1 medium, 2 strong (set in the he
 // and the screen only redraws when something happens (no ticking seconds).
 enum { DISP_LIGHT = 1, DISP_LIVE = 2, DISP_CARDS = 8,
        DISP_HOLD_KEEP = 16,    // a hold on the screen (no slide) keeps the card showing, or stops it
-       DISP_START_KEEP = 32,   // a review started from the watch starts with the card showing
-       DISP_DARK = 64 };       // light off straight after each button press, screen still while dark
-// (Bit 4, the old "quiet screen", is no longer used: PebbleOS lights the backlight on every button
-// press and apps can't stop it.) DISP_DARK instead switches the light off again as soon as the
-// press is handled: light_enable(false) hands the light back to the system, which turns it off when
-// no button is down, so a press only blinks. While dark, presses don't redraw the screen; a tap on
-// the screen lights it and shows the latest, and the screen then follows presses for WAKE_MS.
+       DISP_START_KEEP = 32 }; // a review started from the watch starts with the card showing
+// (Bit 4, the old "quiet screen", is no longer used.) Battery: PebbleOS lights the backlight on
+// every button press and apps can't stop it. Unless "backlight on presses" (DISP_LIGHT) is on, the
+// remote switches it off again as soon as the press is handled: light_enable(false) hands the light
+// back to the system, which turns it off when no button is down, so a press only blinks it. The
+// light is left alone while a card shows and for WAKE_MS after a tap on the screen (you're looking).
 #define WAKE_MS 6000
-static time_t s_awake_until;
+static time_t s_looked_until;
 #define PERSIST_DISPLAY 101
 static int s_display = 0;
 static int s_last_card = -1;       // seconds spent on the previous card, -1 = none yet
@@ -220,31 +219,17 @@ static GColor label_color(const char *l) {
 
 // ------------------------------------------------------------------ sending
 
-static bool screen_asleep(void) {
-  // Only with touch: without a screen to tap there would be no way to wake it.
-  return (s_display & DISP_DARK) && s_touch && time(NULL) >= s_awake_until;
-}
-
-// Redraws for feedback (flashes, status); skipped while the screen is kept dark.
-static void redraw(void) {
-  if (!screen_asleep()) layer_mark_dirty(s_canvas);
-}
-
-static void wake_screen(void) {
-  s_awake_until = time(NULL) + WAKE_MS / 1000;
-  light_enable_interaction();
-  layer_mark_dirty(s_canvas);
-}
+// Redraws for feedback (flashes, status).
+static void redraw(void) { layer_mark_dirty(s_canvas); }
 
 static void light_off(void *d) { light_enable(false); }
 
-// After a button press: with DISP_DARK, switch the light the press turned on off again, unless
-// the screen was just woken with a tap to look at it.
+static bool card_mode(void);
+// Before handling a button press: switch off the light the press turned on (see DISP_LIGHT above).
 static void dark_after_press(void) {
-  if ((s_display & DISP_DARK) && screen_asleep()) {
-    app_timer_register(60, light_off, NULL);   // a click (handled on release)
-    app_timer_register(700, light_off, NULL);  // a hold, handled while the button is still down
-  }
+  if ((s_display & DISP_LIGHT) || s_glance || card_mode() || time(NULL) < s_looked_until) return;
+  app_timer_register(60, light_off, NULL);   // a click (handled on release)
+  app_timer_register(700, light_off, NULL);  // a hold, handled while the button is still down
 }
 
 static void flash_off(void *data) {
@@ -291,7 +276,7 @@ static void send_now(int input) {
 static void send_input(int input) {
   if (input < N_INPUTS) {  // scroll steps, start and deck requests don't flash or light up
     if (s_labels[input][0] == '\0') return;
-    if ((s_display & DISP_LIGHT) && !screen_asleep()) light_enable_interaction();
+    if (s_display & DISP_LIGHT) light_enable_interaction();
     flash(input, false);
   }
   if (s_sending) { s_pending = input; return; }  // newest press wins; keeps the phone in step
@@ -351,7 +336,7 @@ static void inbox_received(DictionaryIterator *it, void *ctx) {
       s_glance = true;  // card mode shows it anyway; otherwise it's a glance
       glance_keep();
     }
-    if ((s_display & DISP_LIGHT) && !screen_asleep()) light_enable_interaction();
+    if (s_display & DISP_LIGHT) light_enable_interaction();
     layer_mark_dirty(s_canvas);
   }
   Tuple *t = dict_find(it, MESSAGE_KEY_VIBES);
@@ -531,7 +516,7 @@ static void single_tap_fire(void *data) { s_tap_timer = NULL; send_input(IN_TAP)
 // A tap waits briefly for a second tap only if both single and double tap do something.
 static void on_tap(void) {
   static uint32_t last;
-  if (screen_asleep()) { wake_screen(); return; }  // the first tap on a dark screen only wakes it
+  s_looked_until = time(NULL) + WAKE_MS / 1000;  // a tap means they're looking: leave the light
   uint32_t t = now_ms();
   bool dbl = s_labels[IN_DOUBLE_TAP][0] != '\0', single = s_labels[IN_TAP][0] != '\0';
   if (dbl && last && t - last < DOUBLE_TAP_MS) {
@@ -1172,7 +1157,6 @@ static void init(void) {
   if (persist_exists(PERSIST_VIBE_LEVEL)) s_vibe_level = persist_read_int(PERSIST_VIBE_LEVEL);
   if (persist_exists(PERSIST_DISPLAY)) s_display = persist_read_int(PERSIST_DISPLAY);
   s_session_start = s_card_start = time(NULL);
-  s_awake_until = time(NULL) + WAKE_MS / 1000;  // just opened: show the first answer from the phone
   // The phone may close and reopen the remote (AnkiDroid left the screen for a moment): carry on
   // the same session if it was left less than 10 minutes ago.
   if (persist_exists(PERSIST_LEFT_AT) && time(NULL) - persist_read_int(PERSIST_LEFT_AT) < SESSION_KEEP_S) {
