@@ -125,7 +125,7 @@ void outbox_sent(DictionaryIterator *it, void *ctx) {
   if (s_in_flight >= 0) {
     if (s_in_flight < N_INPUTS) note_sent(s_in_flight);
     if (s_in_flight == IN_FOLLOW_ON || s_in_flight == IN_FOLLOW_OFF) s_follow_told = s_in_flight == IN_FOLLOW_ON;
-    if (app.status >= ST_NOT_ANKIDROID) app.status = ST_READY;  // a press worked, so clear old problems
+    else if (app.status >= ST_NOT_ANKIDROID) app.status = ST_READY;  // a press worked, so clear old problems
     if (s_in_flight < N_INPUTS && (app.vibes & vibe_kind(s_in_flight))) buzz(1);
   }
   s_in_flight = -1;

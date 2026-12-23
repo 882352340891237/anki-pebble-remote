@@ -283,6 +283,7 @@ The card on the watch:
 - With "always show each card" on, the first card shows after a locked start, and holding a finger hides the card the first time.
 - A quick press right after a review opens no longer stops the cards from showing, and a card switched off stays off.
 - Holding a finger works even if no tap or swipe does anything.
+- A note about a failed press stays when the card starts or stops showing.
 
 The rest of the watch app:
 - Nothing overlaps or gets cut off any more on the smaller Pebbles, at wide times such as 22:48, or with thousands of cards left.
