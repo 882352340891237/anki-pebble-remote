@@ -169,6 +169,11 @@ static int s_cards;                // grades sent this session (best guess, see 
 // review (green). From the helper (COUNTS = "new,learning,review"); "" = unknown, shown as nothing.
 static int s_left[3];
 static bool s_left_known;
+// Pace from the phone's own counts: each time the cards left go down, that's a card done (a card
+// marked Again comes back and doesn't count, which is right for a time-to-go guess).
+static int s_done;                 // cards left gone down by, this session
+static int s_left_total = -1;      // last total seen, -1 = none yet this session
+static time_t s_drop_at;           // when the total last went down (or was first seen)
 static bool s_answer_shown;        // our guess at whether the phone shows the answer side
 static time_t s_session_start, s_card_start;
 
@@ -223,8 +228,28 @@ static int pace_secs(int session_secs) {
   Pace *d = s_card_tag[0] ? pace_slot(deck_key(), false) : NULL;
   if (d && d->n >= 3) return (d->tenths + 5) / 10;
   if (s_pace[0].n >= 3) return (s_pace[0].tenths + 5) / 10;
-  if (s_cards >= 3) return session_secs / s_cards;
+  if (s_done >= 3) return session_secs / s_done;
   return -1;
+}
+
+static void left_changed(int total) {
+  time_t now = time(NULL);
+  if (s_left_total < 0 || total > s_left_total + 5) {  // first count, or another deck: start timing here
+    s_left_total = total; s_drop_at = now; return;
+  }
+  int d = s_left_total - total;
+  s_left_total = total;
+  if (d <= 0) return;  // same or one more (an undo, or a card due again)
+  if (d > 5) { s_drop_at = now; return; }  // a jump: a bury, a deck change; not a pace sample
+  int each = (int)(now - s_drop_at) / d;
+  s_drop_at = now;
+  s_done += d;
+  s_pace[0].key = 0;
+  for (int i = 0; i < d; i++) {
+    pace_add(&s_pace[0], each);
+    if (s_card_tag[0]) pace_add(pace_slot(deck_key(), true), each);
+  }
+  if (s_pace[0].n % 10 < (unsigned)d) persist_write_data(PERSIST_PACE, s_pace, sizeof(s_pace));  // not only at exit
 }
 
 // A rough time to go in minutes, from the cards left and the pace; -1 if there's nothing to go on.
@@ -262,10 +287,6 @@ static void note_sent(int input) {
     s_cards++;
     s_last_card = (int)(time(NULL) - s_card_start);
     s_card_start = time(NULL);
-    s_pace[0].key = 0;
-    pace_add(&s_pace[0], s_last_card);
-    if (s_card_tag[0]) pace_add(pace_slot(deck_key(), true), s_last_card);
-    if (s_pace[0].n % 10 == 0) persist_write_data(PERSIST_PACE, s_pace, sizeof(s_pace));  // not only at exit
   }
 }
 
@@ -463,6 +484,7 @@ static void inbox_received(DictionaryIterator *it, void *ctx) {
       if (!c && i < 2) s_left_known = false;
       if (c) c++;
     }
+    if (s_left_known) left_changed(s_left[0] + s_left[1] + s_left[2]);
     redraw();
   }
   t = dict_find(it, MESSAGE_KEY_DECK_NAME);
@@ -1273,7 +1295,8 @@ static void draw_card_footer(GContext *ctx, int w, int h) {
 
 // The dot for the last press, just right of the small clock.
 static void draw_dot(GContext *ctx) {
-  if (s_dot < 0 || !s_labels[s_dot][0]) return;
+  const char *l = s_labels[s_dot];
+  (void)l;  // black-and-white watches: no colour to look up
   const char *l = s_labels[s_dot];
   GColor c = PBL_IF_COLOR_ELSE(label_color(l), GColorWhite);
 #ifdef PBL_COLOR
