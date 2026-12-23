@@ -25,7 +25,13 @@ public class ListenerService extends Service {
     /** The remote was closed on the watch itself, with Back, and AnkiDroid hasn't been left since. */
     static volatile boolean dismissed;
 
-    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    /**
+     * Does everything the watch asks for, in order. Shared by all bindings: when the Pebble app connects
+     * again, Android makes a new service while the last one may still have a press to finish.
+     */
+    private static final ExecutorService worker = Executors.newSingleThreadExecutor();
+    /** The watch was open before this app knew: it needs everything again. Only for the worker. */
+    private static boolean greetAgain;
 
     private final UniversalRequestResponse.Stub binder = new UniversalRequestResponse.Stub() {
         @Override
@@ -46,12 +52,20 @@ public class ListenerService extends Service {
             worker.execute(new Runnable() {
                 @Override
                 public void run() {
-                    Bundle result = from == null ? new Bundle() : handle(data, from);
+                    Bundle result = new Bundle();
+                    try {
+                        if (from != null) result = handle(data, from);
+                    } catch (RuntimeException e) {
+                        Remote.log(ListenerService.this, "Couldn't do what the watch asked: " + e);
+                        result = received(false);
+                    }
                     try {
                         callback.onResult(result);
                     } catch (Exception ignored) {
                         // Pebble app went away
                     }
+                    if (greetAgain) greet(from, data.getString("WATCH_ID"));
+                    greetAgain = false;
                 }
             });
         }
@@ -60,12 +74,6 @@ public class ListenerService extends Service {
     @Override
     public IBinder onBind(Intent intent) {
         return binder;
-    }
-
-    @Override
-    public void onDestroy() {
-        worker.shutdown();
-        super.onDestroy();
     }
 
     private Bundle handle(Bundle data, String pebblePackage) {
@@ -106,7 +114,8 @@ public class ListenerService extends Service {
         int line = dict == null ? -1 : WatchLink.getInt(dict, WatchLink.KEY_START_DECK);
         if (line >= 0 || input == Inputs.DECK_LIST) {
             inUse();
-            start(pebblePackage, watchId, line);
+            if (line >= 0) greetAgain = false;  // the answer says it all
+            start(pebblePackage, watchId, line, line < 0 ? "" : WatchLink.getText(dict, WatchLink.KEY_DECKS));
             return received(true);
         }
         if (input == Inputs.KEEP_CARD || input == Inputs.DROP_CARD) {
@@ -150,8 +159,10 @@ public class ListenerService extends Service {
 
     /** A message proves that the remote is open, even if this app was restarted since it opened. */
     private static void inUse() {
-        if (!remoteOpen) TapService.checkAway();
+        if (remoteOpen) return;
         remoteOpen = true;
+        TapService.checkAway();
+        greetAgain = true;
     }
 
     /** Tells the watch everything it shows. The cards come after, as AnkiDroid may be asleep. */
@@ -185,13 +196,13 @@ public class ListenerService extends Service {
     }
 
     /** Starts a deck or sends the deck list, once the press itself has been answered. */
-    private void start(final String pebblePackage, final String watchId, final int line) {
+    private void start(final String pebblePackage, final String watchId, final int line, final String name) {
         worker.execute(new Runnable() {
             @Override
             public void run() {
                 Bundle answer;
                 try {
-                    answer = line >= 0 ? Start.start(ListenerService.this, line) : Start.list(ListenerService.this);
+                    answer = line >= 0 ? Start.start(ListenerService.this, line, name) : Start.list(ListenerService.this);
                 } catch (RuntimeException e) {
                     Remote.log(ListenerService.this, "Couldn't start from the watch: " + e);
                     answer = new Bundle();

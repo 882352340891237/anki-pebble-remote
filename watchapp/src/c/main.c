@@ -87,7 +87,7 @@ static void init(void) {
   app_message_register_inbox_received(inbox_received);
   app_message_register_outbox_sent(outbox_sent);
   app_message_register_outbox_failed(outbox_failed);
-  app_message_open(1024, 64);  // room for a card glance
+  app_message_open(1024, 128);  // room for a card glance; and for a deck and its name
 
   apply_inputs();
   tick_timer_service_subscribe((app.display & DISP_LIVE) ? SECOND_UNIT : MINUTE_UNIT, tick);

@@ -248,7 +248,10 @@ final class Pocket {
     private synchronized void back(String why) {
         boolean was = active;
         stop(why);
-        if (was) justBack = true;
+        if (was) {
+            justBack = true;
+            TapService.settling(1000);  // until AnkiDroid's screen has caught up with the last grade
+        }
         seen = null;
         seenSide = TapService.NO_CARD;
     }
@@ -299,6 +302,7 @@ final class Pocket {
     /** Starts reading, unless something is missing. "asked" means a watch button was pressed. */
     private synchronized boolean start(boolean asked) {
         if (active) return true;
+        if (!screenOff()) return why("the phone was in use again");  // off and straight on again
         if (!Inputs.pocket(context)) return why("it is switched off in this app");
         boolean justUsed = System.currentTimeMillis() - Remote.lastTap < RECENT_MS;
         if (!asked && !justUsed && TapService.notReviewing()) {
@@ -323,7 +327,7 @@ final class Pocket {
         Start.count(context, 0);
         log("screen off, carrying on by ear");
         // If the answer was already showing, carry on from there.
-        boolean answered = seenSide == TapService.ANSWER && top.get(0).same(seen);
+        boolean answered = seenSide == TapService.ANSWER && !moved && top.get(0).same(seen);
         String rest = later;
         later = null;
         boolean lately = SystemClock.elapsedRealtime() - heardAt < 5 * 60 * 1000;
@@ -348,6 +352,7 @@ final class Pocket {
         // Remembered, so that a press after a pause carries on from the same side.
         seen = card;
         seenSide = card == null ? TapService.NO_CARD : answerShown ? TapService.ANSWER : TapService.QUESTION;
+        moved = false;
         card = null;
         main.removeCallbacks(idle);
         stopVoice();

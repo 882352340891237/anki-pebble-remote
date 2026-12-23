@@ -267,6 +267,16 @@ New:
 - **"My language".** One side of the cards no longer has to be English: a deck such as "Polish" is split between Polish and your own language. English is the default.
 - **Nearly every language** is known by the deck's name, not just 28. Name the deck after it, such as "Swahili".
 
+Presses:
+- **Fast presses all count, in order.** While one press was on its way, only the newest of the others was kept: show answer, Again, show answer could grade the card Good. A press that has waited over 1.5 seconds is dropped with the double buzz, so that it can't grade a card you haven't seen.
+- After a press the phone waits until AnkiDroid shows the next side, a second at most, before it does the next one. Quick presses were lost while a card was still changing.
+- A press right after picking another deck waits for that deck, and is refused if it doesn't come up. It could grade the last card of the old one.
+- A deck picked from a list that has just changed opens the deck you saw, not the one now on that line.
+- Unlocking the phone and pressing straight away can't grade the card that was just graded by ear.
+- Turning the screen off and straight on again no longer leaves the phone reading by ear while it's in use.
+- With the card kept on the watch, it carries on after the phone app or the Pebble app has restarted. The watch kept showing an old card.
+- With "Never" for closing, the phone looks every 10 seconds, not every second, whether AnkiDroid is back.
+
 Reading aloud:
 - Far fewer mix-ups on short cards in French, Italian, German, Dutch and similar decks, and on cards with an example sentence under the meaning.
 - Russian, Arabic and Hebrew words with accents or vowel marks are read in one piece. Japanese readings in brackets aren't said a second time.

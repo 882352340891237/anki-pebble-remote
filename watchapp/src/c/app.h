@@ -105,6 +105,7 @@ bool card_mode(void);
 void tick(struct tm *t, TimeUnits u);
 // link.c
 void buzz(int pulses);
+uint32_t now_ms(void);
 void flash(int input, bool fail);
 void send_now(int input);
 void send_input(int input);

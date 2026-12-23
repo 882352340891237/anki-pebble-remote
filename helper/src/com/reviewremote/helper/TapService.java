@@ -19,6 +19,7 @@ import android.view.accessibility.AccessibilityWindowInfo;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * "Tap mode": an accessibility service that presses AnkiDroid's own on-screen buttons ("Show answer",
@@ -54,6 +55,9 @@ public class TapService extends AccessibilityService {
     private boolean lastThere;
     /** Whether AnkiDroid was on the screen since the remote was opened. */
     private boolean wasThere;
+    /** Nothing to close, and AnkiDroid is away: looks less often until it sends an event. */
+    private boolean resting;
+    private static final long REST_CHECK_MS = 10 * 1000;
 
     /**
      * Android tells no other app when AnkiDroid is swiped away, so this looks whether any AnkiDroid
@@ -87,10 +91,15 @@ public class TapService extends AccessibilityService {
                 awaySince = now;
             } else if (dismissed) {
                 if (now - awaySince >= GONE_MS) forgetReview();
-            } else if (wasThere) {
+            } else {
                 int when = Inputs.closeWhen(TapService.this);
-                if (when != Inputs.CLOSE_NEVER
-                        && now - awaySince >= (when == Inputs.CLOSE_NOW ? GONE_MS : MINUTE_MS)) closeRemote();
+                boolean close = wasThere && when != Inputs.CLOSE_NEVER;
+                if (close && now - awaySince >= (when == Inputs.CLOSE_NOW ? GONE_MS : MINUTE_MS)) closeRemote();
+                if (!close && now - awaySince >= MINUTE_MS) {
+                    resting = true;
+                    main.removeCallbacks(this);
+                    main.postDelayed(this, REST_CHECK_MS);
+                }
             }
         }
     };
@@ -198,6 +207,10 @@ public class TapService extends AccessibilityService {
         long now = System.currentTimeMillis();
         boolean wasQuiet = now - lastAnkiEvent > 2 * 60 * 1000;
         lastAnkiEvent = now;
+        if (resting) {
+            resting = false;
+            checkAway();
+        }
         int type = event.getEventType();
 
         if (type == AccessibilityEvent.TYPE_VIEW_CLICKED) {
@@ -219,6 +232,10 @@ public class TapService extends AccessibilityService {
         // Menus, dialogs and the lock screen covering AnkiDroid arrive with Android's own class
         // names (FrameLayout, DrawerLayout). They say nothing about which screen is open.
         boolean newScreen = stateChange && cls.startsWith("com.ichi2.anki");
+        if (newScreen && openingDeck != 0 && !cls.contains("IntentHandler")) {  // the deck's own screen is up
+            openingDeck = 0;
+            settling(500);
+        }
         // AnkiDroid came to the screen, rather than moving between its own screens.
         boolean opened = newScreen && (wasQuiet || lastClass.isEmpty());
         if (newScreen && !cls.equals(lastClass)) {
@@ -319,6 +336,13 @@ public class TapService extends AccessibilityService {
         }
     }
 
+    /** The same for a deck. Until it is up, the last deck's card can still be on the screen. */
+    static boolean openDeck(Intent i) {
+        settling(2000);
+        openingDeck = SystemClock.elapsedRealtime();
+        return open(i);
+    }
+
     /**
      * Whether AnkiDroid was clearly on another of its own screens, such as the deck list. Menus and
      * dialogs have Android class names, and nothing is known after a restart: neither counts.
@@ -343,8 +367,45 @@ public class TapService extends AccessibilityService {
     /** Whether the last press only showed the answer (a grade on the question side does that). */
     static volatile boolean flipped;
 
-    /** Presses the AnkiDroid button for one of {@link Inputs#ACTIONS}. */
+    // ---- AnkiDroid needs a moment after each press. A press before that would hit the last card's buttons.
+
+    /** AnkiDroid takes this long at most to show the next side. */
+    private static final long NEXT_SIDE_MS = 1000;
+    private static final AtomicLong settledAt = new AtomicLong();
+    /** The side that shows that it is ready, or NO_CARD to wait for the time only. */
+    private static volatile int nextSide;
+    /** Since when a picked deck has been opening, or 0 once AnkiDroid showed a new screen. */
+    private static volatile long openingDeck;
+
+    /** The next press waits this long. */
+    static void settling(long ms) {
+        nextSide = NO_CARD;
+        settledAt.set(SystemClock.elapsedRealtime() + ms);
+    }
+
+    /** False if the picked deck still isn't up, so that a press could only hit the last one. */
+    private static boolean settle() {
+        while (SystemClock.elapsedRealtime() < settledAt.get() && (nextSide == NO_CARD || side() != nextSide)) pause(40);
+        settledAt.set(0);
+        long since = openingDeck;
+        openingDeck = 0;
+        return since == 0 || SystemClock.elapsedRealtime() - since > 5000;
+    }
+
+    /** Presses the AnkiDroid button for one of {@link Inputs#ACTIONS}, once the last press is done. */
     public static int press(String action) {
+        if (instance == null) return OFF;
+        if (!settle()) return NOT_FOUND;
+        int r = pressNow(action);
+        if (r != OK || action.startsWith("Scroll")) return r;
+        settling(action.equals("Undo") ? 300 : NEXT_SIDE_MS);
+        if (flipped) nextSide = ANSWER;
+        else if (menuPath(action) == null && !action.equals("Undo") || action.startsWith("Bury") || action.startsWith("Suspend")) nextSide = QUESTION;
+        else if (!action.equals("Undo")) settledAt.set(0);  // a flag, mark or replay leaves the card as it is
+        return r;
+    }
+
+    private static int pressNow(String action) {
         flipped = false;
         TapService s = instance;
         if (s == null) return OFF;
@@ -435,8 +496,12 @@ public class TapService extends AccessibilityService {
     }
 
     private static void pause() {
+        pause(400);
+    }
+
+    private static void pause(long ms) {
         try {
-            Thread.sleep(400);
+            Thread.sleep(ms);
         } catch (InterruptedException ignored) {
             Thread.currentThread().interrupt();
         }

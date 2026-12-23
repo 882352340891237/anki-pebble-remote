@@ -144,6 +144,12 @@ public final class WatchLink {
         return (int) dict.getLong(key + "_VALUE", -1);
     }
 
+    /** Reads a text from a received dictionary bundle, or "". */
+    static String getText(Bundle dict, int key) {
+        String s = "String".equals(dict.getString(key + "_TYPE")) ? dict.getString(key + "_VALUE") : null;
+        return s == null ? "" : s;
+    }
+
     /** Builds the message that tells the watch the helper status, settings and every input's label. */
     static Bundle statusAndLabels(Context c) {
         Bundle dict = new Bundle();

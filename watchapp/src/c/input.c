@@ -111,12 +111,6 @@ void click_config(void *ctx) {
   window_long_click_subscribe(BUTTON_ID_DOWN, 450, down_hold, NULL);
 }
 
-static uint32_t now_ms(void) {
-  time_t sec; uint16_t ms;
-  time_ms(&sec, &ms);
-  return (uint32_t)sec * 1000 + ms;
-}
-
 static AppTimer *s_tap_timer;
 static void single_tap_fire(void *data) { s_tap_timer = NULL; send_input(IN_TAP); }
 

@@ -328,7 +328,10 @@ final class Start {
         List<Deck> all = all(c), decks = forWatch(all);
         StringBuilder ids = new StringBuilder();
         for (Deck d : decks) ids.append(ids.length() == 0 ? "" : ",").append(d.id);
-        prefs(c).edit().putString("list", ids.toString()).apply();
+        String last = prefs(c).getString("list", "");
+        if (!last.equals(ids.toString())) {
+            prefs(c).edit().putString("list_before", last).putString("list", ids.toString()).apply();
+        }
         Bundle dict = new Bundle();
         Set<Deck> grey = new HashSet<>();
         if (Pocket.phoneLocked()) for (Deck d : decks) if (!byEar(c, d)) grey.add(d);
@@ -337,11 +340,24 @@ final class Start {
         return dict;
     }
 
-    /** Starts the deck on this line of the last list. */
-    static Bundle start(Context c, int line) {
-        String[] ids = prefs(c).getString("list", "").split(",");
-        Deck d = line < 0 || line >= ids.length || ids[line].isEmpty() ? null : find(all(c), Long.parseLong(ids[line]));
+    /**
+     * Starts the deck on this line of the last list. If it has another name there, the watch still showed
+     * the list before that one.
+     */
+    static Bundle start(Context c, int line, String name) {
+        List<Deck> all = all(c);
+        Deck d = onLine(all, prefs(c).getString("list", ""), line, name);
+        if (d == null) d = onLine(all, prefs(c).getString("list_before", ""), line, name);
         return carriesOn(c, d) ? goOn(c) : result(c, start(c, d));
+    }
+
+    /** The deck on a line of a list, or null if there is none with this name ("" = any). */
+    static Deck onLine(List<Deck> all, String list, int line, String name) {
+        String[] ids = list.split(",");
+        Deck d = line < 0 || line >= ids.length || ids[line].isEmpty() ? null : find(all, Long.parseLong(ids[line]));
+        if (d == null || name.isEmpty()) return d;
+        for (int most : ROW_BYTES) if (WatchLink.fit(d.onWatch(), most).equals(name)) return d;
+        return null;
     }
 
     private static int start(Context c, Deck d) {
@@ -357,7 +373,7 @@ final class Start {
         // The same way AnkiDroid's own home screen shortcuts open a deck.
         Intent i = new Intent().setClassName("com.ichi2.anki", "com.ichi2.anki.IntentHandler")
                 .putExtra("EXTRA_DECK_ID", d.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        return TapService.open(i) ? TapService.OK : NO_DECK;
+        return TapService.openDeck(i) ? TapService.OK : NO_DECK;
     }
 
     /** Picked the deck that is open already: goes on where the review is, if it can. */

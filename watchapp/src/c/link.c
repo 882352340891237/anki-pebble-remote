@@ -3,6 +3,12 @@
 
 static bool s_follow_told;         // what the helper last heard (it starts at off whenever the remote opens)
 
+uint32_t now_ms(void) {
+  time_t sec; uint16_t ms;
+  time_ms(&sec, &ms);
+  return (uint32_t)sec * 1000 + ms;
+}
+
 void buzz(int pulses) {
   static const uint32_t ms[] = { 15, 30, 60 };
   uint32_t d = ms[app.vibe_level < 0 || app.vibe_level > 2 ? 1 : app.vibe_level];
@@ -20,7 +26,13 @@ static int vibe_kind(int input) {
 #define FLASH_MS 260
 static AppTimer *s_flash_timer;
 static bool s_sending;
-static int s_pending = -1;         // one input queued while a message is in flight
+// Presses made while a message is in flight wait here, and go out in order: a grade must not be replaced by
+// the press after it. A press that has waited too long is dropped, with all presses behind it, as you
+// may have pressed again because nothing happened.
+#define QUEUE_LEN 4
+#define LATE_MS 1500
+static struct { int input; uint32_t at; } s_queue[QUEUE_LEN];
+static int s_queued;
 static int s_in_flight = -1;
 static bool s_answer_shown;        // our guess at whether the phone shows the answer side
 
@@ -67,23 +79,29 @@ static void start_failed(void) {
 // Never keep it for later, when it could grade the next card.
 static void send_failed(int input) {
   s_sending = false;
-  s_in_flight = s_pending = -1;
+  s_in_flight = -1;
+  bool start = input >= START_DECK_BASE;
+  for (int i = 0; i < s_queued; i++) if (s_queue[i].input >= START_DECK_BASE) start = true;
+  s_queued = 0;
   if (input >= 0) {
     // The helper sends its reason right after; with no word from it ever, the Pebble app can't reach it.
     if (app.status == ST_READY || app.status == ST_WAITING || app.status == ST_NO_ANSWER)
       app.status = app.heard ? ST_NO_ANSWER : ST_NO_HELPER;
     if (input < N_INPUTS) flash(input, true);
-    if (input >= START_DECK_BASE) start_failed();
     if (app.vibes & VIBE_FAIL) buzz(2);
   }
+  if (start) start_failed();
   redraw();
 }
 
 void send_now(int input) {
   DictionaryIterator *it;
   if (app_message_outbox_begin(&it) != APP_MSG_OK) { send_failed(input); return; }
-  if (input >= START_DECK_BASE) dict_write_int32(it, MESSAGE_KEY_START_DECK, input - START_DECK_BASE);
-  else if (input >= 0) dict_write_int32(it, MESSAGE_KEY_INPUT, input);
+  if (input >= START_DECK_BASE) {
+    dict_write_int32(it, MESSAGE_KEY_START_DECK, input - START_DECK_BASE);
+    // Its name too: the phone may have sent a newer list, in which this line is another deck.
+    if (app.opening[0]) dict_write_cstring(it, MESSAGE_KEY_DECKS, app.opening);
+  } else if (input >= 0) dict_write_int32(it, MESSAGE_KEY_INPUT, input);
   else {  // "hello": asks the phone for labels, and tells it how much room a card has (see picture.c)
     GSize s = layer_get_bounds(window_get_root_layer(window_stack_get_top_window())).size;
     dict_write_int32(it, MESSAGE_KEY_STATUS, (s.w - CARD_EDGES) * 1000 + s.h - CARD_TOP - 2 - CARD_BOTTOM);
@@ -94,18 +112,58 @@ void send_now(int input) {
   s_in_flight = input;
 }
 
+static bool is_press(int input) { return input <= IN_SCROLL_DOWN; }
+
+// A press that can't go to the phone, though the ones before it can.
+static void press_refused(int input) {
+  if (input < N_INPUTS) flash(input, true);
+  if (app.vibes & VIBE_FAIL) buzz(2);
+}
+
+static void queue(int input) {
+  if (input == IN_SCROLL_UP || input == IN_SCROLL_DOWN) {
+    if (s_queued > 0) return;  // a slide makes many: no need to catch up
+  } else if (input == IN_DECKS) {
+    for (int i = 0; i < s_queued; i++) if (s_queue[i].input == IN_DECKS) return;
+  }
+  if (s_queued == QUEUE_LEN) {
+    if (input >= START_DECK_BASE) start_failed();
+    press_refused(input);
+    return;
+  }
+  s_queue[s_queued].input = input;
+  s_queue[s_queued++].at = now_ms();
+}
+
+// Sends what is waiting. False if there was nothing.
+static bool send_next(void) {
+  int late = -1;
+  while (s_queued > 0) {
+    int input = s_queue[0].input;
+    bool old = now_ms() - s_queue[0].at > LATE_MS;
+    s_queued--;
+    for (int i = 0; i < s_queued; i++) s_queue[i] = s_queue[i + 1];
+    if (is_press(input) && (old || late >= 0)) { late = input; continue; }
+    if (late >= 0) press_refused(late);
+    send_now(input);
+    return true;
+  }
+  if (late >= 0) press_refused(late);
+  return false;
+}
+
 void send_input(int input) {
   if (input < N_INPUTS) {  // scroll steps, start and deck requests don't flash or light up
     if (app.labels[input][0] == '\0') return;
     if (app.display & DISP_LIGHT) light_enable_interaction();
     flash(input, false);
   }
-  if (s_sending) { s_pending = input; return; }  // newest press wins; keeps the phone in step
+  if (s_sending) { queue(input); return; }
   send_now(input);
 }
 
 // Tells the helper whether to send every card, once nothing else is on its way. This doesn't go in the
-// one-place queue: a press there would replace it, or it a press.
+// queue: only the latest choice matters.
 void follow_sync(void) {
   if (app.heard && app.review_open && !s_sending && app.follow != s_follow_told) send_now(app.follow ? IN_FOLLOW_ON : IN_FOLLOW_OFF);
 }
@@ -129,8 +187,7 @@ void outbox_sent(DictionaryIterator *it, void *ctx) {
     if (s_in_flight < N_INPUTS && (app.vibes & vibe_kind(s_in_flight))) buzz(1);
   }
   s_in_flight = -1;
-  if (s_pending >= 0) { int n = s_pending; s_pending = -1; send_now(n); }
-  else follow_sync();
+  if (!send_next()) follow_sync();
   redraw();
 }
 
@@ -138,6 +195,9 @@ void outbox_failed(DictionaryIterator *it, AppMessageResult reason, void *ctx) {
 
 void inbox_received(DictionaryIterator *it, void *ctx) {
   app.heard = true;
+  // All the settings come when the helper greets the remote. It may have been restarted, or the Pebble app
+  // connected again: then it no longer knows that the card stays on, and the watch would keep an old card.
+  if (dict_find(it, MESSAGE_KEY_VIBES) && s_follow_told == app.follow) s_follow_told = false;
   Tuple *q = dict_find(it, MESSAGE_KEY_CARD_Q);
   if (q && q->type == TUPLE_CSTRING) {
     Tuple *a = dict_find(it, MESSAGE_KEY_CARD_A), *g = dict_find(it, MESSAGE_KEY_CARD_TAG);
@@ -148,7 +208,7 @@ void inbox_received(DictionaryIterator *it, void *ctx) {
     if (g && g->type == TUPLE_CSTRING) strncpy(app.card_tag, g->value->cstring, sizeof(app.card_tag) - 1);
     s_answer_shown = app.card_a[0] != '\0';  // the phone says which side shows: keeps the grade count right
     app.glance_y = 0;
-    if (!app.deck_list && !(((app.display & DISP_CARDS) || app.follow) && app.review_open && !app.card_hidden)) {
+    if (!app.deck_list && !app.opening[0] && !(((app.display & DISP_CARDS) || app.follow) && app.review_open && !app.card_hidden)) {
       app.glance = true;  // card mode shows it anyway; otherwise it's a glance
       glance_keep();
     }
