@@ -45,7 +45,7 @@ enum { PERSIST_VIBES = 100, PERSIST_DISPLAY = 101, PERSIST_VIBE_LEVEL = 102, PER
 typedef struct {
   const char *name;
   uint8_t depth;  // 0 = top level
-  int16_t due;    // cards left in the deck and its subdecks, -1 = not sent
+  int due;        // cards left in the deck and its subdecks, -1 = not sent
   bool grey;      // can't start now (phone locked, and it isn't read aloud)
   bool open;      // its subdecks show
 } Deck;

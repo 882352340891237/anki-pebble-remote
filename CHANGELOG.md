@@ -293,6 +293,7 @@ Watch app and helper: a review of the whole project for bugs, unclear words and 
 - Changing "My language" forgets what was learnt about each kind of card, so the first cards no longer get the wrong voice.
 - Reading aloud: a side with only a sign on it, such as "=", or only a gap, no longer stops the card from being read.
 - "My shorthand" also works with emoji.
+- Watch: with hundreds or thousands of cards left, the numbers get smaller instead of running into "Good". Decks with more than 32,767 cards show their number.
 - Watch: the lines between question, answer and header show on black and white Pebbles.
 - Watch: nothing overlaps any more on the smaller Pebbles or with wide times such as 22:48.
 - Helper: the voice test tries the languages of your own decks, not always Spanish.

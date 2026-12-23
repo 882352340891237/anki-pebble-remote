@@ -115,6 +115,16 @@ static void draw_banner(GContext *ctx, int w, int h) {
                      GTextAlignmentCenter, NULL);
 }
 
+static int left_counts_width(GFont f, int gap) {
+  int total = 2 * gap;
+  for (int i = 0; i < 3; i++) {
+    char num[8];
+    snprintf(num, sizeof(num), "%d", app.left[i]);
+    total += text_size(num, f, 200).w;
+  }
+  return total;
+}
+
 // What's left, AnkiDroid style: "12 3 45" in blue, red and green, starting at x = left (or, with
 // left < 0, ending at x = -left). Returns the width (0 if unknown, and then draws nothing).
 static int draw_left_counts(GContext *ctx, int left, int y, GFont f, int gap) {
@@ -672,8 +682,16 @@ static void canvas_draw(GContext *ctx, int w, int h) {
   int y = h * 22 / 100;
   // What's left in the deck, AnkiDroid's colours; nothing if the phone hasn't said.
   if (app.left_known) {
+    // Thousands of cards need smaller numbers to stay clear of the first button's labels.
+    static char hold[LABEL_LEN + 6];
+    snprintf(hold, sizeof(hold), "hold %s", app.labels[IN_HOLD_UP]);
+    int click_w = text_size(app.labels[IN_UP], f_click, w).w, hold_w = app.labels[IN_HOLD_UP][0] ? text_size(hold, f_hold, w).w : 0;
+    int room = w - 10 - (click_w > hold_w ? click_w : hold_w) - 6 - 4;
     GFont f_left = fonts_get_system_font(big ? FONT_KEY_LECO_20_BOLD_NUMBERS : FONT_KEY_GOTHIC_18_BOLD);
-    draw_left_counts(ctx, 6, y + (big ? 6 : 4), f_left, big ? 10 : 7);
+    int gap = big ? 10 : 7, down = big ? 6 : 4;
+    if (big && left_counts_width(f_left, gap) > room) { f_left = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD); gap = 7; }
+    if (left_counts_width(f_left, gap) > room) { f_left = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD); gap = 4; down += 3; }
+    draw_left_counts(ctx, 6, y + down, f_left, gap);
     graphics_context_set_text_color(ctx, GColorLightGray);
     graphics_draw_text(ctx, "cards left", f_small, GRect(7, y + (big ? 30 : 22), lw, 16), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
   }

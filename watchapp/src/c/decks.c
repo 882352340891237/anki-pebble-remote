@@ -47,7 +47,7 @@ void show_decks(const char *text) {
     Deck *d = &app.decks[app.deck_count++];
     *d = (Deck){ .name = tab ? tab + 1 : p, .depth = tab ? atoi(grey ? p + 1 : p) : 0, .due = -1, .grey = grey };
     char *tab2 = tab ? strchr(tab + 1, '\t') : NULL;
-    if (tab2) { *tab2 = '\0'; d->due = (int16_t)atoi(tab2 + 1); }
+    if (tab2) { *tab2 = '\0'; d->due = atoi(tab2 + 1); }
     if (!nl) break;
     p = nl + 1;
   }
