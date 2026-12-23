@@ -1207,7 +1207,7 @@ final class Pocket {
         }
         Locale[] tries;
         if (kind.equals("mi")) {
-            tries = new Locale[] {new Locale("mi", "NZ"), new Locale("mi")};
+            tries = new Locale[] {new Locale("mi")};
         } else if (kind.equals("en")) {
             Locale own = Locale.getDefault();
             tries = own.getLanguage().equals("en") ? new Locale[] {own, Locale.UK, Locale.US}

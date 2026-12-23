@@ -172,3 +172,7 @@ Watchapp 0.15.1 (unchanged), helper 0.16.0.
 Watchapp 0.15.1 (unchanged), helper 0.16.1.
 
 - Reading aloud: a deck's language is also recognised by the phone's own name for it.
+
+## 0.16.2 (23 December 2026)
+
+- Phone helper: voices for every language are now found by language only (no country), the same way for all languages. Nothing else changes.
