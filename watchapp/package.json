@@ -62,8 +62,7 @@
       "REVIEW_OPEN": 28,
       "START_DECK": 29,
       "DECKS": 30,
-      "COUNTS": 31,
-      "ETA_MIN": 32
+      "COUNTS": 31
     },
     "resources": {
       "media": [
