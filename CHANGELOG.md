@@ -355,3 +355,9 @@ Watch app and helper 0.24.0. Install both together, over the old ones.
 
 - New name: Hands-free Review for AnkiDroid, shown as "Hands-free Review" on the watch and phone. The repository is now hands-free-review-for-ankidroid, and the download files are hands-free-review.pbw and hands-free-review-helper.apk. Nothing else changes: it installs as an update, keeps every setting, and tap mode stays switched on (its name in Accessibility is now "Hands-free Review taps").
 
+
+## 0.25.0 (24 December 2026)
+
+Helper only; the watch app stays 0.24.0.
+
+- Android Auto, picture view: the words stay in a narrow column in the middle and above the car's own title, so a car that shows the picture in a tall card no longer cuts them off. Longer cards wrap and get smaller to fit; words are only split when one word alone is too wide. Black background, the heaviest letters and a dark edge, for contrast when the car darkens the picture.

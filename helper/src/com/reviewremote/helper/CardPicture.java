@@ -19,23 +19,27 @@ final class CardPicture {
 
     static final int SIZE = 800;
     /**
-     * Where the text goes. The edges may be cut off when the car's panel isn't square, and the title
-     * and the play button can cover the lower part.
+     * Where the text goes: a narrow column in the middle, above the lower third. Some cars show the
+     * picture in a tall card and cut its sides (only the middle 55% or so shows), and put the title
+     * and the play button over its lower part.
      */
-    private static final int LEFT = 90, TOP = 80, WIDTH = SIZE - 2 * LEFT, HEIGHT = 470;
-    private static final int BIGGEST = 170, SMALLEST = 40, STEP = 5;
+    private static final int LEFT = 185, TOP = 50, WIDTH = SIZE - 2 * LEFT, HEIGHT = 460;
+    private static final int BIGGEST = 150, SMALLEST = 34, STEP = 4;
     /** The question above its answer: at most this big and this high. */
-    private static final int SMALL = 52, SMALL_HEIGHT = 130, GAP = 30;
+    private static final int SMALL = 50, SMALL_HEIGHT = 130, GAP = 26;
+    /** The car darkens the picture behind its own text, so: black ground, the heaviest letters, a dark edge. */
+    private static final Typeface HEAVY = Typeface.create("sans-serif-black", Typeface.NORMAL);
 
     static Bitmap draw(String question, String answer) {
         Bitmap b = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(b);
-        canvas.drawColor(Color.rgb(16, 28, 44));
+        canvas.drawColor(Color.BLACK);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setTypeface(HEAVY);
         p.setTextAlign(Paint.Align.CENTER);
         int top = TOP, height = HEIGHT;
         if (!answer.isEmpty() && !question.isEmpty()) {
-            p.setColor(Color.rgb(160, 185, 210));
+            p.setColor(Color.rgb(190, 215, 240));
             List<String> small = fit(question, p, SMALL, SMALL_HEIGHT);
             int used = lineHeight(p) * small.size();
             write(canvas, small, p, top, used);
@@ -43,7 +47,6 @@ final class CardPicture {
             height -= used + GAP;
         }
         p.setColor(Color.WHITE);
-        p.setTypeface(Typeface.DEFAULT_BOLD);
         List<String> big = fit(answer.isEmpty() ? question : answer, p, BIGGEST, height);
         write(canvas, big, p, top, height);
         return b;
@@ -105,7 +108,13 @@ final class CardPicture {
     private static void write(Canvas canvas, List<String> lines, Paint p, int top, int height) {
         int step = lineHeight(p);
         float y = top + (height - step * lines.size()) / 2f + p.getTextSize() * 0.94f;
+        Paint edge = new Paint(p);
+        edge.setColor(Color.BLACK);
+        edge.setStyle(Paint.Style.STROKE);
+        edge.setStrokeJoin(Paint.Join.ROUND);
+        edge.setStrokeWidth(Math.max(3, p.getTextSize() / 12f));
         for (String l : lines) {
+            canvas.drawText(l, SIZE / 2f, y, edge);
             canvas.drawText(l, SIZE / 2f, y, p);
             y += step;
         }
