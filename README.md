@@ -66,7 +66,7 @@ If a press doesn't work, the watch buzzes twice and says why.
 
 **Picking a deck.** With no review open, the watch lists the decks with cards due. Pick one and it opens in AnkiDroid. With the phone locked, decks that are read aloud start by ear, and the others are grey.
 
-**The card on the watch.** For a moment with Show card, for as long as you like by holding a finger, or always. Text only, as big as fits.
+**The card on the watch.** For a moment with Show card, for as long as you like by holding a finger, or always. Text only, as big as fits, and in Latin letters (see [Limits](#limits)).
 
 **Reading aloud.** You choose the decks.
 - To set it up, tap **Allow access to AnkiDroid's cards** in the helper, then **Choose decks**. **Test voice and check setup** says what's missing.
@@ -156,6 +156,7 @@ Android warns that accessibility apps get "full control", because in general the
 
 - Button presses need AnkiDroid's review screen in front. With the screen off, only decks that are read aloud can be reviewed, and flags, marks and whole-note actions aren't available.
 - Undo, bury, suspend, mark and flags are looked for on AnkiDroid's top bar, then in its ⋮ menu. Menus differ between AnkiDroid versions, so these are less certain than the grades. Showing Undo on the top bar is quicker.
+- The watch's own fonts only have Latin letters. On the watch's card view, other alphabets (such as Japanese or Russian) and some Vietnamese letters show as empty boxes. Reading aloud works with all of them.
 - The Android Auto display hasn't been tried in a real car. It and some newer details have only been tested on a computer. Tested on the author's watch and phone: grades, undo, opening by itself, starting from the watch, reviewing with the screen off, and showing the card for a moment.
 - The older Pebbles have no touch screen, so there a long card can't be scrolled on the watch.
 - With the screen off, the last grade is held back so that it can be undone. The cards left follow when you flip the next card.
