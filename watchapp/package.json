@@ -1,0 +1,77 @@
+{
+  "name": "review-remote",
+  "author": "Review Remote",
+  "version": "0.15.1",
+  "keywords": [
+    "pebble-app",
+    "anki",
+    "flashcards",
+    "remote"
+  ],
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Review Remote",
+    "uuid": "ecb6aecc-cfc9-40e4-b5a6-d8c991f3bce1",
+    "sdkVersion": "3",
+    "enableMultiJS": false,
+    "targetPlatforms": [
+      "basalt",
+      "diorite",
+      "emery",
+      "flint"
+    ],
+    "watchapp": {
+      "watchface": false
+    },
+    "companionApp": {
+      "android": {
+        "url": "https://github.com/882352340891237/anki-pebble-remote",
+        "apps": [
+          {
+            "package": "com.reviewremote.helper"
+          }
+        ]
+      }
+    },
+    "messageKeys": {
+      "INPUT": 0,
+      "STATUS": 1,
+      "LABEL0": 10,
+      "LABEL1": 11,
+      "LABEL2": 12,
+      "LABEL3": 13,
+      "LABEL4": 14,
+      "LABEL5": 15,
+      "LABEL6": 16,
+      "LABEL7": 17,
+      "LABEL8": 18,
+      "LABEL9": 19,
+      "LABEL10": 20,
+      "LABEL11": 21,
+      "LABEL12": 22,
+      "VIBES": 3,
+      "VIBE_LEVEL": 4,
+      "DISPLAY": 5,
+      "SCROLL": 6,
+      "CARD_TAG": 7,
+      "CARD_Q": 8,
+      "CARD_A": 9,
+      "DECK_NAME": 27,
+      "REVIEW_OPEN": 28,
+      "START_DECK": 29,
+      "DECKS": 30
+    },
+    "resources": {
+      "media": [
+        {
+          "type": "bitmap",
+          "name": "MENU_ICON",
+          "file": "images/menu_icon.png",
+          "menuIcon": true
+        }
+      ]
+    }
+  }
+}

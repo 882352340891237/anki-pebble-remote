@@ -1,0 +1,261 @@
+package com.reviewremote.helper;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Starting a review from the watch. While no review is open the watch shows a start screen with one
+ * deck, and a list of the others.
+ *
+ * With the phone unlocked, the deck opens in AnkiDroid. A locked phone can't be unlocked from here,
+ * so then the review goes by ear (see {@link Pocket}), if the deck is one that is read aloud.
+ */
+final class Start {
+    private Start() {}
+
+    private static final Uri DECKS = Uri.parse("content://com.ichi2.anki.flashcards/decks");
+    private static final Uri SELECTED = Uri.parse("content://com.ichi2.anki.flashcards/selected_deck");
+
+    /** Status codes for the watch, next to those in TapService and Remote. */
+    static final int LOCKED = 9, NO_DECK = 10, NOTHING_DUE = 11;
+
+    /** Space for the deck list and for one name on the watch, in bytes. */
+    static final int LIST_BYTES = 900, NAME_BYTES = 40, ROW_BYTES = 30;
+
+    static final class Deck {
+        final long id;
+        final String name;
+        final int due;
+
+        Deck(long id, String name, int due) {
+            this.id = id;
+            this.name = name;
+            this.due = due;
+        }
+    }
+
+    // ------------------------------------------------------------------ settings
+
+    private static SharedPreferences prefs(Context c) {
+        return c.getSharedPreferences("start", Context.MODE_PRIVATE);
+    }
+
+    /** The deck chosen for the start screen, or 0 for the one last opened in AnkiDroid. */
+    static long chosen(Context c) {
+        return prefs(c).getLong("deck", 0);
+    }
+
+    static void choose(Context c, long id) {
+        prefs(c).edit().putLong("deck", id).apply();
+    }
+
+    // ------------------------------------------------------------------ what the watch is told
+
+    private static int told = -1;
+
+    /** Adds whether a review is open, and the deck that Start opens as far as it is known. */
+    static synchronized void describe(Context c, Bundle dict) {
+        told = TapService.reviewOpen() ? 1 : 0;
+        WatchLink.putInt(dict, WatchLink.KEY_REVIEW_OPEN, told);
+        WatchLink.putText(dict, WatchLink.KEY_DECK_NAME, prefs(c).getString("name", ""));
+    }
+
+    /** A review may have started or ended: tells the watch if so. Works on a thread of its own. */
+    static void changed(final Context c) {
+        if (!ListenerService.remoteOpen) return;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                Bundle dict = new Bundle();
+                synchronized (Start.class) {
+                    int now = TapService.reviewOpen() ? 1 : 0;
+                    if (now == told) return;
+                    told = now;
+                    WatchLink.putInt(dict, WatchLink.KEY_REVIEW_OPEN, now);
+                }
+                // Going to the start screen, the deck last opened may be another one by now.
+                if (told == 0) WatchLink.putText(dict, WatchLink.KEY_DECK_NAME, name(c));
+                sendAll(c, dict);
+            }
+        }).start();
+    }
+
+    /** Looks up the deck that Start opens, and tells the watch if its name has changed. */
+    static void refreshName(Context c) {
+        String before = prefs(c).getString("name", "");
+        String now = name(c);
+        if (now.equals(before)) return;
+        Bundle dict = new Bundle();
+        WatchLink.putText(dict, WatchLink.KEY_DECK_NAME, now);
+        sendAll(c, dict);
+    }
+
+    private static String name(Context c) {
+        Deck d = deck(c);
+        String name = d == null ? "" : WatchLink.fit(DeckTree.shortName(d.name), NAME_BYTES);
+        prefs(c).edit().putString("name", name).apply();
+        return name;
+    }
+
+    static String shownName(Context c) {
+        return prefs(c).getString("name", "");
+    }
+
+    private static void sendAll(Context c, Bundle dict) {
+        for (String p : WatchLink.pebbleApps(c)) WatchLink.send(c, p, null, dict);
+    }
+
+    // ------------------------------------------------------------------ decks
+
+    private static final Pattern NUMBER = Pattern.compile("\\d+");
+
+    private static List<Deck> query(Context c, Uri uri) {
+        List<Deck> out = new ArrayList<>();
+        if (!Pocket.allowed(c)) return out;
+        Cursor q = null;
+        try {
+            q = c.getContentResolver().query(uri, new String[] {"deck_id", "deck_name", "deck_count"}, null, null, null);
+            while (q != null && q.moveToNext()) {
+                int due = 0;
+                Matcher m = NUMBER.matcher(String.valueOf(q.getString(2)));  // [learning, review, new]
+                while (m.find()) due += Integer.parseInt(m.group());
+                out.add(new Deck(Long.parseLong(q.getString(0)), q.getString(1), due));
+            }
+        } catch (RuntimeException e) {
+            Remote.log(c, "Couldn't get the decks from AnkiDroid: " + e);
+        } finally {
+            if (q != null) q.close();
+        }
+        return out;
+    }
+
+    /** All decks, in AnkiDroid's order. */
+    static List<Deck> all(Context c) {
+        return query(c, DECKS);
+    }
+
+    private static Deck find(List<Deck> decks, long id) {
+        for (Deck d : decks) if (d.id == id) return d;
+        return null;
+    }
+
+    /** The deck that Start opens, or null if AnkiDroid doesn't say. */
+    private static Deck deck(Context c) {
+        long id = chosen(c);
+        Deck d = id == 0 ? null : find(all(c), id);
+        if (d != null) return d;
+        List<Deck> last = query(c, SELECTED);
+        return last.isEmpty() ? null : last.get(0);
+    }
+
+    /** The decks for the watch's list: those with cards due, as many levels as there is room for. */
+    static List<Deck> forWatch(List<Deck> all) {
+        List<Deck> out = new ArrayList<>();
+        int deepest = 0;
+        for (Deck d : all) {
+            if (d.due == 0) continue;
+            out.add(d);
+            deepest = Math.max(deepest, depth(d.name));
+        }
+        for (; deepest > 0 && size(out) > LIST_BYTES; deepest--) {
+            List<Deck> fewer = new ArrayList<>();
+            for (Deck d : out) if (depth(d.name) < deepest) fewer.add(d);
+            out = fewer;
+        }
+        while (size(out) > LIST_BYTES) out.remove(out.size() - 1);
+        return out;
+    }
+
+    static String lines(List<Deck> decks) {
+        StringBuilder b = new StringBuilder();
+        for (Deck d : decks) {
+            b.append(depth(d.name)).append('\t')
+                    .append(WatchLink.fit(DeckTree.shortName(d.name).replaceAll("\\s+", " "), ROW_BYTES)).append('\n');
+        }
+        return b.toString();
+    }
+
+    private static int size(List<Deck> decks) {
+        return lines(decks).getBytes(StandardCharsets.UTF_8).length;
+    }
+
+    private static int depth(String deck) {
+        int n = 0;
+        for (int i = deck.indexOf("::"); i >= 0; i = deck.indexOf("::", i + 2)) n++;
+        return n;
+    }
+
+    // ------------------------------------------------------------------ asked by the watch
+
+    /** The answer to "send me the deck list". The list is kept, as the watch then names a line of it. */
+    static Bundle list(Context c) {
+        List<Deck> decks = forWatch(all(c));
+        StringBuilder ids = new StringBuilder();
+        for (Deck d : decks) ids.append(ids.length() == 0 ? "" : ",").append(d.id);
+        prefs(c).edit().putString("list", ids.toString()).apply();
+        Bundle dict = new Bundle();
+        WatchLink.putText(dict, WatchLink.KEY_DECKS, lines(decks));
+        if (decks.isEmpty()) WatchLink.putInt(dict, WatchLink.KEY_STATUS, Pocket.allowed(c) ? NOTHING_DUE : NO_DECK);
+        return dict;
+    }
+
+    /** Starts the deck on the start screen. Returns the message for the watch. */
+    static Bundle start(Context c) {
+        return result(c, start(c, deck(c)));
+    }
+
+    /** Starts the deck on this line of the last list. */
+    static Bundle start(Context c, int line) {
+        String[] ids = prefs(c).getString("list", "").split(",");
+        Deck d = line < 0 || line >= ids.length || ids[line].isEmpty() ? null : find(all(c), Long.parseLong(ids[line]));
+        return result(c, start(c, d));
+    }
+
+    private static int start(Context c, Deck d) {
+        if (!TapService.isOn()) return TapService.OFF;
+        if (d == null) return NO_DECK;
+        if (d.due == 0) return NOTHING_DUE;
+        if (Pocket.phoneLocked()) {
+            ContentValues v = new ContentValues();
+            v.put("deck_id", d.id);
+            return Pocket.startDeck(v, SELECTED) ? TapService.OK : LOCKED;
+        }
+        // The same way AnkiDroid's own home screen shortcuts open a deck.
+        Intent i = new Intent().setClassName("com.ichi2.anki", "com.ichi2.anki.IntentHandler")
+                .putExtra("EXTRA_DECK_ID", d.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return TapService.open(i) ? TapService.OK : NO_DECK;
+    }
+
+    private static Bundle result(final Context c, int status) {
+        Remote.log(c, "Start from the watch: " + (status == TapService.OK ? "done" : Remote.describe(status)));
+        Bundle dict = new Bundle();
+        WatchLink.putInt(dict, WatchLink.KEY_STATUS, status);
+        if (status == TapService.OK) {
+            synchronized (Start.class) {
+                told = 1;
+            }
+            WatchLink.putInt(dict, WatchLink.KEY_REVIEW_OPEN, 1);
+            // In case AnkiDroid didn't get there after all.
+            new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    changed(c);
+                }
+            }, 8000);
+        }
+        return dict;
+    }
+}

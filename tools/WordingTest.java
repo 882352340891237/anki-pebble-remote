@@ -1,0 +1,99 @@
+package com.reviewremote.helper;
+
+import java.io.FileInputStream;
+import java.util.Collections;
+
+/** Checks Wording.java with made-up cards. Run it with: sh tools/test_wording.sh */
+public class WordingTest {
+    private static Wording w;
+    private static int bad;
+
+    private static void check(String deck, String q, String a, String wantQ, String wantA) {
+        Wording.Spoken s = w.word(q, a, deck, Wording.ANY, Wording.ANY, Collections.<String>emptySet());
+        boolean ok = String.valueOf(s.question).equals(wantQ) && String.valueOf(s.answer).equals(wantA);
+        if (ok) return;
+        bad++;
+        System.out.println("FAILED " + q + "\n   got  " + s.question + "  >>  " + s.answer
+                + "\n   want " + wantQ + "  >>  " + wantA);
+    }
+
+    public static void main(String[] args) throws Exception {
+        w = new Wording(new FileInputStream(args[0]));
+        String es = "Spanish::Test", en = "Science";
+        check(es, "la ventana", "window", "es:la ventana", "en:window");
+        check(es, "mesa (nf)", "table", "es:la mesa", "en:table");
+        check(es, "window (doesn't start with P)", "ventana (nf)", "en:window|p:150|en:doesn't start with P", "es:la ventana");
+        check(es, "heavy (adj)", "pesado (adj)", "en:heavy|p:150|en:adjective", "es:pesado");
+        check(es, "tired", "cansado/a", "en:tired", "es:cansado, cansada");
+        check(es, "sin", "without", "es:sin", "en:without");
+        check(es, "Use <b>desde</b> for a starting point", "ok", "en:Use|es:desde|en:for a starting point", "en:ok");
+        check(es, "3", "tres", "en:3", "es:tres");
+        check(en, "What is H2O?", "Water<br>[sound:a.mp3]<script>if (a > b) {}</script>", "en:What is H2O?", "en:Water");
+        check(en, "<span style=\"display:none\">secret</span>Shown &amp; read", "a = b", "en:Shown and read", "en:a is b");
+        check(en, "<img src=\"x.png\">", "Everest", "null", "en:Everest");
+        check(en, "Q", "Answer<hr>A long note", "en:Q", "en:Answer");
+        // Notes and hints in brackets are read in English, and only with the question.
+        check(es, "sofa (no S)", "diván (nm)", "en:sofa|p:150|en:no letter S", "es:el diván");
+        check(es, "sofa (not sofá)", "diván (nm)", "en:sofa|p:150|en:not|es:sofá", "es:el diván");
+        check(es, "diván (nm)", "sofa (not sofá) (no S)", "es:el diván", "en:sofa");
+        check(es, "to jump (not a noun!)", "saltar", "en:to jump|p:150|en:not a noun!", "es:saltar");
+        // Gaps
+        String gap = "<span class=\"cloze\" data-cloze=\"x&#x20;y\" data-ordinal=\"1\">", end = "</span>";
+        check(es, "yo " + gap + "[\u2026cantar\u2026]" + end + " (en casa)", "yo " + gap + "canto" + end + " (en casa)",
+                "es:yo|p:150|es:cantar|p:150|es:en casa", "es:yo canto|p:150|es:en casa");
+        check(en, "The sky is " + gap + "[...]" + end, "The sky is " + gap + "blue" + end,
+                "en:The sky is|p:150|en:blank", "en:The sky is blue");
+        check(en, "The sky is " + gap + "[colour]" + end + " today", "blue",
+                "en:The sky is|p:150|en:blank|p:150|en:colour|p:150|en:today", "en:blue");
+        // Maths
+        check(en, "\\(\\frac{a}{b} + x^2\\)", "10<sup>3</sup> m", "en:a over b plus x squared", "en:10 cubed m");
+        // Other languages, from the deck's name or the alphabet
+        check("French::Food", "bread", "le pain", "en:bread", "fr:le pain");
+        check("Deutsch", "das Brötchen", "bread roll", "de:das Brötchen", "en:bread roll");
+        check("Japanese", "<ruby>猫<rt>ねこ</rt></ruby>", "cat", "ja:猫", "en:cat");
+        check("Languages", "Cat in Russian: кошка", "ok", "en:Cat in Russian|ru:кошка", "en:ok");
+        check(en, "What is π?", "3.14", "en:What is π?", "en:3.14");
+        // The meaning that is marked in a list is stressed
+        check(es, "(regular), usual", "regular", "en+:regular|p:150|en:usual", "es:regular");
+        check(es, "usual, (regular) (adj)", "regular", "en:usual|p:150|en+:regular|p:150|en:adjective", "es:regular");
+        check(es, "to (finish), stop (no T)", "finalizar", "en+:to finish|p:150|en:stop|p:150|en:no letter T", "es:finalizar");
+        check(es, "(to finish,) stop", "finalizar", "en+:to finish|p:150|en:stop", "es:finalizar");
+        check(es, "usual, <b>regular</b>", "regular", "en:usual|p:150|en+:regular", "es:regular");
+        check(es, "<b>usual, regular</b>", "regular", "en:usual, regular", "es:regular");
+        check(es, "(noun) window, pane", "ventana", "en:noun|p:150|en:window, pane", "es:ventana");
+        check(es, "to run (fast), sprint", "correr", "en:to run|p:150|en:fast|p:150|en:, sprint".replace("en:, ", "en:"), "es:correr");
+        w.brackets = Wording.LEAVE_OUT;
+        check(es, "(regular), usual", "regular", "en:usual", "es:regular");
+        w.brackets = Wording.AS_USUAL;
+        check(es, "(regular), usual", "regular", "en:regular|p:150|en:usual", "es:regular");
+        w.brackets = Wording.STRESS;
+        // Empty brackets: nothing alike, or a gap in a sentence
+        check(es, "great, famous (adj) ( )", "ilustre", "en:great, famous|p:150|en:adjective|p:150|en:dissimilar word", "es:ilustre");
+        check(es, "() great", "ilustre ()", "en:dissimilar word|p:150|en:great", "es:ilustre");
+        check(es, "Ella () al mercado.", "goes", "es:Ella|p:150|en:blank|p:150|es:al mercado.", "en:goes");
+        check(en, "What does print() do?", "It prints", "en:What does print|p:150|en:do?", "en:It prints");
+        w.emptyBrackets = "";
+        check(es, "great ()", "ilustre", "en:great", "es:ilustre");
+        w.emptyBrackets = Wording.DISSIMILAR;
+        // The user's own shorthand
+        check(es, ")famous(, great ()", "ilustre", "en:famous, great|p:150|en:dissimilar word", "es:ilustre");
+        String wrong = w.shorthand("() = nothing similar\n)*( = *, not quite alike\n(*( = *, different ending\nWOTD = word of the day");
+        if (wrong != null) bad++;
+        if (!"oops".equals(new Wording(new FileInputStream(args[0])).shorthand("oops"))) bad++;
+        check(es, ")famous(, great () (adj)", "ilustre (adj)",
+                "en:famous|p:150|en:not quite alike|p:150|en:great|p:150|en:nothing similar|p:150|en:adjective", "es:ilustre");
+        check(es, "(noun) table (long) desk (x)", "mesa (nf)", "en:noun|p:150|en:table|p:150|en:long|p:150|en:desk|p:150|en:x", "es:la mesa");
+        check(es, "ilustre", ")famous(, great ()", "es:ilustre", "en:famous, great");
+        check(en, "WOTD", "(remark(", "en:word of the day", "en:remark");
+        // Plain text for the watch
+        String[] t = Wording.plain("The <b>sky</b> is " + gap + "[...]" + end + "<br><img src='a.png'>",
+                "The <b>sky</b> is " + gap + "blue" + end, Collections.<String>emptySet());
+        if (!t[0].equals("The sky is [...]\n[picture]") || !t[1].equals("The sky is blue")) {
+            bad++;
+            System.out.println("FAILED plain: " + t[0] + " >> " + t[1]);
+        }
+        bad += DeckTreeTest.run();
+        System.out.println(bad == 0 ? "All wording tests passed." : bad + " failed.");
+        System.exit(bad);
+    }
+}

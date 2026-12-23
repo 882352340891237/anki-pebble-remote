@@ -1,0 +1,107 @@
+package com.reviewremote.helper;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Draws a card as a picture for Android Auto, with the text as big as fits. Android Auto gives a
+ * song's title one small size, but shows its cover large.
+ */
+final class CardPicture {
+    private CardPicture() {}
+
+    static final int SIZE = 800;
+    /**
+     * Where the text goes. The edges may be cut off when the car's panel isn't square, and the title
+     * and the play button can cover the lower part.
+     */
+    private static final int LEFT = 90, TOP = 80, WIDTH = SIZE - 2 * LEFT, HEIGHT = 470;
+    private static final int BIGGEST = 170, SMALLEST = 40, STEP = 5;
+    /** The question above its answer: at most this big and this high. */
+    private static final int SMALL = 52, SMALL_HEIGHT = 130, GAP = 30;
+
+    static Bitmap draw(String question, String answer) {
+        Bitmap b = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(b);
+        canvas.drawColor(Color.rgb(16, 28, 44));
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setTextAlign(Paint.Align.CENTER);
+        int top = TOP, height = HEIGHT;
+        if (!answer.isEmpty() && !question.isEmpty()) {
+            p.setColor(Color.rgb(160, 185, 210));
+            List<String> small = fit(question, p, SMALL, SMALL_HEIGHT);
+            int used = lineHeight(p) * small.size();
+            write(canvas, small, p, top, used);
+            top += used + GAP;
+            height -= used + GAP;
+        }
+        p.setColor(Color.WHITE);
+        p.setTypeface(Typeface.DEFAULT_BOLD);
+        List<String> big = fit(answer.isEmpty() ? question : answer, p, BIGGEST, height);
+        write(canvas, big, p, top, height);
+        return b;
+    }
+
+    /** Sets the biggest text size that fits, and returns the lines. Text too long for that is cut. */
+    private static List<String> fit(String text, Paint p, int biggest, int height) {
+        for (int size = biggest; size >= SMALLEST; size -= STEP) {
+            p.setTextSize(size);
+            List<String> lines = wrap(text, p, false);
+            if (lines != null && lines.size() * lineHeight(p) <= height) return lines;
+        }
+        p.setTextSize(SMALLEST);
+        List<String> lines = wrap(text, p, true);
+        int most = Math.max(1, height / lineHeight(p));
+        if (lines.size() <= most) return lines;
+        lines = new ArrayList<>(lines.subList(0, most));
+        String last = lines.get(most - 1);
+        while (!last.isEmpty() && p.measureText(last + "\u2026") > WIDTH) last = last.substring(0, last.length() - 1);
+        lines.set(most - 1, last.trim() + "\u2026");
+        return lines;
+    }
+
+    /** Null if a word is wider than the picture, unless such words may be cut in two. */
+    private static List<String> wrap(String text, Paint p, boolean cut) {
+        List<String> out = new ArrayList<>();
+        for (String part : text.split("\n")) {
+            String line = "";
+            for (String word : part.trim().split("\\s+")) {
+                String longer = line.isEmpty() ? word : line + " " + word;
+                if (p.measureText(longer) <= WIDTH) {
+                    line = longer;
+                    continue;
+                }
+                if (!line.isEmpty()) out.add(line);
+                while (p.measureText(word) > WIDTH) {
+                    if (!cut) return null;
+                    int n = Math.max(1, p.breakText(word, true, WIDTH, null));
+                    out.add(word.substring(0, n));
+                    word = word.substring(n);
+                }
+                line = word;
+            }
+            if (!line.isEmpty()) out.add(line);
+        }
+        return out;
+    }
+
+    private static int lineHeight(Paint p) {
+        return Math.round(p.getTextSize() * 1.18f);
+    }
+
+    /** Centred in the space. */
+    private static void write(Canvas canvas, List<String> lines, Paint p, int top, int height) {
+        int step = lineHeight(p);
+        float y = top + (height - step * lines.size()) / 2f + p.getTextSize() * 0.94f;
+        for (String l : lines) {
+            canvas.drawText(l, SIZE / 2f, y, p);
+            y += step;
+        }
+    }
+}

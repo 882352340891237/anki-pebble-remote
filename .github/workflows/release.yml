@@ -1,0 +1,43 @@
+# Makes a GitHub release from what's already in the repo. It only runs when someone presses
+# "Run workflow" on the Actions tab (never on push or on a schedule).
+# Version: watchapp/package.json. Notes: that version's section of CHANGELOG.md.
+# Files: release/anki-pebble-remote-helper.apk and release/anki-pebble-remote.pbw.
+name: Make a release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the version and notes
+        id: info
+        run: |
+          version=$(jq -r .version watchapp/package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          {
+            echo "**Download both files below on your Android phone.** The \`.apk\` is the phone app and the \`.pbw\` is the watch app. Setup steps are in the [README](../../#%EF%B8%8F-download)."
+            echo
+            # The CHANGELOG section that starts with "## <version>" (up to the next "## ").
+            awk -v v="## $version" 'index($0, v) == 1 {on=1; next} /^## / && on {exit} on' CHANGELOG.md
+          } > notes.md
+          if [ "$(grep -c . notes.md)" -le 1 ]; then
+            echo "CHANGELOG.md has no section for $version"; exit 1
+          fi
+          cat notes.md
+
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.info.outputs.version }}" \
+            release/anki-pebble-remote-helper.apk release/anki-pebble-remote.pbw \
+            --target "$GITHUB_SHA" \
+            --title "Anki Pebble Remote ${{ steps.info.outputs.version }}" \
+            --notes-file notes.md --latest

@@ -1,0 +1,1046 @@
+package com.reviewremote.helper;
+
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Turns any card into something that sounds right when read aloud, with rules only: no audio in
+ * the cards, no AI service and no internet, so a new text card works as soon as it is added.
+ *
+ * 1. The card's HTML becomes plain lines, without what can't be heard (scripts, hidden text,
+ *    pictures, small print) and without template labels and footers that are on every card.
+ * 2. Abbreviations and symbols become words: "mesa (nf)" is read as "la mesa".
+ * 3. Each piece of text is read in its own language. That comes from a word list
+ *    (assets/words.bin), then from what this side of this kind of card usually is.
+ *
+ * No Android classes in here, so it can be run and tested on a computer (see tools/).
+ */
+final class Wording {
+    /**
+     * Text languages. ES is the language being learned: Spanish, or another one
+     * if the deck's name says so ("French::Verbs"). Only Spanish has a word list; for the others,
+     * whatever isn't English is taken for the deck's language.
+     */
+    static final int ANY = 0, ES = 1, EN = 2, MI = 3;
+    private static final String[] CODE = {"en", "es", "en", "mi"};
+    private static final String[] DECK_LANGUAGES = ("es spanish español espanol castellano,fr french français francais,"
+            + "de german deutsch,it italian italiano,pt portuguese português portugues,nl dutch nederlands,sv swedish svenska,"
+            + "nb norwegian norsk,da danish dansk,fi finnish suomi,pl polish polski,cs czech čeština,tr turkish türkçe,"
+            + "id indonesian,vi vietnamese,ro romanian,hu hungarian magyar,ca catalan català,ja japanese kanji 日本語,"
+            + "zh chinese mandarin hsk 中文,ko korean 한국어,ru russian русский,uk ukrainian,el greek,ar arabic,he hebrew,"
+            + "hi hindi,th thai,mi reo").split(",");
+    /** The code of the language in the ES slot, for the card being worded. */
+    private String other = "es";
+    private boolean isSpanish = true, languageDeck;
+
+    /** The language a deck teaches, going by its name, or null. "mi" has its own rules (see miWords). */
+    static String taught(String deck) {
+        String l = named(deck);
+        return "mi".equals(l) ? null : l;
+    }
+
+    private static String plainLetters(String s) {
+        return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+    }
+
+    private static String named(String deck) {
+        Set<String> words = new HashSet<>(Arrays.asList(deck.toLowerCase(Locale.ROOT).split("[^\\p{L}]+")));
+        for (String l : DECK_LANGUAGES) {
+            String[] n = l.split(" ");
+            for (int i = 1; i < n.length; i++) if (words.contains(n[i])) return n[0];
+            // The phone's own name for it, with and without accents.
+            String name = new Locale(n[0]).getDisplayLanguage(Locale.ENGLISH).toLowerCase(Locale.ROOT);
+            if (words.contains(name) || words.contains(plainLetters(name))) return n[0];
+        }
+        return null;
+    }
+
+    /** A card in words. question or answer is null if that side has nothing to read. */
+    static final class Spoken {
+        String question, answer;
+        /** The main language of each side, or ANY if it could be either. */
+        int questionLang, answerLang;
+        /** Whether the side has a picture, which may be all it has. */
+        boolean questionPicture, answerPicture;
+    }
+
+    private final int[] spanish, english;
+    private final byte[] triples = new byte[16384];
+
+    Wording(InputStream words) throws IOException {
+        DataInputStream in = new DataInputStream(words);
+        try {
+            spanish = ints(in);
+            english = ints(in);
+            in.readFully(triples);
+        } finally {
+            in.close();
+        }
+    }
+
+    private static int[] ints(DataInputStream in) throws IOException {
+        byte[] b = new byte[in.readInt() * 4];
+        in.readFully(b);
+        int[] a = new int[b.length / 4];
+        java.nio.ByteBuffer.wrap(b).asIntBuffer().get(a);
+        return a;
+    }
+
+    /**
+     * Words the card. deck is its full deck name. usualQ and usualA are the languages these sides
+     * usually are on this kind of card (ANY if not known yet). labels are the fixed texts of the
+     * card's template (see {@link #labels}).
+     */
+    synchronized Spoken word(String questionHtml, String answerHtml, String deck, int usualQ, int usualA, Set<String> labels) {
+        String taught = taught(deck);
+        languageDeck = taught != null;
+        other = languageDeck ? taught : "es";
+        isSpanish = other.equals("es");
+        Spoken s = new Spoken();
+        s.questionPicture = PICTURE.matcher(visible(questionHtml)).find();
+        s.answerPicture = PICTURE.matcher(visible(answerHtml)).find();
+        List<String> q = lines(questionHtml), a = lines(answerHtml);
+        q = questionPart(q, labels);
+        a = answerPart(a, q, labels);
+
+        boolean mi = "mi".equals(named(deck));
+        int lq = language(q, mi), la = language(a, mi);
+        if (languageDeck) {
+            // A word that fits both ("sin", "hotel") is what this side usually is, or else the
+            // language that the other side isn't.
+            if (lq == ANY) lq = usualQ;
+            if (la == ANY) la = usualA;
+            if (lq == ANY && la != ANY) lq = la == ES ? EN : ES;
+            if (la == ANY && lq != ANY) la = lq == ES ? EN : ES;
+            // Both the same is unusual: go by what this kind of card normally has.
+            if (lq == la && usualQ != ANY && usualA != ANY && usualQ != usualA) {
+                lq = usualQ;
+                la = usualA;
+            }
+        }
+        if (lq == ANY) lq = usualQ;
+        if (la == ANY) la = usualA;
+        // Nothing to go on, such as a bare number: on a two-language card it's the other language.
+        if (lq == ANY) lq = la == ES || la == MI ? EN : deckLanguage(la);
+        if (la == ANY) la = lq == ES || lq == MI ? EN : deckLanguage(lq);
+        s.questionLang = lq;
+        s.answerLang = la;
+        // Elsewhere, an odd word is more likely to be slang or a name than Spanish.
+        boolean mixed = languageDeck || lq == ES || la == ES;
+        s.question = speak(q, lq, mi, mixed, true);
+        s.answer = speak(a, la, mi, mixed, false);
+        return s;
+    }
+
+    /** The language that a side usually has, from how often each was seen; ANY while that's unclear. */
+    static int usual(int[] seen) {
+        int best = ANY, sum = 0;
+        for (int i = 1; i < seen.length; i++) {
+            sum += seen[i];
+            if (best == ANY ? seen[i] > 0 : seen[i] > seen[best]) best = i;
+        }
+        return best != ANY && seen[best] * 10 >= sum * 7 ? best : ANY;
+    }
+
+    private int deckLanguage(int otherSide) {
+        if (otherSide != EN) return EN;
+        return languageDeck ? ES : EN;
+    }
+
+
+    // ------------------------------------------------------------------ 1. HTML to lines
+
+    /** A tag, allowing for ">" inside its quoted attributes. */
+    private static final String TAG = "</?[a-zA-Z](?:[\"'](?=\\s*>)|[^>\"']|\"[^\"]*\"|'[^']*')*+>";
+    private static final Pattern ANY_TAG = Pattern.compile(TAG);
+    private static final Pattern PICTURE = Pattern.compile("(?i)<(img|svg|canvas|video)\\b");
+    private static final Pattern PICTURE_TAG = Pattern.compile("(?i)<img\\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*+>");
+    private static final Pattern NOT_TEXT = Pattern.compile(
+            "(?is)<!--.*?-->|<(script|style|svg|button|audio|video|rt|rp)\\b.*?</\\1\\s*>|\\[(sound|anki):[^\\]]*\\]|\\[\\[type:[^\\]]*\\]\\]");
+    /** Opening tag of an element that is hidden or in tiny print (such as a rank number). */
+    private static final Pattern HIDDEN = Pattern.compile(
+            "(?i)<([a-z0-9]+)\\b(?=[^>]*?"
+            + "(?:display:\\s*none|visibility:\\s*hidden|font-size:\\s*(?:\\d|1[0-2])px))"
+            + "(?:[\"'](?=\\s*>)|[^>\"']|\"[^\"]*\"|'[^']*')*+>");
+    private static final Pattern BREAK = Pattern.compile(
+            "(?i)</?(br|div|p|li|ul|ol|tr|table|h[1-6]|blockquote|section|center|pre|dd|dt)\\b(?:[\"'](?=\\s*>)|[^>\"']|\"[^\"]*\"|'[^']*')*+>");
+    private static final Pattern BOLD = Pattern.compile("(?i)<(b|strong|u)\\b(?:[\"'](?=\\s*>)|[^>\"']|\"[^\"]*\"|'[^']*')*+>");
+    private static final Pattern BOLD_END = Pattern.compile("(?i)</(b|strong|u)\\s*>");
+    private static final Pattern RULE = Pattern.compile("(?i)<hr\\b(?:[\"'](?=\\s*>)|[^>\"']|\"[^\"]*\"|'[^']*')*+>");
+    /** Stands for a line drawn across the card. */
+    private static final String SEPARATOR = "\u2014";
+
+    private static String visible(String html) {
+        String s = NOT_TEXT.matcher(html == null ? "" : html).replaceAll(" ");
+        for (int from = 0, guard = 0; guard < 200; guard++) {
+            Matcher m = HIDDEN.matcher(s);
+            if (!m.find(from)) break;
+            int end = closing(s, m.end(), m.group(1));
+            s = s.substring(0, m.start()) + " " + s.substring(end);
+            from = m.start();
+        }
+        return s;
+    }
+
+    /** Where the element that opened just before "from" ends (an unclosed one ends at its line). */
+    private static int closing(String s, int from, String tag) {
+        Matcher m = Pattern.compile("(?i)<(/?)" + tag + "\\b[^>]*>").matcher(s);
+        int depth = 1, at = from;
+        while (m.find(at)) {
+            depth += m.group(1).isEmpty() ? 1 : -1;
+            if (depth == 0) return m.end();
+            at = m.end();
+        }
+        return from;
+    }
+
+    static List<String> lines(String html) {
+        return lines(html, true);
+    }
+
+    /** Both sides as plain text to look at, without the repeated question or the template's labels. */
+    static String[] plain(String questionHtml, String answerHtml, Set<String> labels) {
+        List<String> q = lines(questionHtml, false), a = lines(answerHtml, false);
+        q = questionPart(q, labels);
+        a = answerPart(a, q, labels);
+        return new String[] {join(q), join(a)};
+    }
+
+    private static String join(List<String> lines) {
+        StringBuilder b = new StringBuilder();
+        for (String l : lines) {
+            l = l.replaceAll("[\u0002\u0010\u0012\u0013]", "").replaceAll(" +", " ").trim();
+            if (!l.isEmpty()) b.append(b.length() == 0 ? "" : "\n").append(l);
+        }
+        return b.toString();
+    }
+
+    private static List<String> lines(String html, boolean spoken) {
+        String s = visible(html);
+        s = spoken ? blanks(s) : PICTURE_TAG.matcher(s).replaceAll(" [picture] ");
+        s = SUPER.matcher(s).replaceAll("^{$1}");
+        s = RULE.matcher(s).replaceAll("\n" + SEPARATOR + "\n");
+        s = s.replaceAll("(?i)</t[dh]>\\s*<t[dh]", ", <t");
+        // Line breaks in the HTML source are just spaces, except inside pre.
+        s = BREAK.matcher(s).replaceAll("\n");
+        s = BOLD.matcher(s).replaceAll("\u0012");
+        s = BOLD_END.matcher(s).replaceAll("\u0013");
+        s = ANY_TAG.matcher(s).replaceAll("");
+        s = maths(entities(s));
+        List<String> out = new ArrayList<>();
+        for (String l : s.split("\n")) {
+            l = l.replaceAll("[\\s\u00a0\u200b\u200e\u200f\ufeff]+", " ").replaceAll("^ | $", "");
+            if (l.equals("--") || l.equals("-") || l.equals("\u2013")) l = SEPARATOR;
+            if (!l.replaceAll("[\u0012\u0013 ]", "").isEmpty()) out.add(l);
+        }
+        return out;
+    }
+
+    /** The gap of a cloze card, as Anki writes it: a span with [...] or [hint] in it. */
+    private static final Pattern BLANK = Pattern.compile(
+            "(?is)<span\\b(?=[^>]*\\bclass=[\"']?cloze\\b)(?:[^>\"']|\"[^\"]*\"|'[^']*')*+>\\s*\\[(.*?)\\]\\s*</span>");
+    private static final Pattern INFINITIVE = Pattern.compile("(?i)[\\p{L}]*(ar|er|ir|ír)(se)?");
+
+    /**
+     * Says where the gap is. "[...]" is "blank" and "[colour]" is "blank, colour". A verb to
+     * conjugate is only set apart with pauses: "yo, comer, manzanas".
+     */
+    private static String blanks(String s) {
+        Matcher m = BLANK.matcher(s);
+        StringBuffer b = new StringBuffer();
+        while (m.find()) {
+            String hint = ANY_TAG.matcher(m.group(1)).replaceAll("").replaceAll("^[\\s.\u2026]+|[\\s.\u2026]+$", "");
+            String said = hint.isEmpty() ? " \u0003 "
+                    : INFINITIVE.matcher(hint).matches() ? " \u0010" + hint + "\u0010 "
+                    : " \u0003 \u0010" + hint + "\u0010 ";
+            m.appendReplacement(b, Matcher.quoteReplacement(said));
+        }
+        return m.appendTail(b).toString();
+    }
+
+    // ---- maths
+
+    private static final Pattern SUPER = Pattern.compile("(?i)(?<=[\\p{L}\\p{N})])<sup>\\s*([-\u2212]?\\d+)\\s*</sup>");
+    private static final Pattern MATHS = Pattern.compile("(?s)\\\\\\((.+?)\\\\\\)|\\\\\\[(.+?)\\\\\\]");
+    private static final Pattern POWER = Pattern.compile("(?<=[\\p{L}\\p{N})])\\^\\{([-\u2212]?\\d+)\\}");
+    private static final String[][] TEX = {
+        {"\\\\(text|mathrm|mathbf|mathit|operatorname|left|right|displaystyle|,|;|!|quad)(?![a-z])", " "},
+        {"\\\\[dt]?frac\\s*\\{([^{}]*)\\}\\s*\\{([^{}]*)\\}", " $1 over $2 "},
+        {"\\\\sqrt\\s*\\{([^{}]*)\\}", " the square root of $1 "},
+        {"\\^\\s*\\{?2\\}?(?!\\d)", " squared "}, {"\\^\\s*\\{?3\\}?(?!\\d)", " cubed "},
+        {"\\^\\s*\\{([^{}]*)\\}|\\^\\s*(\\w)", " to the power of $1$2 "}, {"_\\s*\\{([^{}]*)\\}|_(\\w)", " $1$2 "},
+        {"\\\\(times|cdot)(?![a-z])", " times "}, {"\\\\div(?![a-z])", " divided by "}, {"\\\\pm(?![a-z])", " plus or minus "},
+        {"\\\\leq?(?![a-z])|\u2264", " is at most "}, {"\\\\geq?(?![a-z])|\u2265", " is at least "},
+        {"\\\\neq?(?![a-z])", " is not equal to "}, {"\\\\approx(?![a-z])", " is about "}, {"\\\\infty(?![a-z])", " infinity "},
+        {"\\\\(to|rightarrow)(?![a-z])", " to "}, {"\\\\int(?![a-z])", " the integral of "}, {"\\\\sum(?![a-z])", " the sum of "},
+        {"=", " equals "}, {"\\+", " plus "}, {"[-\u2212]", " minus "}, {"<", " is less than "}, {">", " is more than "}, {"/", " over "},
+        {"\\\\([a-zA-Z]+)", " $1 "}, {"[\\\\{}$&]", " "},
+    };
+
+    /** Formulas in words, as far as simple rules go: "x^2" is "x squared". */
+    private static String maths(String s) {
+        if (s.indexOf('\\') >= 0) {
+            Matcher m = MATHS.matcher(s);
+            StringBuffer b = new StringBuffer();
+            while (m.find()) {
+                String f = m.group(1) != null ? m.group(1) : m.group(2);
+                for (int i = 0; i < 3; i++) for (String[] t : TEX) f = f.replaceAll(t[0], t[1]);
+                m.appendReplacement(b, Matcher.quoteReplacement("\u0010\u0002" + f.replace('\n', ' ') + "\u0010"));
+            }
+            s = m.appendTail(b).toString();
+        }
+        Matcher m = POWER.matcher(s);
+        StringBuffer b = new StringBuffer();
+        while (m.find()) {
+            String n = m.group(1);
+            m.appendReplacement(b, n.equals("2") ? " squared" : n.equals("3") ? " cubed" : " to the power of " + n);
+        }
+        return m.appendTail(b).toString();
+    }
+
+    /**
+     * The fixed lines of a card template, such as "Translate this word:" or a footer: they are on
+     * every card, so they are never the answer.
+     */
+    static Set<String> labels(String template) {
+        Set<String> out = new LinkedHashSet<>();
+        if (template == null) return out;
+        String t = template.replaceAll("\\{\\{[#^/][^}]*\\}\\}", "\n").replaceAll("\\{\\{[^}]*\\}\\}", "\u0001");
+        for (String l : lines(t)) if (l.indexOf('\u0001') < 0 && !l.equals(SEPARATOR)) out.add(key(l));
+        return out;
+    }
+
+    private static String key(String l) {
+        return l.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", " ").trim();
+    }
+
+    /** The question without its footer or "Translate this word:" label. */
+    private static List<String> questionPart(List<String> in, Set<String> labels) {
+        List<String> out = new ArrayList<>();
+        boolean ruled = false;
+        for (String l : in) {
+            if (l.equals(SEPARATOR)) {
+                ruled = !out.isEmpty();
+                continue;
+            }
+            boolean label = labels.contains(key(l));
+            if (label && (ruled || l.toLowerCase(Locale.ROOT).startsWith("translate"))) continue;
+            out.add(l);
+        }
+        return out;
+    }
+
+    /**
+     * The answer without the repeated question and the template's labels. Anything below a line
+     * drawn across the answer is extra, such as notes, and would take too long to listen to.
+     */
+    private static List<String> answerPart(List<String> in, List<String> question, Set<String> labels) {
+        List<String> seen = new ArrayList<>();
+        for (String l : question) seen.add(key(l));
+        List<String> out = new ArrayList<>(), repeated = new ArrayList<>();
+        for (String l : in) {
+            if (l.equals(SEPARATOR)) {
+                if (!out.isEmpty()) break;
+                continue;
+            }
+            String k = key(l);
+            if (labels.contains(k)) continue;
+            if (seen.remove(k)) repeated.add(l);  // once each: the answer may be spelled the same
+            else out.add(l);
+        }
+        // An answer can be the same as the question (hotel, hotel).
+        if (out.isEmpty() && !repeated.isEmpty()) out.add(repeated.get(repeated.size() - 1));
+        return out;
+    }
+
+    private static final Map<String, String> NAMED = new HashMap<>();
+    static {
+        String[] n = ("nbsp= amp=& lt=< gt=> quot=\" apos=' ndash=\u2013 mdash=\u2014 hellip=\u2026 lsquo=' rsquo=' "
+                + "ldquo=\" rdquo=\" laquo=\" raquo=\" aacute=á eacute=é iacute=í oacute=ó uacute=ú ntilde=ñ uuml=ü "
+                + "Aacute=Á Eacute=É Iacute=Í Oacute=Ó Uacute=Ú Ntilde=Ñ Uuml=Ü iexcl=¡ iquest=¿ agrave=à egrave=è "
+                + "ograve=ò ccedil=ç acirc=â ecirc=ê icirc=î ocirc=ô ucirc=û auml=ä euml=ë iuml=ï ouml=ö amacr=ā "
+                + "emacr=ē imacr=ī omacr=ō umacr=ū deg=° times=× divide=÷ frac12=½ frac14=¼ frac34=¾ rarr=→ larr=← "
+                + "harr=↔ rArr=⇒ ordm=º ordf=ª bull=• middot=· euro=€ pound=£ ne=≠ le=≤ ge=≥ asymp=≈ plusmn=±").split(" ");
+        for (String e : n) if (e.indexOf('=') > 0) NAMED.put(e.substring(0, e.indexOf('=')), e.substring(e.indexOf('=') + 1));
+        NAMED.put("nbsp", " ");
+    }
+    private static final Pattern ENTITY = Pattern.compile("&(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[a-zA-Z0-9]{2,8});");
+
+    private static String entities(String s) {
+        Matcher m = ENTITY.matcher(s);
+        StringBuffer b = new StringBuffer();
+        while (m.find()) {
+            String e = m.group(1), r = NAMED.get(e);
+            if (e.charAt(0) == '#') {
+                int cp = e.charAt(1) == 'x' || e.charAt(1) == 'X' ? Integer.parseInt(e.substring(2), 16)
+                        : Integer.parseInt(e.substring(1));
+                r = Character.isValidCodePoint(cp) ? new String(Character.toChars(cp)) : " ";
+            }
+            m.appendReplacement(b, Matcher.quoteReplacement(r == null ? m.group() : r));
+        }
+        return m.appendTail(b).toString();
+    }
+
+    // ------------------------------------------------------------------ 2. text to words
+
+    private static final Pattern BRACKETS = Pattern.compile("\\(([^()]*)\\)|\\[([^\\[\\]]*)\\]");
+
+    /** Whether the side is a single line. In longer answers, notes in brackets are part of the explanation. */
+    private boolean oneLine;
+
+    private String speak(List<String> lines, int lang, boolean mi, boolean mixed, boolean question) {
+        List<String> parts = new ArrayList<>();
+        oneLine = lines.size() == 1;
+        for (String line : lines) {
+            if (!parts.isEmpty()) parts.add("p:350");
+            line(line, lang, mi, mixed, question, parts);
+            if (parts.get(parts.size() - 1).startsWith("p:")) parts.remove(parts.size() - 1);
+        }
+        StringBuilder b = new StringBuilder();
+        for (String p : parts) b.append(b.length() == 0 ? "" : "|").append(p);
+        return b.length() == 0 ? null : b.toString();
+    }
+
+    /** Adds one line, piece by piece: brackets are pieces of their own, with a short pause. */
+    private void line(String line, int lang, boolean mi, boolean mixed, boolean question, List<String> out) {
+        out.add("p:0");  // so that there is always a last part to look at; removed by add()
+        boolean marked = line.indexOf('\u0012') >= 0;
+        String plain = marked ? line.replaceAll("[\u0012\u0013]", "") : line;
+        String l = marked ? stressed(line, true) : plain;
+        if (l.equals(line)) l = plain;
+        l = stressed(shorthand(gender(l), question), false);
+        int at = 0;
+        Matcher m = BRACKETS.matcher(l);
+        while (m.find()) {
+            add(loose(l.substring(at, m.start())), lang, mi, mixed, out);
+            String in = m.group(1) != null ? m.group(1) : m.group(2);
+            String said = in.matches("\\s*(\\.{3}|\u2026)\\s*") && SOUND.matcher(l).region(m.end(), l.length()).find()
+                    ? " \u0003 " : in.trim().isEmpty() ? empty(l, m, question) : bracket(in.trim(), question);
+            if (said != null) add(symbols(said), lang, mi, mixed, out);
+            at = m.end();
+        }
+        add(loose(l.substring(at)), lang, mi, mixed, out);
+        if (out.get(out.size() - 1).equals("p:0")) out.remove(out.size() - 1);
+        if (out.isEmpty()) out.add("p:0");
+    }
+
+    /** What to say for empty brackets on a vocabulary card, or "" for nothing. */
+    static final String DISSIMILAR = "dissimilar word";
+    String emptyBrackets = DISSIMILAR;
+
+    /**
+     * Empty brackets beside the meanings say that the word asked for looks like none of them. Inside
+     * a sentence they are a gap to fill in. Only for language decks: elsewhere "print()" is just that.
+     */
+    private String empty(String l, Matcher m, boolean question) {
+        if (!question || !languageDeck || m.group(1) == null) return null;
+        String before = l.substring(0, m.start()).trim(), after = BRACKETS.matcher(l.substring(m.end())).replaceAll("").trim();
+        if (!before.isEmpty() && after.matches(".*\\p{L}.*[.?!]")) return " \u0003 ";
+        return emptyBrackets.isEmpty() ? null : "\u0002" + emptyBrackets;
+    }
+
+    /** Text outside brackets, without brackets that have lost their other half. */
+    private static String loose(String s) {
+        return symbols(s.replaceAll("[()\\[\\]]", ", "));
+    }
+
+    // ---- the meaning that matters most
+
+    /** What to do with a meaning in brackets in a list of meanings, as in "(regular), usual". */
+    static final int STRESS = 0, AS_USUAL = 1, LEAVE_OUT = 2;
+    int brackets = STRESS;
+
+    /**
+     * People mark the meaning closest to the word on the other side, or the main one: "(regular),
+     * usual", or with bold or underlined text. That one is said with more stress. Only in a list of
+     * short meanings, where some are marked and some aren't: "run (fast)" is just a remark.
+     */
+    private String stressed(String l, boolean bold) {
+        if (!bold && (brackets == AS_USUAL || l.indexOf('(') < 0)) return l;
+        String[] parts = LIST.split(bold ? l : l.replace(",)", "),"));
+        String[] signs = new String[parts.length];
+        boolean[] mark = new boolean[parts.length];
+        int marked = 0, others = 0;
+        for (int i = 0; i < parts.length; i++) {
+            String p = spaces(parts[i]), rest = "";
+            // Remarks such as "(noun)" don't belong to a meaning.
+            StringBuilder core = new StringBuilder();
+            int at = 0;
+            Matcher m = BRACKETS.matcher(p);
+            while (m.find()) {
+                String in = m.group(1) != null ? m.group(1) : m.group(2);
+                if (m.group(2) == null && !remark(in)) continue;
+                core.append(p, at, m.start());
+                rest += " " + m.group();
+                at = m.end();
+            }
+            String c = core.append(p.substring(at)).toString().replaceAll("\\s+", " ");
+            c = spaces(c);
+            if (c.isEmpty()) continue;
+            if (SENTENCE.matcher(c).find() || c.split(" ").length > 5) return l;
+            Matcher w = (bold ? BOLD_ITEM : ITEM).matcher(c);
+            mark[i] = w.matches() && w.group(2).trim().split(" ").length <= 4;
+            if (mark[i]) {
+                marked++;
+                signs[i] = "\u0010\u0011" + (w.group(1) + w.group(2).trim() + w.group(3)).replaceAll("[\u0012\u0013]", "") + "\u0010" + rest;
+            } else {
+                others++;
+            }
+        }
+        if (marked == 0 || others == 0) return l;
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < parts.length; i++) {
+            if (mark[i] && brackets == LEAVE_OUT && !bold) continue;
+            b.append(b.length() == 0 ? "" : ", ").append(mark[i] ? signs[i] : spaces(parts[i]));
+        }
+        return b.toString().replaceAll("[\u0012\u0013]", "");
+    }
+
+    /** Like trim(), which would drop the signs too. */
+    private static String spaces(String s) {
+        return s.replaceAll("^ +| +$", "");
+    }
+
+    /** Between two meanings; not inside brackets. */
+    private static final Pattern LIST = Pattern.compile("[,;/](?![^()\\[\\]]*[)\\]])");
+    /** A whole meaning in brackets, or all but a small word of it: "to (yield)", "(opt) for". */
+    private static final Pattern ITEM = Pattern.compile("((?:\\p{L}{1,3} )?)\\(([^()]*\\p{L}[^()]*)\\)((?: \\p{L}{1,3})?)");
+    private static final Pattern BOLD_ITEM = Pattern.compile("((?:\\p{L}{1,3} )?)\u0012([^\u0012\u0013]*\\p{L}[^\u0012\u0013]*)\u0013((?: \\p{L}{1,3})?)");
+    private static final Pattern SENTENCE = Pattern.compile("[?¿!¡:\u0003\u0010]|\\.(\\s|$)");
+
+    /** A word kind or a hint, not a meaning. */
+    private boolean remark(String in) {
+        String t = in.trim();
+        String said = bracket(t, true);
+        return said == null || said.startsWith("\u0002") || t.matches(".*[!?].*");
+    }
+
+    // ---- the user's own shorthand
+
+    /** One rule, such as "()" or ")*(", and what to say for it. */
+    private static final class Short {
+        Pattern pattern;
+        String said;
+        boolean uneven;
+    }
+
+    private List<Short> shorts = new ArrayList<>();
+
+    /**
+     * Sets the user's own shorthand, one rule per line: what is on the card = what to say, with *
+     * for any text, as in ")*( = *, not quite alike". Returns the first line that isn't a rule, or
+     * null if all are fine.
+     */
+    synchronized String shorthand(String rules) {
+        List<Short> all = new ArrayList<>();
+        String wrong = null;
+        for (String line : rules.split("\n")) {
+            if (line.trim().isEmpty()) continue;
+            int is = line.indexOf(" = ");
+            String from = is < 0 ? "" : line.substring(0, is).trim(), to = is < 0 ? "" : line.substring(is + 3).trim();
+            if (from.replace("*", "").trim().isEmpty() || from.indexOf('*') != from.lastIndexOf('*')) {
+                if (wrong == null) wrong = line.trim();
+                continue;
+            }
+            StringBuilder p = new StringBuilder();
+            int open = 0;
+            Short r = new Short();
+            for (int i = 0; i < from.length(); i++) {
+                char c = from.charAt(i);
+                if (c == '(' || c == '[') open++;
+                if ((c == ')' || c == ']') && --open < 0) r.uneven = true;
+                if (c == '*') p.append("([^()\\[\\]]{1,60}?)");
+                else if (c == ' ') p.append("\\s+");
+                else if (Character.isLetterOrDigit(c)) p.append(c);
+                else p.append("\\s*\\").append(c).append(c == '(' || c == ')' ? "+" : "").append("\\s*");
+            }
+            if (open != 0) r.uneven = true;
+            String edge = Character.isLetterOrDigit(from.charAt(0)) ? "(?<![\\p{L}\\p{N}])" : "";
+            String end = Character.isLetterOrDigit(from.charAt(from.length() - 1)) ? "(?![\\p{L}\\p{N}])" : "";
+            // "()" must not become "(+)+": brackets that belong together are matched one by one.
+            String regex = r.uneven ? p.toString() : p.toString().replace("(+", "(").replace(")+", ")");
+            r.pattern = Pattern.compile(edge + (from.indexOf('*') < 0 ? "()" : "") + regex + end);
+            r.said = to;
+            all.add(r);
+        }
+        shorts = all;
+        return wrong;
+    }
+
+    /**
+     * Applies the shorthand. The words for it are only a help with the question, so an answer just
+     * loses the signs. ")word(" is only seen as such if those brackets have no other half.
+     */
+    private String shorthand(String l, boolean question) {
+        for (Short r : shorts) {
+            Matcher m = r.pattern.matcher(l);
+            boolean[] paired = r.uneven ? pairs(l) : null;
+            StringBuilder b = new StringBuilder();
+            int at = 0;
+            for (int from = 0; from <= l.length() && m.find(from); ) {
+                boolean fits = m.end() > m.start();
+                if (paired != null) for (int i = m.start(); i < m.end(); i++) if (paired[i]) fits = false;
+                if (!fits) {
+                    from = m.start() + 1;
+                    continue;
+                }
+                b.append(l, at, m.start()).append(' ');
+                String text = m.group(1).trim();
+                if (HINT.matcher(text).matches()) {
+                    b.append('(').append(text).append(')');  // a hint with a wrong bracket
+                } else if (question) {
+                    int star = r.said.indexOf('*');
+                    if (star >= 0) b.append(mine(r.said.substring(0, star))).append(text).append(mine(r.said.substring(star + 1)));
+                    else b.append(mine(r.said));
+                } else {
+                    b.append(text);
+                }
+                b.append(' ');
+                at = from = m.end();
+            }
+            l = b.append(l.substring(at)).toString();
+        }
+        return l;
+    }
+
+    /** The words of a rule are read as English, apart from the card's text. */
+    private static String mine(String s) {
+        s = s.replaceAll("^[\\s,]+|[\\s,]+$", "");
+        return s.isEmpty() ? "" : "\u0010\u0002" + s + "\u0010";
+    }
+
+    /** Which brackets have another half. */
+    private static boolean[] pairs(String l) {
+        boolean[] is = new boolean[l.length()];
+        int[] open = new int[l.length() + 1];
+        int n = 0;
+        for (int i = 0; i < l.length(); i++) {
+            char c = l.charAt(i);
+            if (c == '(' || c == '[') open[n++] = i;
+            else if ((c == ')' || c == ']') && n > 0) is[i] = is[open[--n]] = true;
+        }
+        return is;
+    }
+
+    private static final Map<String, String> KIND = new HashMap<>();
+    static {
+        for (String e : ("v=verb,vb=verb,verb=verb,adj=adjective,adjective=adjective,adv=adverb,adverb=adverb,"
+                + "n=noun,noun=noun,sustantivo=noun,verbo=verb,adjetivo=adjective,adverbio=adverb,nc=noun,nm=masculine,nf=feminine,m=masculine,f=feminine,masc=masculine,fem=feminine,"
+                + "conj=conjunction,prep=preposition,pron=pronoun,num=number,interj=interjection,art=article,"
+                + "pl=plural,sing=singular,sg=singular,nmf=masculine or feminine,nm/f=masculine or feminine,"
+                + "m/f=masculine or feminine,nf el=feminine").split(",")) {
+            KIND.put(e.substring(0, e.indexOf('=')), e.substring(e.indexOf('=') + 1));
+        }
+    }
+
+    /** Notes in brackets about the word asked for, such as "(doesn't start with M)" or "(no D)". */
+    private static final Pattern HINT = Pattern.compile("(?i)(((doesn?'?t|does not|not) )?(start|end)(s|ing)? (with|in) .{1,20}"
+            + "|no \\p{L}(( or |, ?| and |/)\\p{L})*|(longer|shorter|short|long)( word)?|(\\d|one|two|three) (words?|letters?|syllables?|ways)"
+            + "|(more|less|fewer) than \\d+ letters)\\W*");
+    private static final Pattern ENGLISH_NOTE = Pattern.compile("(?i)(not|doesn?'?t|doest|does not|isn'?t|no \\p{L}\\b(?! \\p{L}{2})|no letter).*");
+    /** A letter by itself in a hint, which isn't the word "a" ("not a verb"). */
+    private static final Pattern LETTER = Pattern.compile("(?<![\\p{L}'])(\\p{L})(?=\\W*$|\\s*[,/]|\\s+(or|and|in|at)\\b)");
+
+    /**
+     * What to say for the text in brackets, or null for nothing. Word kinds and hints help with a
+     * question ("heavy (adj)"), and only slow an answer down.
+     */
+    private String bracket(String in, boolean question) {
+        if (in.isEmpty()) return null;
+        boolean hint = HINT.matcher(in).matches();
+        if (hint && !question && oneLine) return null;
+        String bare = in.toLowerCase(Locale.ROOT).replaceAll("[.!]+", "").trim();
+        String kind = KIND.get(bare);
+        if (kind == null && bare.length() < 14) {  // "adj/pron"
+            for (String k : bare.split("[ ,/&]+")) {
+                String one = KIND.get(k);
+                if (one == null) {
+                    kind = null;
+                    break;
+                }
+                kind = kind == null ? one : kind + " or " + one;
+            }
+        }
+        if (kind != null) return question ? "\u0002" + kind : null;  // \u0002: always English
+        if (hint || ENGLISH_NOTE.matcher(in).matches()) {
+            // "(not casa)" rules out a word on the other side.
+            if (!question && oneLine && in.toLowerCase(Locale.ROOT).startsWith("not ") && score(in.substring(4)) > 1) return null;
+            StringBuffer b = new StringBuffer();
+            Matcher m = LETTER.matcher(in);
+            while (m.find()) m.appendReplacement(b, m.group(1).toUpperCase(Locale.ROOT));
+            return "\u0002" + m.appendTail(b).toString().replaceAll("(?i)\\bno (?=\\p{Lu}\\b)", "no letter ");
+        }
+        return in;
+    }
+
+    private static final Pattern NOUN = Pattern.compile(
+            "^([\\p{L}]+(?: [\\p{L}]+)*)((?:, [\\p{L}]+)*) ?\\((nm|nf|nf el|nmf|nm/f|nc)\\)");
+    private static final Pattern HAS_ARTICLE = Pattern.compile("(?i)^(el|la|los|las|un|una|unos|unas) .*");
+
+    /** "mesa (nf)" is read "la mesa": the article says the gender the way Spanish does. */
+    private String gender(String l) {
+        Matcher m = NOUN.matcher(l);
+        if (!isSpanish || !m.find()) return l;
+        if (HAS_ARTICLE.matcher(l).matches()) return m.group(1) + m.group(2) + l.substring(m.end());
+        String noun = m.group(1), kind = m.group(3), rest = m.group(2) + l.substring(m.end());
+        if (score(noun) <= -1) return l;  // an English word with a note about its Spanish
+        boolean plural = noun.endsWith("s") && !contains(english, fnv(noun)) && noun.matches(".*[aeo]s");
+        if (kind.equals("nm")) return (plural ? "los " : "el ") + noun + rest;
+        if (kind.equals("nf")) return (plural ? "las " : "la ") + noun + rest;
+        if (kind.equals("nf el")) return "el " + noun + rest + " (feminine)";
+        String her = noun.endsWith("o") ? noun.substring(0, noun.length() - 1) + "a"
+                : noun.matches(".*[dtls]or") ? noun + "a" : noun;
+        return "el " + noun + ", la " + (kind.equals("nm/f") ? her : noun) + rest;
+    }
+
+    private static final String[][] SYMBOLS = {
+        {"[\u201c\u201d\u201e\u00ab\u00bb\"]", ""}, {"[\u2018\u2019]", "'"},
+        {"(?i)\\be\\.?g\\.?(?=[\\s,:(]|$)", "for example"}, {"(?i)\\bi\\.e\\.?(?=[\\s,:]|$)", "that is"},
+        {"(?i)\\bsth\\b\\.?", "something"}, {"(?i)\\bsmth\\b\\.?", "something"}, {"(?i)\\b(sb|smb)\\b\\.?", "somebody"},
+        {"(?i)\\bs\\.o\\.", "someone"}, {"\\bw/o\\b", "without"}, {"\\bw/(?= |\\p{L})", "with "},
+        {"(?i)\\balgn\\b\\.?", "alguien"}, {"\\bUds?\\.", "ustedes"}, {"(?i)\\bLatAm\\b", "Latin America"},
+        {"(?i)\\blit\\.(?=\\s)", "literally"}, {"(?i)\\bapprox\\b\\.?", "approximately"}, {"!{2,}", "!"},
+        {"\\b([Ee]l)/[Ll]a (\\p{L}+)o/a\\b", "$1 $2o, la $2a"}, {"\\b([Ee]l)/[Ll]a (\\p{L}+)", "$1 $2, la $2"},
+        // o/a endings: "nosotros/as" is "nosotros, nosotras"
+        {"(\\p{L}+)(os)/as\\b", "$1$2, $1as"}, {"(\\p{L}+)o/-?a\\b", "$1o, $1a"}, {"(\\p{L}+)or/-?a\\b", "$1or, $1ora"},
+        {"(\\p{L}+)@s\\b", "$1os"},
+        // blanks and pauses
+        {"_{2,}", " \u0003 "}, {"\\[\\s*(\\.\\.\\.|\u2026)\\s*\\]", " \u0003 "}, {"\\[\u2026([^\\]\u2026]+)\u2026\\]", " $1 "},
+        {"\\.{2,}|\u2026", ", "},
+        // arrows and maths
+        {"\\s*(->|=>|\u2192|\u21d2|\u27f6)\\s*", " \u0004 "}, {"(^|[\\s(\\[])=\\s+", "$1 \u0005 "}, {"(\\d)\\+(?=\\s|$)", "$1 plus"}, {"\\s*÷\\s*", " \u000f "}, {"\\s*\u2260\\s*", " \u0006 "},
+        {"\\s\\+\\s", " \u0007 "}, {"\\s*\u2248\\s*", ", about "}, {"(^|\\s)~\\s*(?=\\d)", "$1about "},
+        {"(\\d)\\s*[x\u00d7]\\s*(?=\\d)", "$1 times "}, {"\\s&\\s", " \u0008 "},
+        {"\\s*\u00b7\\s*|\\s*\u2022\\s*", ", "}, {"(^|\\s)-(?=\\p{L})", "$1"}, {"(?<=\\p{L})-(?=\\s|$)", ""}, {"\\s[/|]\\s", " \u000e "}, {"(?<=\\p{L})/(?=\\p{L})", ", "},
+        {"\\s[\u2013\u2014-]\\s", ", "}, {"^[-*\u2013\u2014]\\s*", ""},
+        {"[*#´^\\\\<>\\{\\}~|]", " "},
+    };
+    private static final Pattern[] SYMBOL = new Pattern[SYMBOLS.length];
+    static {
+        for (int i = 0; i < SYMBOLS.length; i++) SYMBOL[i] = Pattern.compile(SYMBOLS[i][0]);
+    }
+
+    private static String symbols(String l) {
+        for (int i = 0; i < SYMBOL.length; i++) l = SYMBOL[i].matcher(l).replaceAll(SYMBOLS[i][1]);
+        // Emoji, dingbats and other signs with no sound.
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < l.length(); ) {
+            int cp = l.codePointAt(i), t = Character.getType(cp);
+            i += Character.charCount(cp);
+            boolean sign = t == Character.OTHER_SYMBOL && cp != '\u00b0' || t == Character.SURROGATE
+                    || t == Character.PRIVATE_USE || cp >= 0x1f000 || cp >= 0x2190 && cp < 0x2c00
+                    || cp >= 0x3000 && cp < 0x3040 || cp == 0xfe0f || cp == 0x200d;
+            if (sign) b.append(' ');
+            else b.appendCodePoint(cp);
+        }
+        return b.toString();
+    }
+
+    /** The control characters used above, in each language. */
+    private static final String[][] SAID = {
+        {"\u0004", ", ", ", "}, {"\u0005", "is", "es"}, {"\u0006", "is not", "no es"},
+        {"\u0007", "plus", "más"}, {"\b", "and", "y"}, {"\u000f", "divided by", "dividido por"},
+    };
+
+    // ------------------------------------------------------------------ 3. languages
+
+    /** Something to say: a letter, a digit or one of the signs above. */
+    private static final Pattern SOUND = Pattern.compile("[\\p{L}\\p{N}\u0003\u0005-\b]");
+
+    /** Splits a piece where the language changes, and adds the parts. */
+    private void add(String text, int lang, boolean mi, boolean mixed, List<String> out) {
+        // Said in English, so that it doesn't sound like a part of the sentence.
+        if (text.indexOf('\u0003') >= 0) text = text.replace("\u0003", "\u0010\u0002blank\u0010");
+        if (text.indexOf('\u0010') >= 0) {  // pauses
+            for (String t : text.split("\u0010")) add(t, lang, mi, mixed, out);
+            return;
+        }
+        if (text.startsWith("\u0011")) {
+            int from = out.get(out.size() - 1).equals("p:0") ? out.size() - 1 : out.size();
+            add(text.substring(1), lang, mi, mixed, out);
+            for (int i = from; i < out.size(); i++) {
+                if (!out.get(i).startsWith("p:")) out.set(i, out.get(i).replaceFirst(":", "+:"));
+            }
+            return;
+        }
+        boolean english = text.startsWith("\u0002");
+        text = tidy(english ? text.substring(1) : text);
+        if (!SOUND.matcher(text).find()) return;
+        boolean start = out.get(out.size() - 1).equals("p:0");
+        if (start) out.remove(out.size() - 1);
+        else out.add("p:150");
+        int at = 0;
+        Matcher m = SCRIPT.matcher(text);
+        while (m.find()) {
+            words(text.substring(at, m.start()), lang, mi, mixed, english, start && at == 0, out);
+            out.add(script(m.group(), text) + ":" + tidy(m.group()));
+            at = m.end();
+        }
+        words(at == 0 ? text : text.substring(at), lang, mi, mixed, english, start && at == 0, out);
+    }
+
+    /** Runs of text in another alphabet (Greek only from 3 letters: a single one is maths). */
+    private static final Pattern SCRIPT = Pattern.compile(
+            "[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\u30fc]([\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\u30fc\\s\\p{P}\\p{N}]*[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\u30fc])?"
+            + "|\\p{IsHangul}([\\p{IsHangul}\\s\\p{P}\\p{N}]*\\p{IsHangul})?|\\p{IsCyrillic}([\\p{IsCyrillic}\\s\\p{P}\\p{N}]*\\p{IsCyrillic})?"
+            + "|\\p{IsGreek}{3}([\\p{IsGreek}\\s\\p{P}\\p{N}]*\\p{IsGreek})?|\\p{IsArabic}([\\p{IsArabic}\\s\\p{P}\\p{N}]*\\p{IsArabic})?"
+            + "|\\p{IsHebrew}([\\p{IsHebrew}\\s\\p{P}\\p{N}]*\\p{IsHebrew})?|\\p{IsDevanagari}([\\p{IsDevanagari}\\p{M}\\s\\p{P}\\p{N}]*[\\p{IsDevanagari}\\p{M}])?"
+            + "|\\p{IsThai}([\\p{IsThai}\\p{M}\\s\\p{P}\\p{N}]*[\\p{IsThai}\\p{M}])?");
+
+    private String script(String run, String all) {
+        int cp = 0;
+        for (int i = 0; i < run.length() && !Character.isLetter(cp); i += Character.charCount(cp)) cp = run.codePointAt(i);
+        switch (Character.UnicodeScript.of(cp)) {
+            case HAN: case HIRAGANA: case KATAKANA:
+                return other.equals("ja") || all.matches("(?s).*[\\p{IsHiragana}\\p{IsKatakana}].*") ? "ja" : "zh";
+            case HANGUL: return "ko";
+            case CYRILLIC: return other.equals("uk") ? "uk" : "ru";
+            case GREEK: return "el";
+            case ARABIC: return "ar";
+            case HEBREW: return "he";
+            case DEVANAGARI: return "hi";
+            default: return "th";
+        }
+    }
+
+    private void words(String text, int lang, boolean mi, boolean mixed, boolean english, boolean start, List<String> out) {
+        if (!SOUND.matcher(text).find()) return;
+        if (english) lang = EN;
+        // Sentences and "a: b" can each be in their own language.
+        String[] pieces = text.replace("\u000e", "\n, ").split("(?<=[.?!;:])\\s+(?=\\S)|\n");
+        List<String> said = new ArrayList<>();
+        List<Integer> langs = new ArrayList<>();
+        for (String p : pieces) {
+            int l = english ? EN : pick(p, lang, mi, start && said.isEmpty());
+            if (l == MI || !mixed && !english) put(said, langs, p, l);
+            else foreign(p, l, said, langs);
+        }
+        for (int i = 0; i < said.size(); i++) {
+            String s = said.get(i);
+            int l = langs.get(i);
+            for (String[] c : SAID) {
+                String say = l == ES && isSpanish ? c[2] : c[1];
+                // "÷ divided by" already says it.
+                if (!say.startsWith("is") && !say.equals("es")) s = s.replaceAll(c[0] + "\\s+" + say + "\\b", c[0]);
+                s = s.replace(c[0], say);
+            }
+            s = tidy(l == ES ? quiet(s) : s);
+            if (SOUND.matcher(s).find()) out.add((l == ES ? other : CODE[l]) + ":" + s);
+        }
+    }
+
+    private static void put(List<String> said, List<Integer> langs, String text, int lang) {
+        int last = langs.size() - 1;
+        if (last >= 0 && langs.get(last) == lang) said.set(last, said.get(last) + " " + text);
+        else {
+            said.add(text);
+            langs.add(lang);
+        }
+    }
+
+    /** Whole words in capitals would be spelled out by some Spanish voices. */
+    private static String quiet(String s) {
+        return s.length() > 2 && s.equals(s.toUpperCase(Locale.ROOT)) ? s.toLowerCase(Locale.ROOT) : s;
+    }
+
+    private static String tidy(String s) {
+        return s.replaceAll("\\s+", " ").replaceAll("\\s+([,.;:?!])", "$1").replaceAll("([¡¿(])\\s+", "$1").replaceAll("([,;:])(?:\\s*[,;:])+", "$1")
+                .replaceAll("^[\\s,.;:/|)\\]\u2014\u2013-]+|[\\s,;:/|(\\[\u2014\u2013-]+$", "");  // not trim(): it would drop the signs above
+    }
+
+    /** The language of one piece: its own if that is clear, else the side's. */
+    private int pick(String p, int lang, boolean mi, boolean start) {
+        if (MACRON.matcher(p).find()) return MI;
+        if (mi) {
+            int k = miWords(p);
+            if (k > 0) return MI;
+            if (k == 0) return lang;
+            return EN;
+        }
+        double s = score(p);
+        // One or two words don't say much by themselves ("red, rojo").
+        double sure = start && p.trim().split("\\s+").length <= 2 ? 3.6 : 2;
+        double lean = lang == ES ? sure : lang == EN ? -sure : 0;
+        if (s == 0 && lean == 0) return EN;
+        return s + lean > 0 ? ES : EN;
+    }
+
+    /** A side's language over all its lines, or ANY if it isn't clear. */
+    private int language(List<String> lines, boolean mi) {
+        String all = "";
+        for (String l : lines) all += " " + BRACKETS.matcher(symbols(l)).replaceAll(" ");
+        if (mi) {
+            int k = miWords(all);
+            return k > 0 ? MI : k < 0 ? EN : ANY;
+        }
+        double s = score(all);
+        return s >= (languageDeck ? 2 : 4) ? ES : s <= -2 ? EN : ANY;
+    }
+
+    private static final Pattern WORD = Pattern.compile("[\\p{L}']+(?:-[\\p{L}']+)*");
+    private static final Set<String> ES_SMALL = new HashSet<>(Arrays.asList(("a el la los las un una unos unas del al y o "
+            + "en que con por para se es está son su sus mi mis tu tus lo le les te muy más qué cómo cuándo dónde quién "
+            + "cuál si sí yo tú él ella nosotros vosotros ustedes usted ellos ellas pero como de ha he hay fue ser "
+            + "estar tener hacer ir soy eres estoy está están ya nos os este esta esto ese esa eso sin sobre").split(" ")));
+    private static final Set<String> EN_SMALL = new HashSet<>(Arrays.asList(("the a an of to and is are in on for with "
+            + "you i it that this not be or my he she we they do does did what how when why where who your his her its "
+            + "from by at as was were have has had can will would if but so there their them us our which one "
+            + "than then up out about into name names word words also called used don't doesn't versa per vs it's i'm you're isn't").split(" ")));
+
+    /** How Spanish (+) or English (-) a text is. 0 means there's nothing to go on. */
+    private double score(String text) {
+        double sum = 0;
+        Matcher m = WORD.matcher(text);
+        while (m.find()) sum += wordScore(m.group());
+        if (text.indexOf('¿') >= 0 || text.indexOf('¡') >= 0) sum += 4;
+        return sum;
+    }
+
+    private double wordScore(String word) {
+        String w = strip(word);
+        if (w.isEmpty()) return 0;
+        if (!isSpanish) {
+            if (w.matches(".*[^\\x00-\\x7f'].*")) return 3.5;
+            if (w.length() == 1) return 0;
+            return EN_SMALL.contains(w) ? -2.5 : contains(english, fnv(w)) ? -1.5 : 2;
+        }
+        boolean es = ES_SMALL.contains(w), en = EN_SMALL.contains(w);
+        if (es != en) return es ? 2.5 : -2.5;
+        if (es) return 0;
+        if (w.length() == 1) return 0;
+        if (w.matches(".*[áéíóúñü].*")) return 3.5;
+        if (word.indexOf('-') > 0 && !contains(spanish, fnv(w)) && !contains(english, fnv(w))) {
+            double sum = 0;
+            for (String part : word.split("-")) sum += wordScore(part);
+            return Math.max(-3, Math.min(3, sum));
+        }
+        int h = fnv(w);
+        es = contains(spanish, h);
+        en = contains(english, h);
+        double t = letters(w);
+        if (es && !en) return 2.5 + Math.max(-1, Math.min(1, t));
+        if (en && !es) return -2.5 + Math.max(-1, Math.min(1, t));
+        if (es) return Math.max(-1, Math.min(1, t / 2));
+        return Math.max(-1.5, Math.min(1.5, t));
+    }
+
+    private static String strip(String word) {
+        String w = word.toLowerCase(Locale.ROOT);
+        if (w.endsWith("'s")) w = w.substring(0, w.length() - 2);
+        return w.replaceAll("^'+|'+$|-", "");
+    }
+
+    /** Spanish (+) or English (-) going by the letter triples, for words in neither list. */
+    private double letters(String w) {
+        String s = "^" + w + "$";
+        double sum = 0;
+        for (int i = 0; i + 3 <= s.length(); i++) sum += triples[(fnv(s.substring(i, i + 3)) & 0x7fffffff) % 16384];
+        return sum / 20;
+    }
+
+    /** Clearly in the other language, and not a word of this one: +1 yes, -1 no, 0 can't tell. */
+    private int isForeign(String word, int lang, boolean first) {
+        String w = strip(word);
+        if (w.length() < 2 || w.indexOf('\'') >= 0) return 0;
+        if (!isSpanish) return lang == EN && w.matches(".*[^\\x00-\\x7f].*") ? 1 : 0;
+        Set<String> mine = lang == ES ? ES_SMALL : EN_SMALL, theirs = lang == ES ? EN_SMALL : ES_SMALL;
+        if (mine.contains(w)) return theirs.contains(w) ? 0 : -1;
+        if (theirs.contains(w)) return contains(lang == ES ? spanish : english, fnv(w)) ? 0 : 1;
+        if (lang == EN && w.matches(".*[áéíóúñ].*")) return 1;
+        int h = fnv(w);
+        if (contains(lang == ES ? spanish : english, h)) return contains(lang == ES ? english : spanish, h) ? 0 : -1;
+        if (!first && !Character.isLowerCase(word.charAt(0))) return 0;  // names
+        if (lang == EN && w.length() < 4) return 0;
+        if (contains(lang == ES ? english : spanish, h)) return 1;
+        if (word.indexOf('-') > 0) return 0;
+        double t = letters(w);
+        return lang == EN && t > 4 ? 1 : 0;
+    }
+
+    /** Reads words of the other language inside a sentence with the right voice. */
+    private void foreign(String text, int lang, List<String> said, List<Integer> langs) {
+        List<int[]> at = new ArrayList<>();
+        List<Integer> is = new ArrayList<>();
+        Matcher m = WORD.matcher(text);
+        while (m.find()) {
+            at.add(new int[] {m.start(), m.end()});
+            is.add(isForeign(m.group(), lang, is.isEmpty()));
+        }
+        int from = 0, other = lang == ES ? EN : ES;
+        for (int i = 0; i < is.size(); i++) {
+            if (is.get(i) != 1) continue;
+            int first = i, last = i;
+            // Take in unclear words on both sides, as long as nothing but a space is between them.
+            while (first > 0 && is.get(first - 1) == 0 && at.get(first - 1)[0] >= from
+                    && between(text, at, first - 1) && is.size() > 1 && joins(text, at, first - 1, lang)) first--;
+            while (last + 1 < is.size() && between(text, at, last)
+                    && (is.get(last + 1) == 1 || is.get(last + 1) == 0 && joins(text, at, last + 1, lang))) last++;
+            // Spanish uses single English words as its own ("el chef"), and says them its own way.
+            if (lang == ES && last == first && is.size() > 1) continue;
+            if (at.get(first)[0] > from) put(said, langs, text.substring(from, at.get(first)[0]), lang);
+            int end = at.get(last)[1];
+            put(said, langs, text.substring(at.get(first)[0], end), other);
+            from = end;
+            i = last;
+        }
+        if (from < text.length() && tidy(text.substring(from)).length() > 0) {
+            put(said, langs, text.substring(from), lang);
+        }
+    }
+
+    private static boolean between(String text, List<int[]> at, int i) {
+        return text.substring(at.get(i)[1], at.get(i + 1)[0]).trim().isEmpty();
+    }
+
+    /** Whether an unclear word next to foreign ones is one of the small words of that language. */
+    private boolean joins(String text, List<int[]> at, int i, int lang) {
+        if (!isSpanish) return false;
+        String w = strip(text.substring(at.get(i)[0], at.get(i)[1]));
+        return (lang == ES ? EN_SMALL : ES_SMALL).contains(w) && w.length() > 1;
+    }
+
+    // ---- "mi"
+
+    private static final Pattern MACRON = Pattern.compile("[āēīōūĀĒĪŌŪ]");
+
+    private static final Pattern MI_WORD = Pattern.compile("(?:(?:ng|wh|[hkmnprtw])?[aeiouāēīōū])+");
+
+    /** More than 0: "mi", less than 0: English, 0: can't tell (numbers, or words that fit both). */
+    private int miWords(String text) {
+        int score = 0;
+        Matcher m = WORD.matcher(text);
+        while (m.find()) {
+            String w = strip(m.group());
+            if (w.matches(".*[āēīōū].*")) score += 3;
+            else if (!MI_WORD.matcher(w).matches()) score -= 3;
+            else if (EN_SMALL.contains(w) || w.length() < 2) continue;
+            else score += contains(english, fnv(w)) ? 0 : 2;
+        }
+        return score;
+    }
+
+    // ------------------------------------------------------------------ word list
+
+    private static boolean contains(int[] a, int h) {
+        return Arrays.binarySearch(a, h) >= 0;
+    }
+
+    private static int fnv(String s) {
+        int h = 0x811C9DC5;
+        for (byte b : s.getBytes(java.nio.charset.StandardCharsets.UTF_8)) h = (h ^ (b & 0xff)) * 0x01000193;
+        return h;
+    }
+}

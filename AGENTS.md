@@ -1,0 +1,20 @@
+# Notes for AI coding tools
+
+- Two parts that must stay in step: `watchapp/` (Pebble C app) and `helper/` (Android, plain Java, no Gradle).
+- Input numbers 0-16 are shared (13/14 scroll steps, 15 start, 16 deck list): `watchapp/src/c/main.c` (enum IN_*) and `helper/src/com/reviewremote/helper/Inputs.java`. Message keys (INPUT=0, STATUS=1, VIBES=3, VIBE_LEVEL=4, DISPLAY=5, SCROLL=6, CARD_TAG/Q/A=7..9, LABEL0..12=10..22, DECK_NAME=27, REVIEW_OPEN=28, START_DECK=29, DECKS=30) are in `watchapp/package.json` and `WatchLink.java`.
+- Phone side flow: Pebble app binds `ListenerService` (PebbleKit Android 2 protocol, hand-written) -> `Remote.deliver` -> `TapService` (accessibility, presses AnkiDroid's English buttons). Shizuku key mode (real key events) is parked on branch `shizuku-key-mode`.
+- Default controls are the owner's choice; change them in both `Inputs.defaultFor` and `DEFAULT_LABELS`.
+- Helper code must stay Java 8 without lambdas (dx is used, no desugaring).
+- Never commit signing keys, personal names, emails or locations.
+- Auto open/close lives in `TapService.onAccessibilityEvent` (review screen = class name containing "Reviewer"); it calls `WatchLink.startApp` / `stopApp` (PebbleKit 2 START_APP / STOP_APP).
+- Menu actions (bury, suspend, mark, flags) go through `TapService.menuPath` and `pressMenu`, which opens the ⋮ menu if the item isn't on the toolbar.
+- Making a GitHub release: steps and notes in `docs/release-notes.md` (releases are made by hand on github.com; sessions can't create them).
+- Inputs 13/14 are scroll steps from the touch scroll gesture (not settings); `TapService.scroll` uses ACTION_SCROLL on the card WebView, falling back to a drag gesture.
+- Android Auto: `CarDisplay.java` is a media browser service, off in the manifest until its setting is on, with a media session that only exists while a car is connected. `CardPicture.java` draws the text. `Pocket.show` feeds both the watch's card mode and the car.
+- Pocket mode (screen off): `Pocket.java` gets the top card from AnkiDroid's content provider, speaks it (`Scripts.java`) and sends the grade back. `Remote.deliver` offers each press to it first. AnkiDroid only accepts a grade for the card on top, so a held grade is sent and the top card re-read before flipping the next one. Never read or grade a card whose deck isn't switched on (`Decks.java`).
+- Wording (`Wording.java`): rules turn any card's HTML into speech such as `en:red|p:150|es:rojo`, so new text cards need no preparation. Pure Java with no Android classes. After a change run `sh tools/test_wording.sh`. Languages come from `helper/assets/words.bin` (made by `tools/make_words.py` from public word lists) plus what each card type's sides usually are, learned on the phone. Android's regex engine is ICU: escape `{` and `}`, also inside `[...]`. `assets/scripts.tsv` holds hand-written wording for the test deck only.
+- Never put anyone's real cards in this repository, not even as examples or tests.
+- Reading aloud with the screen on (`Pocket.readScreen`): AnkiDroid stays in charge and presses are still taps, because the API can't show an answer. `TapService.side()` tells question from answer by the buttons on screen. The API's top card can change while a card is showing, so only read an answer for the card whose question was seen; stay quiet when unsure.
+- Window events with Android's own class names (FrameLayout, DrawerLayout: menus, lock screen) say nothing about AnkiDroid's screen. Only `com.ichi2.anki` classes count.
+- `testdeck/make.py` makes the test deck and its wording together. Never commit wording made from someone's own collection.
+- Wording rules must be general. Signs that only one person uses belong in their own "My shorthand" list (`Wording.shorthand`), not in the code.

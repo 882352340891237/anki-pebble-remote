@@ -1,0 +1,149 @@
+package com.reviewremote.helper;
+
+import android.content.Context;
+import android.database.Cursor;
+import android.net.Uri;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Pattern;
+
+/**
+ * Which decks are read aloud. A deck is either wholly on or wholly off, and a deck that is on
+ * includes its subdecks. Kept by name, so a deck that is deleted and imported again stays on.
+ */
+final class Decks {
+    private Decks() {}
+
+    static final String TEST_DECK = "Pocket Test";
+    private static final Uri ALL = Uri.parse("content://com.ichi2.anki.flashcards/decks");
+    private static final long KEEP_MS = 10 * 60 * 1000;
+
+    private static final Map<String, String> names = new HashMap<>();
+    private static long loaded;
+
+    static Set<String> on(Context c) {
+        return new TreeSet<>(c.getSharedPreferences("decks", Context.MODE_PRIVATE)
+                .getStringSet("decks", Collections.singleton(TEST_DECK)));
+    }
+
+    /** Decks unticked below a ticked one. */
+    static Set<String> off(Context c) {
+        return new TreeSet<>(c.getSharedPreferences("decks", Context.MODE_PRIVATE)
+                .getStringSet("off", Collections.<String>emptySet()));
+    }
+
+    static void save(Context c, DeckTree t) {
+        c.getSharedPreferences("decks", Context.MODE_PRIVATE).edit()
+                .putStringSet("decks", new HashSet<>(t.on)).putStringSet("off", new HashSet<>(t.off)).apply();
+        Scripts.forget();
+    }
+
+    static boolean isOn(Context c, String deck) {
+        return DeckTree.isOn(deck, on(c), off(c));
+    }
+
+    private static final Set<String> quiet = new HashSet<>();
+    private static final Pattern NO_AUTOPLAY = Pattern.compile("\"autoplay\"\\s*:\\s*false");
+    /** Set when AnkiDroid's deck options may have been changed. */
+    static volatile boolean stale;
+
+    /** Whether AnkiDroid plays a card's audio by itself in this deck (one of its deck options). */
+    static synchronized boolean autoplay(Context c, String id) {
+        if (stale || !names.containsKey(id)) load(c);
+        return !quiet.contains(id);
+    }
+
+    /** The decks that are read aloud here while AnkiDroid still plays their audio by itself. */
+    static synchronized List<String> playing(Context c) {
+        List<String> out = new ArrayList<>();
+        load(c);
+        for (Map.Entry<String, String> d : names.entrySet()) {
+            if (isOn(c, d.getValue()) && !quiet.contains(d.getKey())) out.add(d.getValue());
+        }
+        Collections.sort(out);
+        return out;
+    }
+
+    /** The full name of a deck, or null if there is no such deck. */
+    static synchronized String name(Context c, String id) {
+        if (!names.containsKey(id) || System.currentTimeMillis() - loaded > KEEP_MS) load(c);
+        return names.get(id);
+    }
+
+    /** All deck names in AnkiDroid's order. */
+    static synchronized List<String> all(Context c) {
+        return load(c);
+    }
+
+    private static List<String> load(Context c) {
+        List<String> out = new ArrayList<>();
+        Cursor q = c.getContentResolver().query(ALL, new String[] {"deck_id", "deck_name", "options"}, null, null, null);
+        if (q == null) return out;
+        try {
+            names.clear();
+            quiet.clear();
+            stale = false;
+            while (q.moveToNext()) {
+                names.put(q.getString(0), q.getString(1));
+                out.add(q.getString(1));
+                String options = q.getString(2);
+                if (options != null && NO_AUTOPLAY.matcher(options).find()) quiet.add(q.getString(0));
+            }
+            loaded = System.currentTimeMillis();
+        } finally {
+            q.close();
+        }
+        return out;
+    }
+
+    /**
+     * Words a sample of a deck's cards, and returns what is wrong with them, or null. That tells how many need their picture, and teaches
+     * {@link Scripts} which side is in which language before the first review.
+     */
+    static String check(Context c, String deck) {
+        List<String> notes = new ArrayList<>(), kinds = new ArrayList<>();
+        Cursor q = c.getContentResolver().query(Uri.parse("content://com.ichi2.anki.flashcards/notes"),
+                new String[] {"_id", "mid"}, "deck:\"" + deck.replace("\"", "\\\"") + "\" -is:suspended", null, null);
+        if (q != null) {
+            try {
+                while (q.moveToNext()) {
+                    notes.add(q.getString(0));
+                    kinds.add(q.getString(1));
+                }
+            } finally {
+                q.close();
+            }
+        }
+        int cards = 0, pictures = 0, step = Math.max(1, notes.size() / SAMPLE);
+        for (int i = 0; i < notes.size(); i += step) {
+            Cursor r = c.getContentResolver().query(
+                    Uri.parse("content://com.ichi2.anki.flashcards/notes/" + notes.get(i) + "/cards"),
+                    new String[] {"ord", "question_simple", "answer_pure", "deck_id"}, null, null, null);
+            if (r == null) continue;
+            try {
+                while (r.moveToNext()) {
+                    String in = name(c, r.getString(3));
+                    if (in == null || !(in.equals(deck) || in.startsWith(deck + "::"))) continue;
+                    Pocket.Card card = new Pocket.Card(Long.parseLong(notes.get(i)), r.getInt(0));
+                    cards++;
+                    if (Scripts.word(c, card, r.getString(1), r.getString(2), deck, kinds.get(i)).needsPicture) pictures++;
+                }
+            } finally {
+                r.close();
+            }
+        }
+        Scripts.forget();
+        if (cards == 0 || pictures == 0) return null;
+        return "✗ " + deck + ": " + Math.round(100f * pictures / cards)
+                + "% of the cards can't be read without their picture. Better left off.";
+    }
+
+    private static final int SAMPLE = 80;
+}

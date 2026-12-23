@@ -1,0 +1,174 @@
+# Changelog
+
+Each version below is a commit in this repository's history. `main` is the latest version. Key mode through Shizuku is kept on the `shizuku-key-mode` branch.
+
+## Research (21 December 2026)
+
+Kept in `docs/`.
+
+- Looked at how other apps can control AnkiDroid (its database API, intents, keyboard and gamepad shortcuts, media keys, accessibility) and how a Pebble app can reach the phone.
+- Surveyed existing remotes for Pebble, Wear OS, Garmin, Apple Watch and phones. None drives AnkiDroid from a watch while the card stays on the phone.
+
+## 0.1.0 (22 December 2026)
+
+First build: a watchapp plus an Android helper that turned watch presses into real key presses through Shizuku, with a "copy a button from your controller" option.
+
+## 0.2.0 (22 December 2026)
+
+- New default controls: Up Good (hold Easy), Select Again (hold Hard), Down Undo, swipes up/right/left/down = Good/Easy/Hard/Again, double tap Undo.
+- Tap mode: presses AnkiDroid's own buttons using Android's Accessibility feature, so Shizuku is no longer needed.
+- Grades press "Show answer" first on the question side.
+
+## 0.2.1 - 0.2.3 (22 December 2026)
+
+- Reminder notification to restart Shizuku after a phone restart (key mode).
+- The watch says why a press failed; the helper shows a log of recent presses.
+- Undo found by its button id, description or tooltip.
+- First tests on a real Pebble Time 2 and Android phone: grades work.
+
+## 0.3.0 - 0.3.1 (22 December 2026)
+
+- Tap mode only. Shizuku key mode moved to the `shizuku-key-mode` branch.
+- Android now limits the helper to seeing AnkiDroid only.
+- "How it works" and "Privacy and security" explained in the README and the helper app.
+
+## 0.4.0 (22 December 2026)
+
+Watchapp 0.4.0, helper 0.4.0.
+
+- More actions for any input: Replay audio, Bury card/note, Suspend card/note, Mark note, and the four flag colours.
+- Buzz settings per kind of input (default: no buzz for button presses, buzz for holds and swipes) and buzz strength.
+- Battery saver (default): no backlight on presses and no ticking timers; both can be turned back on.
+- The phone opens the remote on the watch, with a buzz, when a review starts, and closes it when you leave the review screen or use the phone instead. Each is a setting.
+
+## 0.5.0 (22 December 2026)
+
+Watchapp 0.5.0, helper 0.5.0.
+
+- Scroll long cards from the watch. Default: hold a finger on the screen until it buzzes, then slide up or down. Or choose plain up/down swipes, or buttons (Scroll up and Scroll down are now actions for any input).
+
+## 0.6.0 (test, 22 December 2026)
+
+Helper 0.6.0 only, no new watchapp needed. Not released.
+
+- Pocket mode, first test: start a review in AnkiDroid, turn the screen off, and the phone reads the cards aloud while the watch grades them. Works through AnkiDroid's API instead of button taps. Undo works for the last grade.
+- Limited to cards that have a spoken version, which for now is the "Pocket Test" deck in `testdeck/`.
+
+## 0.7.0 (22 December 2026)
+
+Watchapp 0.7.0, helper 0.7.0.
+
+- The watch shows the time in the top right corner.
+- Opening the remote when a review starts is more reliable: it also recognises AnkiDroid's newer study screens (by their Show answer and grade buttons) and works again after you've been in another app or had the phone off.
+- Closing the remote by itself is now off by default (both settings); Back closes it.
+- Menus and the lock screen no longer make the helper think a review has ended.
+- Pocket mode (test deck only): any watch press with the screen off starts it, and the phone says why if it can't start.
+- Cards are also read aloud while the screen is on (test deck only, can be switched off).
+- "Test voice and check setup" and "Copy messages" buttons in the helper.
+
+## 0.8.0 (23 December 2026)
+
+Watchapp 0.8.0, helper 0.8.0.
+
+- Undo: if it's hidden, the helper finds it in AnkiDroid's ⋮ menu; if it's greyed out, the watch says "Nothing to undo".
+- The helper's Setup section is a checklist: AnkiDroid, Pebble app, tap mode, whether the watch has been heard from, and a warning if the phone isn't in English.
+- Scrolling by drag is slower and shorter, so it doesn't set off AnkiDroid's swipe gestures.
+- When the phone opens the remote, the watch gives a full short buzz whatever the buzz strength.
+- Reading aloud works for your own decks: choose them under "Choose decks" (only Pocket Test is on to start with). The wording is made on the phone from the card's text, so new cards need nothing extra and no audio is stored in cards.
+- Each part is read in its own language (English, Spanish and others), and notes such as "(nf)" are turned into words.
+- If a card has its own recording, AnkiDroid plays it and the phone reads only the rest.
+- Fixed: pressing again after the last card could grade it a second time.
+- Quiet during calls, and stops when headphones are unplugged. A long card is no longer cut off after 3 minutes.
+
+## 0.9.0 (23 December 2026)
+
+Helper 0.9.0 only; the watchapp stays at 0.8.0.
+
+- Notes and hints in brackets, such as "(no D)" or "(not a verb)", are always read in English, after the question. Short hints about the word asked for are left out of the answer.
+- "My shorthand": a list of your own signs and what to say for them, such as `() = nothing similar`.
+- Gaps in cloze cards are read as "blank", with the hint if there is one. A verb to conjugate is set apart with pauses.
+- Fixed: a gap at the end of a sentence was skipped.
+- Simple formulas and powers are read in words.
+- Decks for other languages: the language comes from the deck's name (such as "French") or from the alphabet.
+- Spanish uses a voice from Spain if the phone has one, or from Latin America if you choose that. "Test voice" says which one was found.
+- The remote closes on the watch when AnkiDroid has been closed or off the screen for a minute, or if it was already gone when the screen goes off. Can be switched off.
+
+## 0.10.0 (23 December 2026)
+
+Watchapp 0.10.0, helper 0.10.0.
+
+- Turning the screen off or on no longer repeats a side you've just heard.
+- New setting: say what each press did ("Good", "Undone") before the next card. On by default.
+- After the 3-minute stop, a press carries on from the same side; before, it went back to the question.
+- If Android stops the speech engine during a long session, the helper starts it again.
+- Fixed: after closing AnkiDroid, each phone lock could read a card aloud. The phone now only carries on by ear if AnkiDroid was on the screen.
+- Opening and closing by itself is now two choices. Open: when a review starts, when AnkiDroid opens, or never. Close: about 2 seconds after AnkiDroid leaves the screen, after a minute, or never. They replace four separate settings.
+- Big clock in the top left of the watch. The status is now a green dot, with a banner at the bottom only when something's wrong.
+- If the remote closes and opens again within 10 minutes, the card count and session time carry on.
+
+## 0.10.1 (23 December 2026)
+
+Helper 0.10.1 only; the watchapp stays at 0.10.0.
+
+- Saves battery: the check for whether AnkiDroid is still showing now only runs while the remote is open and the phone's screen is on.
+
+## 0.11.0
+
+Watchapp 0.11.0, helper 0.11.0.
+
+- New action "Show card": the watch shows the text of the current card for a few seconds. Off by default; a switch in the helper puts it on a single tap. Needs access to AnkiDroid's cards, and works with every deck and with the phone's screen off.
+- On the watch, the main screen says "Tap: card" while it's on. The card view shows the deck, question and answer, scrolls long cards by sliding, and says how to get back (tap or Back); any button still grades. It closes by itself after 10 seconds.
+
+## 0.12.0
+
+Watchapp 0.11.0 (unchanged), helper 0.12.0.
+
+- Choose decks shows the deck tree: one tick covers a deck and everything below it, and single decks below can be unticked.
+- A quiet moment before the first words, so that Android Auto and Bluetooth speakers don't cut them off. The speaker is then kept awake between cards for up to 30 seconds. The length is a setting.
+- When a card lists several meanings and one is in brackets, bold or underlined, that one is stressed. For brackets there is a setting: stress, read as usual, or leave out.
+- The helper's voice replaces AnkiDroid's own text-to-speech while the screen is on (a setting). For audio files on cards, turn on "Don't play audio automatically" in AnkiDroid's deck options; the helper lists the decks where that isn't done, and then reads both sides itself.
+
+## 0.13.0
+
+Watchapp 0.13.0, helper 0.13.0.
+
+- Card glance: short cards get bigger text, shrinking to the old size as the card gets longer.
+- The quiet moment before the first words can also be half a second.
+
+## 0.15.0
+
+Watchapp 0.15.0, helper 0.15.0 (0.14.0 was not given out).
+
+- Start a review from the watch: with no review open, the watch shows a start screen with one deck and a list of the others that have cards due. With the phone unlocked the deck opens in AnkiDroid. With the phone locked it is read aloud, if that is on for the deck. The helper has a setting for which deck comes first: the one last opened, or a fixed one.
+- Review on the watch (off by default): the watch shows each card's question and answer as you go.
+- Keep the watch screen still while it's dark (off by default, touch watches): a tap wakes it and shows the latest.
+- Reading aloud: when the next card is flipped before its question could be read, its answer is no longer skipped.
+
+## 0.15.1
+
+Watchapp 0.15.1, helper 0.15.1. A code review of both apps: bug fixes and tidier code, no new features.
+
+- A press that the watch can't send is now dropped and shown as failed. Before, it could vanish without a word, or be sent after the next press and grade the wrong card.
+- A tap, swipe or wrist flick set in the helper works straight away, not up to a minute later.
+- Tapping the watch to bring the card view back no longer buzzes half a second later.
+- Card view shows the red message when a press fails.
+- Holding a button closes the card glance, as a short press already did.
+- "Reset all to defaults" asks first, keeps "My shorthand", and the page shows the defaults straight away.
+
+## 0.15.2
+
+Watchapp 0.15.1 (unchanged), helper 0.15.2.
+
+- Reading aloud: empty brackets on a vocabulary card, as in "great, famous ()", mean that the word asked for looks like none of these. They are now said as "dissimilar word" with the question. This can be switched off, or given other words in "My shorthand". Empty brackets inside a sentence are read as "blank".
+
+## 0.16.0
+
+Watchapp 0.15.1 (unchanged), helper 0.16.0.
+
+- Android Auto (test, off by default): shows the card under review in the panel beside the map, the way a music app shows its song. The text is drawn as big as fits, or shown as the song's title. You still grade with the watch; play and pause go on with and stop the reading. It needs "Unknown sources" in Android Auto's developer settings, as the helper isn't from the Play Store. Not yet tried in a car.
+
+## 0.16.1
+
+Watchapp 0.15.1 (unchanged), helper 0.16.1.
+
+- Reading aloud: a deck's language is also recognised by the phone's own name for it.
