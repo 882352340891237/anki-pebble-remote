@@ -1134,11 +1134,28 @@ static void draw_start(GContext *ctx, int w, int h, bool big) {
   if (s_status == ST_NONE_DUE) {  // not a problem: say so plainly, in the middle
     GFont fb = fonts_get_system_font(big ? FONT_KEY_GOTHIC_28_BOLD : FONT_KEY_GOTHIC_24_BOLD);
     graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE(GColorGreen, GColorWhite));
-    graphics_draw_text(ctx, "All reviews done", fb, GRect(6, h / 2 - (big ? 18 : 16), w - 12, 70),
+    graphics_draw_text(ctx, "All reviews done", fb, GRect(6, big ? h / 2 - 18 : 38, w - 12, 70),
                        GTextOverflowModeWordWrap, GTextAlignmentCenter, NULL);
     graphics_context_set_text_color(ctx, GColorLightGray);
     graphics_draw_text(ctx, "Nothing is due in any deck", fonts_get_system_font(FONT_KEY_GOTHIC_14),
-                       GRect(6, h / 2 + (big ? 18 : 14), w - 12, 34), GTextOverflowModeWordWrap, GTextAlignmentCenter, NULL);
+                       GRect(6, big ? h / 2 + 18 : 66, w - 12, 34), GTextOverflowModeWordWrap, GTextAlignmentCenter, NULL);
+    // This session, as AnkiDroid sums up a day: cards, minutes, time per card.
+    int ss = (int)(time(NULL) - s_session_start);
+    if (s_cards > 0 && ss > 0) {
+      static char line1[32], line2[32];
+      int mins = (ss + 30) / 60;
+      snprintf(line1, sizeof(line1), "%d card%s in %d min", s_cards, s_cards == 1 ? "" : "s", mins);
+      snprintf(line2, sizeof(line2), "%d s per card", ss / s_cards);
+      int y = h - (big ? 64 : 54);
+      graphics_context_set_text_color(ctx, GColorWhite);
+      graphics_draw_text(ctx, "This session", fonts_get_system_font(FONT_KEY_GOTHIC_14), GRect(6, y, w - 12, 18),
+                         GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+      graphics_draw_text(ctx, line1, fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD), GRect(6, y + 14, w - 12, 22),
+                         GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+      graphics_context_set_text_color(ctx, GColorLightGray);
+      graphics_draw_text(ctx, line2, fonts_get_system_font(FONT_KEY_GOTHIC_14), GRect(6, y + 34, w - 12, 18),
+                         GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+    }
     return;
   }
   GFont f_small = fonts_get_system_font(FONT_KEY_GOTHIC_14);
