@@ -63,7 +63,7 @@ enum { SCROLL_OFF = 0, SCROLL_HOLD = 1, SCROLL_SWIPE = 2 };
 // until any press, a tap, or GLANCE_MS without touching it.
 #define GLANCE_MS 10000
 static bool s_glance;
-static char s_card_tag[48], s_card_q[256], s_card_a[256];
+static char s_card_tag[96], s_card_q[256], s_card_a[256];
 static int s_glance_y, s_glance_max;
 static AppTimer *s_glance_timer;
 
@@ -163,6 +163,10 @@ static int s_in_flight = -1;
 static int s_last_sent = -1;       // the last input sent, to word its failure
 static bool s_touch, s_flick;
 static int s_cards;                // grades sent this session (best guess, see note_sent)
+// What's left in the deck under review, as AnkiDroid shows it: new (blue), learning (red), to
+// review (green). From the helper (COUNTS = "new,learning,review"); "" = unknown, shown as nothing.
+static int s_left[3];
+static bool s_left_known;
 static bool s_answer_shown;        // our guess at whether the phone shows the answer side
 static time_t s_session_start, s_card_start;
 
@@ -361,6 +365,18 @@ static void inbox_received(DictionaryIterator *it, void *ctx) {
     if (!open) s_follow = false;
     s_review_open = open;
     if (open && s_follow && !s_follow_told) { s_follow_told = true; send_input(IN_FOLLOW_ON); }
+  }
+  t = dict_find(it, MESSAGE_KEY_COUNTS);
+  if (t && t->type == TUPLE_CSTRING) {
+    const char *c = t->value->cstring;
+    s_left_known = c[0] != '\0';
+    for (int i = 0; i < 3 && s_left_known; i++) {
+      s_left[i] = atoi(c);
+      c = strchr(c, ',');
+      if (!c && i < 2) s_left_known = false;
+      if (c) c++;
+    }
+    redraw();
   }
   t = dict_find(it, MESSAGE_KEY_DECK_NAME);
   if (t && t->type == TUPLE_CSTRING) strncpy(s_deck_name, t->value->cstring, sizeof(s_deck_name) - 1);
@@ -583,7 +599,7 @@ static void touch_handler(const TouchEvent *e, void *ctx) {
   static bool down;
   if (s_glance) { hold_cancel(); glance_touch(e); down = false; return; }
   if (s_deck_list || start_screen()) return;  // these screens use the buttons only
-  if (s_card_hidden && (s_display & DISP_CARDS) && e->type == TouchEvent_Liftoff
+  if (s_card_hidden && ((s_display & DISP_CARDS) || s_follow) && e->type == TouchEvent_Liftoff
       && abs(e->x - x0) < 12 && abs(e->y - y0) < 12) {
     s_card_hidden = false;  // a tap brings the card view back
     hold_cancel();
@@ -741,6 +757,53 @@ static void draw_banner(GContext *ctx, int w, int h) {
 }
 
 // Small clock and a grey note over a line, for the full-screen card and list screens.
+static GSize text_size(const char *text, GFont font, int w);
+
+// What's left, AnkiDroid style, right-aligned so it ends at x = right: "12 3 45" in blue, red and
+// green. Returns the width drawn (0 if unknown).
+static int draw_left_counts(GContext *ctx, int right, int y, GFont f, int gap) {
+  if (!s_left_known) return 0;
+#ifdef PBL_COLOR
+  static const uint8_t ink[3] = { GColorPictonBlueARGB8, GColorSunsetOrangeARGB8, GColorGreenARGB8 };
+#endif
+  int x = right;
+  for (int i = 2; i >= 0; i--) {
+    static char num[3][8];
+    snprintf(num[i], sizeof(num[i]), "%d", s_left[i]);
+    int tw = text_size(num[i], f, 200).w;
+    x -= tw;
+    graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE((GColor){ .argb = ink[i] }, GColorWhite));
+    graphics_draw_text(ctx, num[i], f, GRect(x, y, tw + 4, 40), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    if (i > 0) x -= gap;
+  }
+  return right - x;
+}
+
+// The deck for the top line: the helper sends its full path ("Spanish::Vocab"), shown as
+// "Spanish › Vocab". If it's too wide, the outermost parents go first, so the deck's own name
+// always shows; then the count (if any) goes; the rest is cut with an ellipsis when drawn.
+static void deck_heading(char *out, int size, const char *tag, int count, GFont f, int room) {
+  static char path[96];
+  int n = 0;
+  for (const char *p = tag; *p && n < (int)sizeof(path) - 5; p++) {
+    if (p[0] == ':' && p[1] == ':') { memcpy(path + n, " \xe2\x80\xba ", 5); n += 5; p++; }
+    else path[n++] = *p;
+  }
+  path[n] = '\0';
+  const char *from = path;
+  for (int with_count = (count >= 0); with_count >= 0; with_count--) {
+    from = path;
+    for (;;) {
+      if (with_count) snprintf(out, size, "%s%s%d", from, from[0] ? " \xc2\xb7 " : "", count);
+      else snprintf(out, size, "%s", from);
+      if (text_size(out, f, 1000).w <= room) return;
+      const char *next = strstr(from, " \xe2\x80\xba ");  // drop the outermost parent
+      if (!next) break;
+      from = next + 5;
+    }
+  }
+}
+
 static void draw_header(GContext *ctx, int w, const char *tag) {
   graphics_context_set_text_color(ctx, GColorWhite);
   graphics_draw_text(ctx, clock_text(), fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD), GRect(6, -2, 60, 22),
@@ -816,13 +879,15 @@ static void draw_glance(GContext *ctx, int w, int h) {
   graphics_context_set_fill_color(ctx, GColorBlack);
   graphics_fill_rect(ctx, GRect(0, 0, w, top - 1), 0, GCornerNone);
   graphics_fill_rect(ctx, GRect(0, h - foot, w, foot), 0, GCornerNone);
-  draw_header(ctx, w, s_card_tag);
+  static char tag[112];
+  deck_heading(tag, sizeof(tag), s_card_tag, -1, fonts_get_system_font(FONT_KEY_GOTHIC_14), w - 62);
+  draw_header(ctx, w, tag);
   if (s_review_open) draw_button_marks(ctx, w, h);
   bool keep = s_touch && (s_display & DISP_HOLD_KEEP) && s_review_open;
-  const char *how = !s_touch ? "Back: back to the remote"
+  const char *how = !s_touch ? ""
                   : s_glance_max > 0 ? (keep ? "Slide: more  Tap: back  Hold: keep" : "Slide: more    Tap: back")
                   : keep ? "Tap: back    Hold: keep showing"
-                  : "Tap or Back: back to the remote";
+                  : "Tap: back";
   draw_footer(ctx, w, h, how, GColorWhite);
 }
 
@@ -892,9 +957,9 @@ static void draw_decks(GContext *ctx, int w, int h) {
                        GTextAlignmentLeft, NULL);
   }
   int n = s_deck_sel;
-  const char *how = (deck_has_kids(n) && !s_deck_open[n]) ? "Select: open   Back: close"
+  const char *how = (deck_has_kids(n) && !s_deck_open[n]) ? "Select: open"
                   : s_deck_grey[n] ? "Unlock the phone to start this"
-                  : "Select: start   Back: close";
+                  : "Select: start";
   draw_footer(ctx, w, h, how, GColorLightGray);
 }
 
@@ -932,21 +997,34 @@ static void draw_button_marks(GContext *ctx, int w, int h) {
   }
 }
 
-// A small pin: the card stays showing.
-static void draw_pin(GContext *ctx, int x, int y) {
-  GColor c = PBL_IF_COLOR_ELSE(GColorChromeYellow, GColorWhite);
-  graphics_context_set_stroke_color(ctx, c);
-  graphics_context_set_fill_color(ctx, c);
-  graphics_fill_circle(ctx, GPoint(x, y), 3);
-  graphics_draw_line(ctx, GPoint(x, y + 3), GPoint(x, y + 9));
+// The bottom line in card view: "Hold: card on" (on in green) while the card stays showing, or
+// "Hold: toggle card off".
+static void draw_card_footer(GContext *ctx, int w, int h) {
+  bool hold = s_touch && (s_display & DISP_HOLD_KEEP);
+  if (!hold) return;
+  graphics_context_set_stroke_color(ctx, GColorDarkGray);
+  graphics_draw_line(ctx, GPoint(4, h - 20), GPoint(w - 5, h - 20));
+  GFont f = fonts_get_system_font(FONT_KEY_GOTHIC_14), fb = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
+  const char *a = "Hold: toggle card ", *st = s_follow ? "on" : "off", *c = "";
+  int wa = text_size(a, f, w).w, ws = text_size(st, fb, w).w, wc = text_size(c, f, w).w;
+  int x = (w - wa - ws - wc) / 2, y = h - 19;
+  graphics_context_set_text_color(ctx, GColorLightGray);
+  graphics_draw_text(ctx, a, f, GRect(x, y, wa + 2, 18), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+  graphics_context_set_text_color(ctx, s_follow ? PBL_IF_COLOR_ELSE(GColorGreen, GColorWhite) : GColorLightGray);
+  graphics_draw_text(ctx, st, s_follow ? fb : f, GRect(x + wa, y, ws + 2, 18), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+  graphics_context_set_text_color(ctx, GColorLightGray);
+  graphics_draw_text(ctx, c, f, GRect(x + wa + ws, y, wc + 2, 18), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
 }
 
 // Review on the watch: the card fills the screen, what the buttons do as marks on the right edge.
 static void draw_card_mode(GContext *ctx, int w, int h) {
-  static char tag[64];
-  snprintf(tag, sizeof(tag), "%s%s%d", s_card_tag, s_card_tag[0] ? " · " : "", s_cards);
-  draw_header(ctx, s_follow ? w - 12 : w, tag);
-  if (s_follow) draw_pin(ctx, w - 9, 6);
+  static char tag[112];
+  GFont f14 = fonts_get_system_font(FONT_KEY_GOTHIC_14), f14b = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
+  int cw = draw_left_counts(ctx, w - 6, 1, f14b, 4);
+  deck_heading(tag, sizeof(tag), s_card_tag, -1, f14, w - 62 - (cw ? cw + 6 : 0));
+  draw_header(ctx, w - (cw ? cw + 6 : 0), tag);
+  graphics_context_set_stroke_color(ctx, GColorDarkGray);
+  graphics_draw_line(ctx, GPoint(4, 22), GPoint(w - 5, 22));
   draw_button_marks(ctx, w, h);
   int tw = w - 14;
   int top = 24, view = h - top - 22;
@@ -973,14 +1051,13 @@ static void draw_card_mode(GContext *ctx, int w, int h) {
                          GTextAlignmentLeft, NULL);
     }
   }
-  draw_footer(ctx, w, h, (s_follow && s_touch && (s_display & DISP_HOLD_KEEP)) ? "Hold: card off   Back: remote"
-                                                                              : "Back: remote screen", GColorLightGray);
+  draw_card_footer(ctx, w, h);
 }
 
 // Which touch input shows the card, for the hint on the main screen (buttons and swipes already
 // show their label), or NULL.
 static const char *glance_hint(void) {
-  if ((s_display & DISP_CARDS) && s_card_hidden && s_review_open && s_touch) return "Tap: card view";
+  if (((s_display & DISP_CARDS) || s_follow) && s_card_hidden && s_review_open && s_touch) return "Tap: card view";
   if (label_is(s_labels[IN_TAP], "Show card")) return "Tap: card";
   if (label_is(s_labels[IN_DOUBLE_TAP], "Show card")) return "Double tap: card";
   if (label_is(s_labels[IN_FLICK], "Show card")) return "Flick: card";
@@ -995,9 +1072,8 @@ static void draw_toast(GContext *ctx, int w, int h) {
   int bw = w - 40, bh = 28, x = 20, y = h / 2 - bh / 2;
   graphics_context_set_fill_color(ctx, PBL_IF_COLOR_ELSE(GColorDarkGray, GColorWhite));
   graphics_fill_rect(ctx, GRect(x, y, bw, bh), 6, GCornersAll);
-  if (s_follow) draw_pin(ctx, x + 12, y + 9);
   graphics_context_set_text_color(ctx, PBL_IF_COLOR_ELSE(GColorWhite, GColorBlack));
-  graphics_draw_text(ctx, s_toast, f, GRect(x + (s_follow ? 18 : 4), y + 2, bw - (s_follow ? 22 : 8), bh),
+  graphics_draw_text(ctx, s_toast, f, GRect(x + 4, y + 2, bw - 8, bh),
                      GTextOverflowModeTrailingEllipsis, GTextAlignmentCenter, NULL);
 }
 
@@ -1071,21 +1147,26 @@ static void canvas_draw(Layer *layer, GContext *ctx, int w, int h) {
 
   // Session numbers on the left: cards graded, time on this card, session time.
   int lw = w - col - 8;
-  static char count[8], card_t[12], sess_t[12];
+  static char card_t[12], sess_t[12];
   time_t now = time(NULL);
   int cs = (int)(now - s_card_start), ss = (int)(now - s_session_start);
   bool live = s_display & DISP_LIVE;
-  snprintf(count, sizeof(count), "%d", s_cards);
   if (!live) cs = s_last_card;  // battery saver: show the finished card's time, which doesn't tick
   if (cs < 0) snprintf(card_t, sizeof(card_t), "-");
   else snprintf(card_t, sizeof(card_t), "%d:%02d", cs / 60 % 100, cs % 60);
   if (live) snprintf(sess_t, sizeof(sess_t), "%d:%02d", ss / 60 % 1000, ss % 60);
   else snprintf(sess_t, sizeof(sess_t), "%d", ss / 60);
   int y = h * 22 / 100;
-  graphics_context_set_text_color(ctx, GColorWhite);
-  graphics_draw_text(ctx, count, f_count, GRect(6, y, lw, 44), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
-  graphics_context_set_text_color(ctx, GColorLightGray);
-  graphics_draw_text(ctx, "cards", f_small, GRect(7, y + (big ? 30 : 22), lw, 16), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+  // What's left in the deck, AnkiDroid's colours; nothing if the phone hasn't said.
+  if (s_left_known) {
+    GFont f_left = fonts_get_system_font(big ? FONT_KEY_LECO_20_BOLD_NUMBERS : FONT_KEY_GOTHIC_18_BOLD);
+    static char all[24];
+    snprintf(all, sizeof(all), "%d %d %d", s_left[0], s_left[1], s_left[2]);
+    int aw = text_size(all, f_left, 300).w;
+    draw_left_counts(ctx, 6 + aw, y + (big ? 6 : 4), f_left, text_size(" ", f_left, 50).w + 2);
+    graphics_context_set_text_color(ctx, GColorLightGray);
+    graphics_draw_text(ctx, "left", f_small, GRect(7, y + (big ? 30 : 22), lw, 16), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+  }
   y = h * 50 / 100 + (big ? 8 : 4);
   graphics_context_set_text_color(ctx, GColorWhite);
   graphics_draw_text(ctx, card_t, f_time, GRect(6, y, lw, 24), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
@@ -1181,8 +1262,14 @@ static void init(void) {
   // A full short pulse, whatever the buzz strength, so it's noticed while running.
   if (launch_reason() == APP_LAUNCH_PHONE) vibes_short_pulse();
 #ifdef DEMO_SHOT
-  s_status = DEMO_STATUS; s_cards = 23; s_session_start -= 521; s_card_start -= 7;
+  s_status = DEMO_STATUS; s_cards = 23; s_session_start = time(NULL) - 1260; s_card_start = time(NULL) - 7; s_last_card = 9;
   if (DEMO_FLASH >= 0) { s_flash = DEMO_FLASH; s_flash_fail = false; }
+#ifdef DEMO_FAIL
+  s_flash_fail = true;
+#endif
+#ifdef DEMO_HIDDEN
+  s_card_hidden = true;
+#endif
 #ifdef DEMO_TAP
   strncpy(s_labels[IN_TAP], DEMO_TAP, LABEL_LEN - 1);
   apply_inputs();
@@ -1203,6 +1290,11 @@ static void init(void) {
   s_display |= DISP_HOLD_KEEP | DISP_START_KEEP;
 #ifdef DEMO_FOLLOW
   s_follow = true; s_heard = true;
+#else
+  s_follow = false;
+#endif
+#ifdef DEMO_COUNTS
+  s_left_known = true; s_left[0] = 12; s_left[1] = 3; s_left[2] = 45;
 #endif
 #ifdef DEMO_TOAST
   s_toast = DEMO_TOAST;
@@ -1214,8 +1306,11 @@ static void init(void) {
   strncpy(s_card_q, DEMO_CARD_Q, sizeof(s_card_q) - 1);
   strncpy(s_card_a, DEMO_CARD_A, sizeof(s_card_a) - 1);
   strncpy(s_card_tag, DEMO_CARD_TAG, sizeof(s_card_tag) - 1);
-#ifndef DEMO_CARDMODE
+#if !defined(DEMO_CARDMODE) && !defined(DEMO_FOLLOW)
   s_glance = true;
+#endif
+#ifdef DEMO_GLANCE_Y
+  s_glance_y = DEMO_GLANCE_Y;
 #endif
 #endif
 #endif

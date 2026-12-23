@@ -1,7 +1,7 @@
 {
   "name": "review-remote",
   "author": "Review Remote",
-  "version": "0.17.4",
+  "version": "0.18.0",
   "keywords": [
     "pebble-app",
     "anki",
@@ -61,7 +61,8 @@
       "DECK_NAME": 27,
       "REVIEW_OPEN": 28,
       "START_DECK": 29,
-      "DECKS": 30
+      "DECKS": 30,
+      "COUNTS": 31
     },
     "resources": {
       "media": [

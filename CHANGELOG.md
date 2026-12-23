@@ -210,7 +210,11 @@ Watchapp 0.17.4 (the helper stays 0.17.1).
 
 ## 0.18.0 (23 December 2026)
 
-Helper 0.18.0.
+Watchapp 0.18.0, helper 0.18.0.
+
+- The watch shows the cards left, new, learning and to review, in AnkiDroid's blue, red and green, instead of the cards done: on the remote screen and at the top of the card view.
+- The card view's top line shows the deck with its parents ("Spanish › Vocab"), dropping outer parents when space is short.
+- Bottom line in the card view: "Hold: toggle card on/off", with the state in colour. No pin, and no Back hints.
 
 - The watch gets the new, learning and review cards left in the open deck, as AnkiDroid counts them, after every grade and undo.
 - A card on the watch comes with its deck's full name, so that the parent decks can be shown too.
