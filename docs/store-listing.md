@@ -55,5 +55,5 @@ Free and open source (GPLv3). Vibe coded with Claude. Not affiliated with Anki, 
 ## Release notes
 
 ```
-First release on the store. Needs the free Android app, version 0.27.0 or newer: https://github.com/882352340891237/hands-free-review-for-ankidroid
+First release on the store. Needs the free Android app, version 0.28.0 or newer: https://github.com/882352340891237/hands-free-review-for-ankidroid
 ```
