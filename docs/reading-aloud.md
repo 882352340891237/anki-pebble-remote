@@ -1,6 +1,6 @@
 # How cards are read aloud
 
-TTS reads exactly what it's given, so the phone app puts the text into words first. The rules are fixed, not AI, and are in [Wording.java](../helper/src/com/reviewremote/helper/Wording.java).
+TTS reads exactly what it's given, so the phone app puts the text into words first. The rules are fixed, not AI, and are in [Wording.java](../helper/src/com/reviewremote/helper/wording/Wording.java).
 
 ## Steps
 
@@ -133,4 +133,4 @@ The app sends nothing itself. Your cards go to the chatbot you use.
 - Long notes and conjugation tables on the answer side. They are read in full.
 - Abbreviations it doesn't know. Add them to My rules.
 
-To fix a rule, add the card to [WordingTest.java](../tools/WordingTest.java) and run `sh tools/test_wording.sh`.
+To fix a rule, add the card to [WordingTest.java](../tests/wording/WordingTest.java) and run `make test-wording`.

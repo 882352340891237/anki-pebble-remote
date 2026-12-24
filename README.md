@@ -204,9 +204,9 @@ The author suggests pointing an AI coding tool at this repo and having it build 
 
 ## For developers
 
-- `watchapp/`: C, Pebble SDK 4.44. Build with `pebble build`.
-- `helper/`: Java, no Gradle. Build with `helper/build.sh`, which lists what it needs.
-- [CHANGELOG.md](CHANGELOG.md), [other docs](docs/), and an older version with real key presses on the [`shizuku-key-mode`](../../tree/shizuku-key-mode) branch.
+- `make` builds both apps, `make test` runs the tests. [AGENTS.md](AGENTS.md) lists what they need and how the code fits together.
+- `watchapp/`: C, Pebble SDK 4.44. `helper/`: Java, no Gradle.
+- [Why it is built this way](docs/decisions.md), [CHANGELOG.md](CHANGELOG.md), [other docs](docs/), and an older version with real key presses on the [`shizuku-key-mode`](../../tree/shizuku-key-mode) branch.
 
 ## Credits
 

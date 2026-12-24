@@ -15,7 +15,7 @@ android_jar() {
   JAR=$ANDROID_JARS/android-all-$VERSION.jar
   if [ ! -f "$JAR" ]; then
     mkdir -p "$ANDROID_JARS"
-    curl -fsSL --retry 3 -o "$JAR.part" "https://repo1.maven.org/maven2/org/robolectric/android-all/$VERSION/android-all-$VERSION.jar"
+    curl -fsSL --retry 3 --retry-all-errors -o "$JAR.part" "https://repo1.maven.org/maven2/org/robolectric/android-all/$VERSION/android-all-$VERSION.jar" || return 1
     mv "$JAR.part" "$JAR"
   fi
   echo "$JAR"

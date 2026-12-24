@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes helper/assets/words.bin, which Wording.java uses to tell Spanish from English.
+"""Makes helper/assets/words.bin, which wording/Wording.java uses to tell Spanish from English.
 
 Built only from Debian's public word lists (packages wspanish, wbritish, wamerican), never from
 anyone's cards:  apt install wspanish wbritish wamerican && python3 tools/make_words.py

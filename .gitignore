@@ -1,6 +1,5 @@
 build/
 .lock-waf*
-helper/libs/
 *.keystore
 *.jks
 __pycache__/

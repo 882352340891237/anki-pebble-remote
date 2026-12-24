@@ -1,6 +1,6 @@
 # Changelog
 
-Each version below is a commit in this repository's history. `main` is the latest version. Key mode through Shizuku is kept on the `shizuku-key-mode` branch.
+Each version below is a commit in this repository's history, oldest first. What `main` has on top of the latest version is at the end. Key mode through Shizuku is kept on the `shizuku-key-mode` branch.
 
 ## Research (21 December 2026)
 
@@ -448,3 +448,14 @@ Phone app only; the watch app stays 0.28.0. Reading aloud:
 - The chatbot prompt asks for no rules for plain separators.
 - "(not cake)" is only read with the question, "(not 100)" says "not the number", and mistyped brackets are mended.
 - Several hints in one pair of brackets, short forms for grammar such as (obj pl), [also ...] beside a word, and endings such as (s) are read properly.
+
+## Not released yet
+
+Both apps, after a clean-up of the code. They do the same as before, but for:
+
+- Phone app: on a settings page, the choice you had before no longer keeps its colour until the page is opened again.
+- Phone app: reading that was still waiting for the voice to start is dropped when headphones are unplugged, the car stops playing or the phone rings.
+- Phone app: closing the watch app while a grade was held back for Undo no longer makes the phone wait for AnkiDroid.
+- Watch app: a card or the deck list that comes up under a finger already on the screen is not affected when the finger lifts.
+
+For developers: tests for whole reviews, every phone screen and the watch app, which GitHub runs for each push; smaller files with one job each; `make` and `make test`; and [why things are the way they are](docs/decisions.md).

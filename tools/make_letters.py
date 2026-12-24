@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes helper/assets/letters.bin, which Wording.java uses when the user's own language isn't English.
+"""Makes helper/assets/letters.bin, which wording/Wording.java uses when the user's own language isn't English.
 
 For each language in Latin letters: how typical each letter triple is of it, compared with the average
 of them all. Built only from the public word frequencies of wordfreq (see docs/word-lists.md):
