@@ -36,6 +36,8 @@ public class MainActivity extends Page {
         aloud = link("Reading aloud", null, ReadingActivity.class, ReadingActivity.ALOUD).badge(R.drawable.ic_voice, R.color.third, R.color.on_third);
         car = link("Android Auto", null, SettingsActivity.class, SettingsActivity.CAR).badge(R.drawable.ic_car, R.color.third, R.color.on_third);
         group(null);
+        link("How it works", null, SettingsActivity.class, SettingsActivity.HOW).below("The watch, reading aloud, screen off")
+                .badge(R.drawable.ic_info, R.color.soft, R.color.on_soft);
         link("Setup and help", null, SettingsActivity.class, SettingsActivity.SETUP).below("Checklist, test, messages, reset")
                 .badge(R.drawable.ic_setup, R.color.soft, R.color.on_soft);
         link("About and privacy", null, SettingsActivity.class, SettingsActivity.ABOUT).below("Version " + version(this))

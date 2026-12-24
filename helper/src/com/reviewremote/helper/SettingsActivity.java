@@ -15,7 +15,7 @@ import java.util.List;
 /** The settings screens, except those about reading aloud. Which one it is comes with the intent. */
 public class SettingsActivity extends Page {
     static final String CONTROLS = "controls", BUZZ = "buzz", WATCH = "watch", OPENING = "opening", CAR = "car",
-            SETUP = "setup", MESSAGES = "messages", ABOUT = "about";
+            SETUP = "setup", MESSAGES = "messages", ABOUT = "about", HOW = "how";
     static final String[] STRENGTHS = {"Light", "Medium", "Strong"};
 
     private String page;
@@ -40,6 +40,7 @@ public class SettingsActivity extends Page {
             case CAR: return "Android Auto";
             case MESSAGES: return "Messages";
             case ABOUT: return "About and privacy";
+            case HOW: return "How it works";
             default: return "Setup and help";
         }
     }
@@ -54,6 +55,7 @@ public class SettingsActivity extends Page {
             case CAR: car(); break;
             case MESSAGES: messages(); break;
             case ABOUT: about(); break;
+            case HOW: how(); break;
             default: setup();
         }
     }
@@ -475,10 +477,38 @@ public class SettingsActivity extends Page {
 
     // ------------------------------------------------------------------ about
 
+    /** What the app does and how, in the README's words. Keep it in step with the settings. */
+    private void how() {
+        card("What it does", "Grade AnkiDroid cards from a Pebble watch with buttons, swipes or taps. Cards can be read "
+                + "aloud, shown on the watch, and shown in the car with Android Auto.");
+        card("Why the phone app", "A Pebble can't act as a Bluetooth keyboard or game controller. The watch sends each "
+                + "press through the Pebble app to this app, which turns it into an AnkiDroid action (Up = Good, under "
+                + "Controls) and tells the watch whether it worked.");
+        card("Two ways into AnkiDroid", "Tap mode: this app presses AnkiDroid's own buttons, as a finger would. The phone "
+                + "screen follows, and Undo, flags and menus work. It needs the Accessibility setting in Setup and help.\n\n"
+                + "AnkiDroid's API: this app asks AnkiDroid for the next card and sends the grade back, with no screen. "
+                + "Used with the screen off, with the phone in use for something else, and without tap mode. Undo only "
+                + "goes back one card, and flags and marks don't work.");
+        card("Starting on the watch", "With no review open, the watch lists the decks with cards to do. With the phone "
+                + "locked, or unlocked but on another app, the deck is reviewed on the watch and the phone stays free. "
+                + "With AnkiDroid on the screen, it opens there. Opening AnkiDroid's review screen later moves the review "
+                + "to the phone. Both are settings under Opening and closing.\n\n"
+                + "Only decks that are read aloud or ticked under Watch screen > Decks for the watch can be reviewed on "
+                + "the watch. Others need AnkiDroid on the screen.");
+        card("Reading aloud", "The deck's name gives the language, such as \"Swedish::Food\". Each part of a card is read "
+                + "in the right voice, by the phone's own speech engine. Voices (under Reading aloud) shows which "
+                + "languages have one and where to get it.\n\n"
+                + "One switch turns all of it off, for music: on the first screen, as a quick settings tile, or on the "
+                + "watch (hold Select on the deck list).");
+        card("Screen off", "Turn the phone's screen off during a review and it carries on by ear: the phone reads, the "
+                + "watch grades. The first Undo reads the card again, and a second one within 10 seconds goes back a card.");
+        card("Opening and closing", "The watch opens the remote when a review starts in AnkiDroid, and goes back to the "
+                + "watchface when you leave AnkiDroid. Back on the watch goes to the deck list, then closes it.");
+        card("Android Auto", "The card shows in big text where a music app's cover would be, and is read aloud. Grading "
+                + "stays on the watch. It's a test, and needs Android Auto's Unknown sources setting.");
+    }
+
     private void about() {
-        card("How it works", "A Pebble can't act as a Bluetooth keyboard or game controller, so it needs this app on the "
-                + "phone. The watch sends each press through the Pebble app. This app looks up what it means (Up = Good), "
-                + "presses that button in AnkiDroid as your finger would, and tells the watch whether it worked.");
         card("Tap mode", "Android warns that accessibility apps get \"full control\", because in general they can read and "
                 + "press anything on screen. This one is limited: Android only shows it AnkiDroid's screen. It looks there "
                 + "for buttons, when the watch sends a press and when the screen changes, to see whether a review is open "

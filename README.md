@@ -73,7 +73,7 @@ If a press fails, the watch buzzes twice and says why.
 
 **Card on the watch.** Text only, any alphabet. Shows briefly, while you want it, or always. Long cards scroll, and the smallest text size is a setting.
 
-**Reading aloud.** Set it up under **Reading aloud** in the phone app: allow access to the cards, choose the decks, then run **Test the voice and setup**. It also works with the screen on.
+**Reading aloud.** Set it up under **Reading aloud** in the phone app: allow access to the cards, choose the decks, then run **Test the voice and setup**. **Voices** shows which of your languages have a voice, and opens the phone's screen for downloading one. It also works with the screen on.
 
 **Voice switch.** Turns all reading aloud off or on, for example while music plays. On the watch, in the phone app and as a quick settings tile.
 
@@ -99,7 +99,7 @@ How it works:
 
 To add a language:
 
-1. Install a voice for it in Android's Text-to-speech settings.
+1. Install a voice for it. **Reading aloud > Voices** in the phone app shows where.
 2. Put its English name in the deck's name.
 3. Tick the deck under **Reading aloud > Decks**.
 4. If your own language isn't English, set it under **Reading aloud > Wording > My language**.
@@ -168,7 +168,7 @@ This table comes from Anki-pebble's code and README (watch app 1.0.1). Its phone
 
 ## How it works
 
-The watch sends each press through the Pebble app to the phone app, which presses AnkiDroid's button using Android's Accessibility feature. With the screen off, the phone in use, or no Accessibility permission, it gets cards from AnkiDroid's API and sends the grades back. Buttons are found by their ids first, then by AnkiDroid's own words in the phone's language, then in English.
+The watch sends each press through the Pebble app to the phone app, which presses AnkiDroid's button using Android's Accessibility feature. With the screen off, the phone in use, or no Accessibility permission, it gets cards from AnkiDroid's API and sends the grades back. Buttons are found by their ids first, then by AnkiDroid's own words in the phone's language, then in English. The phone app explains the same under **How it works**.
 
 ## Privacy
 

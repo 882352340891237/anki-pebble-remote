@@ -379,3 +379,10 @@ Watch app and helper 0.26.0. Install both together.
 - Android Auto: new first choice, big text with nothing under it, which can use more of the height. Phones that showed the card in the car switch to it once; the other choices stay. "Big text and song title" shortens the title at a word and drops notes in brackets, and the big text stays clear of the title lines.
 - Reading aloud: "table" is read "the table" when the answer is "la mesa", and "walk" is read "to walk" when the answer is "caminar (v)". One switch for both, under Wording.
 - Reading aloud: Spanish nouns that end in -s without being plural are read with "el", as in "el paraguas".
+
+## 0.27.0 (24 December 2026)
+
+Helper only; the watch app stays 0.26.0.
+
+- Reading aloud > Voices: the speech engine in use, and for each of your languages whether a voice is installed, online only or missing. Buttons open the engine's voice download screen and the phone's Text-to-speech settings, with steps, and links to two other engines (Speech Services by Google, RHVoice). The app still has no internet permission: it only opens those screens.
+- How it works: a page on the first screen that explains the watch, the two ways into AnkiDroid, starting on the watch, reading aloud, the screen off and Android Auto.

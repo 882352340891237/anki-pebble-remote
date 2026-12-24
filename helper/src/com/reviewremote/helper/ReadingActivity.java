@@ -30,7 +30,7 @@ import java.util.Set;
 
 /** The screens about reading cards aloud. Which one it is comes with the intent. */
 public class ReadingActivity extends Page {
-    static final String ALOUD = "aloud", DECKS = "decks", WORDING = "wording", WATCH_DECKS = "watch_decks";
+    static final String ALOUD = "aloud", DECKS = "decks", WORDING = "wording", WATCH_DECKS = "watch_decks", VOICES = "voices";
 
     private static final String SCREEN_OFF = "While the screen is off";
 
@@ -58,13 +58,15 @@ public class ReadingActivity extends Page {
         super.onCreate(state);
         page = String.valueOf(getIntent().getStringExtra(PAGE));
         forWatch = page.equals(WATCH_DECKS);
-        frame(page.equals(DECKS) ? "Decks to read aloud" : forWatch ? "Decks for the watch" : page.equals(WORDING) ? "Wording" : "Reading aloud", true);
+        frame(page.equals(DECKS) ? "Decks to read aloud" : forWatch ? "Decks for the watch" : page.equals(WORDING) ? "Wording"
+                : page.equals(VOICES) ? "Voices" : "Reading aloud", true);
     }
 
     @Override
     void build() {
         if (page.equals(DECKS) || forWatch) decks();
         else if (page.equals(WORDING)) wording();
+        else if (page.equals(VOICES)) voices();
         else aloud();
     }
 
@@ -136,6 +138,7 @@ public class ReadingActivity extends Page {
             }
         });
         playing.setVisibility(View.GONE);
+        link("Voices", "Which languages have a voice, and where to get one", ReadingActivity.class, VOICES);
         row("Test the voice and setup", null).tap(new Runnable() {
             @Override
             public void run() {
@@ -250,6 +253,193 @@ public class ReadingActivity extends Page {
     private void say(String s) {
         deckNote.setText(s);
         deckNote.setVisibility(View.VISIBLE);
+    }
+
+    // ------------------------------------------------------------------ voices
+
+    /** Rows of the voices page, one per language, filled in once the phone's speech engine answers. */
+    private final Map<String, Row> voiceRows = new LinkedHashMap<>();
+    private Row engineRow;
+
+    /**
+     * Which voices the decks need and whether the phone has them. This app has no internet permission,
+     * so it can't download a voice itself: it opens the phone's own screens for that.
+     */
+    private void voices() {
+        group("Speech engine");
+        engineRow = row("Checking\u2026", "Tap to open the phone's Text-to-speech settings").tap(new Runnable() {
+            @Override
+            public void run() {
+                ttsSettings();
+            }
+        });
+        group("Your languages");
+        for (final String code : deckLanguages()) {
+            Row r = row(new Locale(code).getDisplayLanguage(Locale.ENGLISH), "Checking\u2026");
+            r.tap(new Runnable() {
+                @Override
+                public void run() {
+                    getVoice();
+                }
+            });
+            voiceRows.put(code, r);
+        }
+        note("Your own language, and the languages of the decks you read aloud, going by their names.");
+        button("Download voices", true, new Runnable() {
+            @Override
+            public void run() {
+                getVoice();
+            }
+        });
+        button("Text-to-speech settings", false, new Runnable() {
+            @Override
+            public void run() {
+                ttsSettings();
+            }
+        });
+        card("How to get a voice", "1. Tap Download voices. It opens the speech engine's own list of voices. If nothing "
+                + "opens, tap Text-to-speech settings, then the gear beside the engine, then Install voice data.\n"
+                + "2. Tap the language, and the download arrow beside the voice you want. Some list several voices per "
+                + "language or country, such as Spanish (Spain) and Spanish (United States).\n"
+                + "3. Wait for it to finish, on Wi-Fi if you like. Come back here: the language should say Installed.\n\n"
+                + "On most phones Text-to-speech is under Settings > Accessibility, or Settings > System > Languages. "
+                + "Samsung phones have Samsung's engine first: Google's can be picked as the preferred engine there.");
+        card("Other speech engines", "Any engine that works with Android will do. Install it, pick it as the preferred "
+                + "engine in Text-to-speech settings, and download its voices in its own app.\n\n"
+                + "\u2022 Speech Services by Google: on most phones already. Good voices for many languages, offline once downloaded.\n"
+                + "\u2022 RHVoice: free and open source, offline. Fewer languages.\n\n"
+                + "An engine that needs an API key takes it in its own app. Online engines may send the card's text to their maker.");
+        button("Speech Services by Google", false, new Runnable() {
+            @Override
+            public void run() {
+                store("com.google.android.tts");
+            }
+        });
+        button("RHVoice", false, new Runnable() {
+            @Override
+            public void run() {
+                store("com.github.olga_yakovleva.rhvoice.android");
+            }
+        });
+        if (testVoice != null) testVoice.shutdown();
+        testVoice = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+            @Override
+            public void onInit(final int status) {
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        showVoices(status);
+                    }
+                });
+            }
+        });
+    }
+
+    private void showVoices(int status) {
+        if (testVoice == null) return;
+        if (status != TextToSpeech.SUCCESS) {
+            engineRow.title.setText("Text-to-speech didn't start");
+            for (Row r : voiceRows.values()) r.below("Unknown");
+            return;
+        }
+        String engine = testVoice.getDefaultEngine();
+        String name = engine;
+        try {
+            name = String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(engine, 0)));
+        } catch (Exception e) {
+            // keep the package name
+        }
+        engineRow.title.setText(name == null ? "None set" : name);
+        Set<android.speech.tts.Voice> all;
+        try {
+            all = testVoice.getVoices();
+        } catch (RuntimeException e) {
+            all = null;
+        }
+        for (Map.Entry<String, Row> e : voiceRows.entrySet()) e.getValue().below(voiceState(e.getKey(), all));
+    }
+
+    /** "Installed", "Online only" or "Not installed", with the countries there are voices for. */
+    private String voiceState(String code, Set<android.speech.tts.Voice> all) {
+        String lang = new Locale(code).getISO3Language();
+        Set<String> offline = new LinkedHashSet<>(), online = new LinkedHashSet<>();
+        boolean any = false;
+        if (all != null) {
+            for (android.speech.tts.Voice v : all) {
+                Locale l = v.getLocale();
+                String vl;
+                try {
+                    vl = l.getISO3Language();
+                } catch (RuntimeException x) {
+                    vl = l.getLanguage();
+                }
+                if (!vl.equals(lang) && !l.getLanguage().equals(code)) continue;
+                any = true;
+                if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                String where = l.getDisplayCountry(Locale.ENGLISH);
+                (v.isNetworkConnectionRequired() ? online : offline).add(where.isEmpty() ? "" : where);
+            }
+        }
+        if (!offline.isEmpty()) return "\u2713 Installed" + countries(offline);
+        if (!online.isEmpty()) return "Online only" + countries(online) + ". Tap to download one for use offline.";
+        if (any || all == null && Pocket.language(testVoice, code)) return "Can be downloaded. Tap to get it.";
+        if (code.equals("mi")) return "No voice of its own: a Spanish one reads it, with the spelling adjusted.";
+        return "\u2717 Not installed. Tap to get it, or try another speech engine.";
+    }
+
+    private static String countries(Set<String> where) {
+        where.remove("");
+        if (where.isEmpty()) return "";
+        StringBuilder b = new StringBuilder();
+        for (String w : where) b.append(b.length() == 0 ? " (" : ", ").append(w);
+        return b.append(")").toString();
+    }
+
+    /** The speech engine's own screen for downloading voices, else Text-to-speech settings. */
+    private void getVoice() {
+        Intent i = new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA);
+        if (testVoice != null && testVoice.getDefaultEngine() != null) i.setPackage(testVoice.getDefaultEngine());
+        if (!tryOpen(i)) ttsSettings();
+    }
+
+    private void ttsSettings() {
+        if (!tryOpen(new Intent("com.android.settings.TTS_SETTINGS"))) tryOpen(new Intent(Settings.ACTION_SETTINGS));
+    }
+
+    /** An app's page in the phone's app store, or on the web if there is none. */
+    private void store(String pkg) {
+        if (!tryOpen(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg)))) {
+            tryOpen(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + pkg)));
+        }
+    }
+
+    private boolean tryOpen(Intent i) {
+        try {
+            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Back from downloading a voice: look again.
+        if (VOICES.equals(page) && testVoice != null) {
+            testVoice.shutdown();
+            testVoice = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+                @Override
+                public void onInit(final int status) {
+                    main.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            showVoices(status);
+                        }
+                    });
+                }
+            });
+        }
     }
 
     // ------------------------------------------------------------------ the voice test
