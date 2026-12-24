@@ -45,4 +45,8 @@ for TEST in "$@"; do
   if [ -f "$OUT/$TEST.ok" ]; then echo "ok   phone: $TEST"
   else echo "FAIL phone: $TEST"; grep -v -e '^	at ' -e '^Picked up' "$OUT/$TEST.log" | cut -c1-300 | head -60; FAILED=1; fi
 done
+# What came out different, so that the log of a run elsewhere says it too.
+[ $FAILED = 0 ] || (cd "$OUT/actual" && find . -name '*.txt') | while read -r FILE; do
+  diff -u "expected/$FILE" "$OUT/actual/$FILE" | cut -c1-300 | head -40
+done
 exit $FAILED
