@@ -23,23 +23,31 @@ final class CardPicture {
      * picture in a tall card and cut its sides (only the middle 55% or so shows), and put the title
      * and the play button over its lower part.
      */
-    private static final int LEFT = 185, TOP = 40, WIDTH = SIZE - 2 * LEFT, HEIGHT = 420;
+    private static final int LEFT = 185, TOP = 40, HEIGHT = 420;
     /** With no title lines under the picture, only the play button: the text can go further down. */
     private static final int TALL_HEIGHT = 560;
-    private static final int BIGGEST = 150, SMALLEST = 34, STEP = 4;
+    /**
+     * Wide: for Android Auto's full screen player, which shows the whole picture with the title
+     * beside it. The words can use nearly all of it. Easy to change once a photo shows the real margins.
+     */
+    private static final int WIDE_LEFT = 50, WIDE_TOP = 50, WIDE_HEIGHT = SIZE - 2 * WIDE_TOP;
+    /** The width of the text for the picture being drawn (draw is synchronized). */
+    private static int WIDTH = SIZE - 2 * LEFT;
+    private static final int BIGGEST = 150, SMALLEST = 34, STEP = 4, LONG_WORD = 22;
     /** The question above its answer: at most this big and this high. */
     private static final int SMALL = 50, SMALL_HEIGHT = 130, GAP = 26;
     /** The car darkens the picture behind its own text, so: black ground, the heaviest letters, a dark edge. */
     private static final Typeface HEAVY = Typeface.create("sans-serif-black", Typeface.NORMAL);
 
-    static Bitmap draw(String question, String answer, boolean tall) {
+    static synchronized Bitmap draw(String question, String answer, boolean tall, boolean wide) {
+        WIDTH = SIZE - 2 * (wide ? WIDE_LEFT : LEFT);
         Bitmap b = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(b);
         canvas.drawColor(Color.BLACK);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setTypeface(HEAVY);
         p.setTextAlign(Paint.Align.CENTER);
-        int top = TOP, height = tall ? TALL_HEIGHT : HEIGHT;
+        int top = wide ? WIDE_TOP : TOP, height = wide ? WIDE_HEIGHT : tall ? TALL_HEIGHT : HEIGHT;
         if (!answer.isEmpty() && !question.isEmpty()) {
             p.setColor(Color.rgb(190, 215, 240));
             List<String> small = fit(question, p, SMALL, SMALL_HEIGHT);
@@ -57,6 +65,12 @@ final class CardPicture {
     /** Sets the biggest text size that fits, and returns the lines. Text too long for that is cut. */
     private static List<String> fit(String text, Paint p, int biggest, int height) {
         for (int size = biggest; size >= SMALLEST; size -= STEP) {
+            p.setTextSize(size);
+            List<String> lines = wrap(text, p, false);
+            if (lines != null && lines.size() * lineHeight(p) <= height) return lines;
+        }
+        // One word too long for the width: smaller still, rather than cut it in two.
+        for (int size = SMALLEST - STEP; size >= LONG_WORD; size -= STEP) {
             p.setTextSize(size);
             List<String> lines = wrap(text, p, false);
             if (lines != null && lines.size() * lineHeight(p) <= height) return lines;

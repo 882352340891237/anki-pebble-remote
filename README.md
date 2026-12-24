@@ -3,7 +3,7 @@
 Review **AnkiDroid** cards hands-free with a Pebble watch. The author made it to review on a treadmill without their 8BitDo controller, and on walks with the phone screen off and multi-language TTS.
 
 - **Watch:** grade with buttons, swipes or taps. The card can show there too.
-- **Reading aloud:** cards are read in [any language](#languages), switching voice when the language changes.
+- **Reading aloud:** cards are read in [any language](#languages), switching voice when the language changes. Plain text cards are enough: no audio files or text-to-speech tags in them.
 - **Your own TTS:** uses whichever engine and voices your phone is set to.
 - **Screen off:** the phone reads, the watch grades.
 - **Phone in use:** review on the watch while the phone does something else.
@@ -13,7 +13,7 @@ Review **AnkiDroid** cards hands-free with a Pebble watch. The author made it to
 
 Formerly called Anki Pebble Remote, and Review Remote on the watch and phone.
 
-Needs Android 8 or newer. AnkiDroid can be in any language, though only English has been tried. Not on the Pebble app store yet. Only tested on the author's Pebble Time 2 and phone.
+Needs [AnkiDroid](https://github.com/ankidroid/Anki-Android) and Android 8 or newer. AnkiDroid can be in any language, though only English has been tried. Not on the Pebble app store yet. Only tested on the author's Pebble Time 2 and phone. Other Pebbles have only been tried in the emulator.
 
 ## Download
 
@@ -22,7 +22,7 @@ Get both files on your Android phone:
 - **[Phone app (.apk)](https://github.com/882352340891237/hands-free-review-for-ankidroid/raw/main/release/hands-free-review-helper.apk)**
 - **[Watch app (.pbw)](https://github.com/882352340891237/hands-free-review-for-ankidroid/raw/main/release/hands-free-review.pbw)**
 
-Both are called **Hands-free Review** once installed.
+Both are called **Hands-free Review** once installed. Already have the watch app from the Pebble app store? Then you only need the phone app.
 
 1. Open the .apk and install it. Allow installs from your browser if Android asks.
 2. Open the .pbw with the Pebble app.
@@ -30,6 +30,8 @@ Both are called **Hands-free Review** once installed.
 4. Start a review in AnkiDroid. The remote opens on the watch.
 
 If Android says the setting is restricted: Settings > Apps > Hands-free Review > ⋮ > **Allow restricted settings**.
+
+In some countries, Android blocks apps whose developer isn't registered with Google, and this one isn't. Google describes [how to install them anyway](https://android-developers.googleblog.com/2026/03/android-developer-verification.html); it includes a one-time wait of a day. Not tried by the author.
 
 ## Pictures
 
@@ -83,7 +85,7 @@ If a press fails, the watch buzzes twice and says why.
 
 Screen off and Phone in use work for decks that are read aloud, and silently for decks ticked under **Watch screen > Decks for the watch**.
 
-**Android Auto.** The card shows in big text where a music app has its cover. It can also have labels, or show as the song title. Off by default. The phone app has the steps.
+**Android Auto.** The card shows in big text where a music app has its cover. It can also have labels, or show as the song title. Narrow keeps the words in the middle, for the card beside the map; Wide uses the whole picture, for the full screen player. Off by default. The phone app has the steps.
 
 ## Languages
 
@@ -191,6 +193,8 @@ The author suggests pointing an AI coding tool at this repo and having it build 
 - [CHANGELOG.md](CHANGELOG.md), [other docs](docs/), and an older version with real key presses on the [`shizuku-key-mode`](../../tree/shizuku-key-mode) branch.
 
 ## Credits
+
+Thanks to the makers of [AnkiDroid](https://github.com/ankidroid/Anki-Android), the free, open source app that this one depends on.
 
 Vibe coded by the author with Claude, which wrote the code and these docs.
 
