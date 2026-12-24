@@ -46,7 +46,7 @@ Made-up cards, run through the real code. The deck is "Swedish", or "Science" fo
 | `bread (longer, no L)` | bread · longer, no letter L | Several hints together. On a one-line answer, all hints about spelling and length are skipped |
 | `bread (careful!)` | bread · be careful! | A warning, with the question only. `(careful), cautious` is still a meaning |
 | `bread (not cake)` | bread · not cake | With the question only |
-| `hundred (not 100)` | hundred · not the number | With the question only |
+| `sixty (not 60)` | sixty · not the number | With the question only |
 | `bread (it's a noun)` | bread · it's a noun | A reminder, with the question only |
 | `sixty-two (62)` | sixty-two | The same number twice |
 | `them (obj pl)` | them · object plural | Short forms for grammar |

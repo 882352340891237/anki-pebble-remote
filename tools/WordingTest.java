@@ -102,12 +102,12 @@ public class WordingTest {
         check(es, "to jump (not a noun!)", "saltar", "en:to jump|p:150|en:not a noun!", "es:saltar");
         // Several hints in one pair of brackets, and short forms for grammar
         check(es, "sofa (shorter, no S)", "diván", "en:sofa|p:150|en:shorter, no letter S", "es:diván");
-        check(es, "diván", "sofa (no S doesn't end with A)", "es:diván", "en:sofa");
-        check(es, "diván", "sofa (third letter not F)", "es:diván", "en:sofa");
+        check(es, "diván", "sofa (no T doesn't end with U)", "es:diván", "en:sofa");
+        check(es, "diván", "sofa (last letter not B)", "es:diván", "en:sofa");
         check(es, "us (obj pl)", "nos", "en:us|p:150|en:object plural", "es:nos");
         // English beside a word in the deck's language
         check(es, "sofá [also diván]", "sofa", "es:sofá|p:150|en:also|es:diván", "en:sofa");
-        check(es, "patata (Spain, Morocco)", "potato", "es:patata|p:150|en:Spain, Morocco", "en:potato");
+        check(es, "patata (Cuba, Belize)", "potato", "es:patata|p:150|en:Cuba, Belize", "en:potato");
         // An ending or a whole meaning in brackets
         check(es, "sentar(se)", "to (sit)", "es:sentarse", "en:to sit");
         check(en, "sin(s)", "x", "en:sin|p:150|en:s", "en:x");
@@ -116,7 +116,7 @@ public class WordingTest {
         check(es, "diván", "(watch out) sofa", "es:diván", "en:sofa");
         check(es, "sofa (careful)", "diván (careful)", "en:sofa|p:150|en:be careful!", "es:diván");
         check(es, "(careful), cautious", "prudente", "en+:careful|p:150|en:cautious", "es:prudente");
-        check(es, "salto", "(noun not verb!) jump", "es:salto", "en:jump");
+        check(es, "saltar", "(verb not noun!) jump", "es:saltar", "en:jump");
         check(es, "jump (it's a noun)", "salto", "en:jump|p:150|en:it's a noun", "es:salto");
         // Typing mistakes in brackets
         for (String typo : new String[] {"sofa (no S{", "sofa (no S]", "sofa (no S", "sofa (no S(", "sofa no S)", "sofa [no S)"}) {
@@ -160,7 +160,7 @@ public class WordingTest {
         check(es, "usual, (regular) (adj)", "regular", "en:usual|p:150|en+:regular|p:150|en:adjective", "es:regular");
         check(es, "to (finish), stop (no T)", "finalizar", "en+:to finish|p:150|en:stop|p:150|en:no letter T", "es:finalizar");
         check(es, "(notable), famous", "notable", "en+:notable|p:150|en:famous", "es:notable");
-        check(es, "(sofa), seat (as in a long one with a back)", "sofá", "en+:sofa|p:150|en:seat|p:150|en:as in a long one with a back", "es:sofá");
+        check(es, "(sofa), bench (as in one with cushions)", "sofá", "en+:sofa|p:150|en:bench|p:150|en:as in one with cushions", "es:sofá");
         check(es, "(to finish,) stop", "finalizar", "en+:to finish|p:150|en:stop", "es:finalizar");
         check(es, "usual, <b>regular</b>", "regular", "en:usual|p:150|en+:regular", "es:regular");
         check(es, "<b>usual, regular</b>", "regular", "en:usual, regular", "es:regular");
@@ -188,7 +188,7 @@ public class WordingTest {
         check(es, "()sofa()", "sofá", "en:sofa|p:150|en:not quite similar", "es:sofá");
         check(es, "bread (not cake)", "pan", "en:bread|p:150|en:not cake", "es:pan");
         check(es, "pan", "bread (not cake)", "es:pan", "en:bread");
-        check(es, "hundred (not 100)", "cien", "en:hundred|p:150|en:not the number", "es:cien");
+        check(es, "sixty (not 60)", "sesenta", "en:sixty|p:150|en:not the number", "es:sesenta");
         check(es, "diván", "sofa (not bench)", "es:diván", "en:sofa");
         check(es, "couch, (sofa) (careful)", "sofá", "en:couch|p:150|en+:sofa|p:150|en:be careful!", "es:sofá");
         // The user's own rules

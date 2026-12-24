@@ -745,7 +745,7 @@ final class Wording {
         if (out.isEmpty()) out.add("p:0");
     }
 
-    /** Says the English in brackets beside a word in the deck's language: "sofá [also diván]", "patata (Spain, Morocco)". */
+    /** Says the English in brackets beside a word in the deck's language: "sofá [also diván]", "patata (Cuba, Belize)". */
     private boolean englishBeside(String in, List<String> out) {
         if (!homeEnglish || !languageDeck || other.equals("en")) return false;
         String foreign = null;  // the last one on this line
@@ -812,7 +812,7 @@ final class Wording {
             c = spaces(c);
             if (c.isEmpty()) continue;
             Matcher w = (bold ? BOLD_ITEM : ITEM).matcher(c);
-            // "passage (as in a part of a book)" is as short as "passage".
+            // "table (as in rows of numbers)" is as short as "table".
             String own = w.matches() ? c : spaces(BRACKETS.matcher(c).replaceAll("").replaceAll(" +", " "));
             if (SENTENCE.matcher(own).find() || own.split(" ").length > 5) return l;
             mark[i] = w.matches() && w.group(2).trim().split(" ").length <= 4;
@@ -949,7 +949,7 @@ final class Wording {
             + "|no \\p{L}(( or |, ?| and |/)\\p{L})*|(longer|shorter|short|long)( word)?|(\\d|one|two|three) (words?|letters?|syllables?|ways)"
             + "|(more|less|fewer) than \\d+ letters)\\W*");
     private static final Pattern ENGLISH_NOTE = Pattern.compile("(?i)((not|note|doesn?'?ts?|does not|isn'?t|no letter)\\b|no \\p{L}\\b(?! \\p{L}{2})).*");
-    /** Several hints in one, such as "(shorter, no S)" or "(no S doesn't end with A)". */
+    /** Several hints in one, such as "(shorter, no S)" or "(no T doesn't end with U)". */
     private static final Pattern SPELLING = Pattern.compile("(?i)((noun|verb|adjective|adverb)\\W+)?(?=(not?|doesn?'?ts?|does not|longer|shorter|short|long|only|one|more|less|fewer|first|second|third|last)\\b)"
             + ".*\\b((no|one) \\p{L}\\b(?!'|(?! (in|and|or|doesn?'?ts?|not|start|end)\\b) \\p{L}{2})|letter not \\p{L}\\b|(start|end)(s|ing)? (with|in|the) ).*");
     /** A letter by itself in a hint, which isn't the word "a" ("not a verb"). */
@@ -993,7 +993,7 @@ final class Wording {
         return in;
     }
 
-    /** "hundred (not 100)": digits sound the same as the word they rule out. */
+    /** "sixty (not 60)": digits sound the same as the word they rule out. */
     private static final Pattern NOT_NUMBER = Pattern.compile("(?i)not \\d[\\d.,]*");
 
     // ---- typing mistakes
