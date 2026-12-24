@@ -1,0 +1,97 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F Setup and help
+   42   358   997 x 70   #FF445E91 Checklist
+  189   473   808 x 57   #FF1B1B1F AnkiDroid is installed
+  189   625   808 x 57   #FF1B1B1F The Pebble app is installed
+   42   732   997 x 336  tap
+  189   758   808 x 57   #FF410000 Tap mode is off
+  189   815   808 x 227  #FF410000 Tap here, choose Hands-free Review taps (sometimes under Installed apps or Downloaded apps) and turn it on. If Android says it's restricted: Settings > Apps > Hands-free Review > ⋮ > Allow restricted settings.
+  189  1099   808 x 57   #FF410000 No word from the watch yet
+  189  1156   808 x 92   #FF410000 Install Hands-free Review on the watch and open it once.
+   42  1337   997 x 70   #FF445E91 Help
+   42  1407   997 x 201  tap
+   84  1433   913 x 57   #FF1B1B1F Test the Up button
+   84  1490   913 x 92   #FF44474F Tap here, then switch to AnkiDroid's review screen within 5 seconds.
+   42  1613   997 x 158  tap
+   84  1639   818 x 57   #FF1B1B1F Messages from the watch
+   84  1696   818 x 49   #FF44474F What arrived here, and what happened to it
+   42  1776   997 x 201  tap
+   84  1802   913 x 57   #FF1B1B1F Copy all settings
+   84  1859   913 x 92   #FF44474F With your rules, voices and chosen decks, for another phone
+   42  1982   997 x 158  tap
+   84  2008   913 x 57   #FF1B1B1F Paste settings
+   84  2065   913 x 49   #FF44474F You see what changes before it does
+   42  2145   997 x 158  tap
+   84  2171   913 x 57   #FF1B1B1F Reset all settings
+   84  2228   913 x 49   #FF44474F Keeps your chosen decks and My rules
+   42  2366   997 x 70   #FF445E91 Tips for AnkiDroid
+   42  2436   997 x 227  #FF1B1B1F • Turn on Settings > Reviewing > Keep screen on.|• Undo is quickest when AnkiDroid shows it on its top bar. Otherwise the helper looks in the ⋮ menu.
+
+> tap Back
+  closes the screen
+
+> tap Tap mode is off
+  opens android.settings.ACCESSIBILITY_SETTINGS 
+
+> tap Test the Up button
+  note: Switch to AnkiDroid now…
+
+> tap Messages from the watch
+  opens another screen
+
+> tap Copy all settings
+  note: All settings copied.
+
+> tap Paste settings
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Paste
+        0   190   955 x 91   #FF44474F Text around the settings doesn't matter.
+       63   281   829 x 585  #FF1B1B1F field "Hands-free Review settings
+    
+    [Rules]
+    …" Hands-free Review settings||[Rules]|Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)||[Settings]|Up button = Good|Select button = Again|Down button = Undo|Hold Up = Easy|Hold Select = Hard|Hold Down = Voice on/off|Tap screen = nothing|Swipe left = Hard|Swipe right = Easy|Swipe up = Good|Swipe down = Again|Wrist flick = nothing|Double tap = Undo|My language = English|Buzz for presses = off|Buzz for holds = on|Buzz for taps and swipes = on|Buzz when something fails = on|Light up with each press = off|Show seconds in the session time = off|Always show the card = off|Hold to keep the card showing = on|Show the card after starting on the watch = on|Scroll long cards by themselves = off|Buzz strength = medium|Smallest card text = small|Scroll long cards = hold then slide|Start on the watch = stays on the watch|Open on the watch = review starts|Close after the review = 30 s|Close when nothing happens = 60 s|Quiet moment before speech = 0.5 s|Android Auto card = off|Unlocking keeps the review on the watch = on|Undo reads the card again first = on|Say what each press did = on|Replace AnkiDroid's voice = on|Add the and to = on|Android Auto wide text = off|Read with the screen off = on|Read with the screen on = on||[Voices]||[Decks]|Read aloud = Pocket Test||End of settings
+      475   908   237 x 126  #FF445E91 tap Cancel
+      712   908   201 x 126  #FF445E91 tap Next
+  > then Cancel
+  > then Next
+
+> tap Reset all settings
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Reset all settings?
+        0   190   955 x 139  #FF44474F Every setting goes back to how it started. Your chosen decks and "My rules" are kept.
+      459   350   237 x 126  #FF445E91 tap Cancel
+      696   350   217 x 126  #FF445E91 tap Reset
+  > then Cancel
+  > then Reset
+    setting mapping/rules: null -> Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)
+    note: All settings are back to how they started.
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 145  #FFE3E2E6 Setup and help
+   32   273   576 x 75   #FFADC6FF Checklist
+  144   373   432 x 62   #FFE3E2E6 AnkiDroid is installed
+  144   484   432 x 116  #FFE3E2E6 The Pebble app is installed
+   32   624   576 x 689  tap
+  144   644   432 x 62   #FFFFDAD5 Tap mode is off
+  144   706   432 x 587  #FFFFDAD5 Tap here, choose Hands-free Review taps (sometimes under Installed apps or Downloaded apps) and turn it on. If Android says it's restricted: Settings > Apps > Hands-free Review > ⋮ > Allow restricted settings.
+  144  1337   432 x 116  #FFFFDAD5 No word from the watch yet
+  144  1453   432 x 163  #FFFFDAD5 Install Hands-free Review on the watch and open it once.
+   32  1684   576 x 75   #FFADC6FF Help
+   32  1759   576 x 265  tap
+   64  1779   512 x 62   #FFE3E2E6 Test the Up button
+   64  1841   512 x 163  #FFC4C6D0 Tap here, then switch to AnkiDroid's review screen within 5 seconds.
+   32  2028   576 x 267  tap
+   64  2048   440 x 116  #FFE3E2E6 Messages from the watch
+   64  2164   440 x 111  #FFC4C6D0 What arrived here, and what happened to it
+   32  2299   576 x 265  tap
+   64  2319   512 x 62   #FFE3E2E6 Copy all settings
+   64  2381   512 x 163  #FFC4C6D0 With your rules, voices and chosen decks, for another phone
+   32  2568   576 x 213  tap
+   64  2588   512 x 62   #FFE3E2E6 Paste settings
+   64  2650   512 x 111  #FFC4C6D0 You see what changes before it does
+   32  2785   576 x 213  tap
+   64  2805   512 x 62   #FFE3E2E6 Reset all settings
+   64  2867   512 x 111  #FFC4C6D0 Keeps your chosen decks and My rules
+   32  3046   576 x 75   #FFADC6FF Tips for AnkiDroid
+   32  3121   576 x 483  #FFE3E2E6 • Turn on Settings > Reviewing > Keep screen on.|• Undo is quickest when AnkiDroid shows it on its top bar. Otherwise the helper looks in the ⋮ menu.

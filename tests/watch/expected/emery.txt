@@ -1,0 +1,3092 @@
+
+======== first_start
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+[waiting for the phone]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 EA
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  fill 32,201 136x22 D5 corners 11/15
+  text 40,202 120x22 center ellipsis, Gothic 14 bold, FF: Waiting for phone...
+> press Up
+to the phone: 0=0
+buzz twice, 30 ms
+light back to the system
+[no phone app]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 F0
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  fill 146,38 48x28 F0 corners 4/15
+  text 82,35 108x32 right fill, Gothic 24 bold, C0: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 FF corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  fill 20,201 160x22 E0 corners 11/15
+  text 28,202 144x22 center ellipsis, Gothic 14 bold, FF: Can't reach phone helper
+light back to the system
+> press Back
+leaves the app
+keeps 104: 1767263401
+keeps 105: 0
+keeps 106: 1767263400
+keeps 108: no
+keeps 109: 64 bytes
+
+======== remote_screen
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+keeps 100: 15
+keeps 102: 2
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+[remote]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 CC
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,56 28x40 left fill, Leco 20, DB: 12
+  text 40,56 16x40 left fill, Leco 20, F5: 3
+  text 62,56 28x40 left fill, Leco 20, CC: 45
+  text 7,80 92x16 left fill, Gothic 14, EA: cards left
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  line 4,206 195,206 D5
+  shape 3,216 11,212 11,220 EA
+  text 13,206 37x18 left ellipsis, Gothic 14, F8: Hard
+  shape 61,216 53,212 53,220 EA
+  text 63,206 37x18 left ellipsis, Gothic 14, DB: Easy
+  shape 107,212 103,220 111,220 EA
+  text 113,206 37x18 left ellipsis, Gothic 14, CC: Good
+  shape 157,220 153,212 161,212 EA
+  text 163,206 37x18 left ellipsis, Gothic 14, F5: Again
+> hold Up
+to the phone: 0=3
+[Easy lights up]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 CC
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  fill 158,65 36x22 DB corners 4/15
+  text 82,62 108x22 right fill, Gothic 18, C0: Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,56 28x40 left fill, Leco 20, DB: 12
+  text 40,56 16x40 left fill, Leco 20, F5: 3
+  text 62,56 28x40 left fill, Leco 20, CC: 45
+  text 7,80 92x16 left fill, Gothic 14, EA: cards left
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  line 4,206 195,206 D5
+  shape 3,216 11,212 11,220 EA
+  text 13,206 37x18 left ellipsis, Gothic 14, F8: Hard
+  shape 61,216 53,212 53,220 EA
+  text 63,206 37x18 left ellipsis, Gothic 14, DB: Easy
+  shape 107,212 103,220 111,220 EA
+  text 113,206 37x18 left ellipsis, Gothic 14, CC: Good
+  shape 157,220 153,212 161,212 EA
+  text 163,206 37x18 left ellipsis, Gothic 14, F5: Again
+buzz once, 60 ms
+light back to the system
+light back to the system
+> swipe 150,100 to 60,100
+to the phone: 0=7
+[a swipe lights up]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 CC
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,56 28x40 left fill, Leco 20, DB: 12
+  text 40,56 16x40 left fill, Leco 20, F5: 3
+  text 62,56 28x40 left fill, Leco 20, CC: 45
+  text 7,80 92x16 left fill, Gothic 14, EA: cards left
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  line 4,206 195,206 D5
+  shape 3,216 11,212 11,220 EA
+  fill 9,209 28x18 F8 corners 4/15
+  text 13,206 37x18 left fill, Gothic 14, C0: Hard
+  shape 61,216 53,212 53,220 EA
+  text 63,206 37x18 left ellipsis, Gothic 14, DB: Easy
+  shape 107,212 103,220 111,220 EA
+  text 113,206 37x18 left ellipsis, Gothic 14, CC: Good
+  shape 157,220 153,212 161,212 EA
+  text 163,206 37x18 left ellipsis, Gothic 14, F5: Again
+buzz once, 60 ms
+keeps 100: 15
+keeps 102: 2
+keeps 101: 514
+ticks every second
+keeps 103: 2
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+[seconds, voice off, big counts, swipes scroll]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 CC
+  fill 170,7 2x3 EA corners 0/0
+  line 172,7 172,9 EA
+  line 173,6 173,10 EA
+  line 174,5 174,11 EA
+  line 175,4 175,12 EA
+  line 177,6 180,10 F0
+  line 180,6 177,10 F0
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,56 36x40 left fill, Gothic 18 bold, DB: 1234
+  text 45,56 28x40 left fill, Gothic 18 bold, F5: 567
+  text 76,56 36x40 left fill, Gothic 18 bold, CC: 8901
+  text 7,80 92x16 left fill, Gothic 14, EA: cards left
+  text 6,119 92x24 left fill, Leco 20, FF: 0:02
+  text 7,139 92x16 left fill, Gothic 14, EA: spent
+  line 4,206 195,206 D5
+  shape 3,216 11,212 11,220 EA
+  text 13,206 37x18 left ellipsis, Gothic 14, F8: Hard
+  shape 61,216 53,212 53,220 EA
+  text 63,206 37x18 left ellipsis, Gothic 14, DB: Easy
+  shape 107,212 103,220 111,220 EA
+  text 113,206 37x18 left ellipsis, Gothic 14, CC: Scroll
+  shape 157,220 153,212 161,212 EA
+  text 163,206 37x18 left ellipsis, Gothic 14, F5: Scroll
+  fill 20,100 160x28 D5 corners 6/15
+  text 24,102 152x28 center ellipsis, Gothic 18 bold, FF: Voice off
+keeps 2: "Bury card"
+keeps 3: "Suspend card"
+keeps 6: ""
+keeps 7: ""
+keeps 8: ""
+keeps 9: ""
+keeps 10: ""
+keeps 12: "Show card"
+[double tap shows the card, no counts]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 CC
+  fill 170,7 2x3 EA corners 0/0
+  line 172,7 172,9 EA
+  line 173,6 173,10 EA
+  line 174,5 174,11 EA
+  line 175,4 175,12 EA
+  line 177,6 180,10 F0
+  line 180,6 177,10 F0
+  text 131,12 32x18 left fill, Gothic 14, EA: 2 taps
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Suspend card
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, FF: Bury card
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  fill 196,153 4x26 D5 corners 2/9
+  text 6,119 92x24 left fill, Leco 20, FF: 0:05
+  text 7,139 92x16 left fill, Gothic 14, EA: spent
+  line 4,206 195,206 D5
+  shape 3,216 11,212 11,220 EA
+  text 13,206 37x18 left ellipsis, Gothic 14, FF: -
+  shape 61,216 53,212 53,220 EA
+  text 63,206 37x18 left ellipsis, Gothic 14, FF: -
+  shape 107,212 103,220 111,220 EA
+  text 113,206 37x18 left ellipsis, Gothic 14, FF: Scroll
+  shape 157,220 153,212 161,212 EA
+  text 163,206 37x18 left ellipsis, Gothic 14, FF: Scroll
+keeps 3: ""
+keeps 11: "Show card"
+keeps 12: ""
+listens for flicks
+[a flick shows the card]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 CC
+  fill 170,7 2x3 EA corners 0/0
+  line 172,7 172,9 EA
+  line 173,6 173,10 EA
+  line 174,5 174,11 EA
+  line 175,4 175,12 EA
+  line 177,6 180,10 F0
+  line 180,6 177,10 F0
+  text 136,12 27x18 left fill, Gothic 14, EA: Flick
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, FF: Bury card
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  fill 196,153 4x26 D5 corners 2/9
+  text 6,119 92x24 left fill, Leco 20, FF: 0:05
+  text 7,139 92x16 left fill, Gothic 14, EA: spent
+  line 4,206 195,206 D5
+  shape 3,216 11,212 11,220 EA
+  text 13,206 37x18 left ellipsis, Gothic 14, FF: -
+  shape 61,216 53,212 53,220 EA
+  text 63,206 37x18 left ellipsis, Gothic 14, FF: -
+  shape 107,212 103,220 111,220 EA
+  text 113,206 37x18 left ellipsis, Gothic 14, FF: Scroll
+  shape 157,220 153,212 161,212 EA
+  text 163,206 37x18 left ellipsis, Gothic 14, FF: Scroll
+> flick
+to the phone: 0=11
+buzz once, 60 ms
+keeps 104: 1767263405
+keeps 105: 1
+keeps 106: 1767263400
+keeps 108: no
+keeps 109: 64 bytes
+no longer listens for flicks
+
+======== problems
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+keeps 100: 15
+keeps 102: 2
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+[problem on the remote]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 F0
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  fill 26,201 148x22 E0 corners 11/15
+  text 34,202 132x22 center ellipsis, Gothic 14 bold, FF: Open AnkiDroid reviews
+[problem on the remote]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 F0
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  fill 32,201 136x22 E0 corners 11/15
+  text 40,202 120x22 center ellipsis, Gothic 14 bold, FF: Button not on screen
+[problem on the remote]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 F0
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  fill 17,201 166x22 E0 corners 11/15
+  text 25,202 150x22 center ellipsis, Gothic 14 bold, FF: Turn on tap mode on phone
+[problem on the remote]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 F0
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  fill 14,201 172x22 E0 corners 11/15
+  text 22,202 156x22 center ellipsis, Gothic 14 bold, FF: Can't do that while locked
+[problem on the remote]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 CC
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  fill 47,201 106x22 D5 corners 11/15
+  text 55,202 90x22 center ellipsis, Gothic 14 bold, FF: Nothing to undo
+[problem on the remote]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 F0
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  fill 17,201 166x22 E0 corners 11/15
+  text 25,202 150x22 center ellipsis, Gothic 14 bold, FF: Unlock the phone to start
+[problem on the remote]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 F0
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  fill 29,201 142x22 E0 corners 11/15
+  text 37,202 126x22 center ellipsis, Gothic 14 bold, FF: Can't read your decks
+> tap 60,100
+to the phone: 0=6
+buzz once, 60 ms
+[no card to show]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 F0
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  fill 47,201 106x22 E0 corners 11/15
+  text 55,202 90x22 center ellipsis, Gothic 14 bold, FF: No card to show
+> press Select
+to the phone: 0=1
+buzz twice, 60 ms
+[the phone didn't take it]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 F0
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  fill 136,93 58x28 F0 corners 4/15
+  text 82,90 108x32 right fill, Gothic 24 bold, C0: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 FF corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  fill 32,201 136x22 E0 corners 11/15
+  text 40,202 120x22 center ellipsis, Gothic 14 bold, FF: Button not on screen
+keeps 100: 15
+keeps 102: 2
+keeps 101: 8
+ticks every minute
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+[problem over the card]
+  text 6,24 184x182 left wrap, Bitham 42 bold, FF: Which cheese has holes?
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 138x18 right ellipsis, Gothic 14, EA: Cheeses
+  line 4,22 195,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 FF corners 2/9
+  fill 196,101 4x26 FF corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  fill 47,201 106x22 D5 corners 11/15
+  text 55,202 90x22 center ellipsis, Gothic 14 bold, FF: Nothing to undo
+keeps 104: 1767263400
+keeps 105: 0
+keeps 106: 1767263400
+keeps 108: no
+keeps 109: 64 bytes
+
+======== deck_list
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+keeps 100: 15
+keeps 102: 2
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+to the phone: 0=16
+[getting the decks]
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  text 6,52 188x18 left fill, Gothic 14, EA: Getting your decks...
+[decks, closed]
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 122x18 right ellipsis, Gothic 14, EA: Choose a deck
+  line 4,22 179,22 D5
+  fill 183,9 2x3 FF corners 0/0
+  line 185,9 185,11 FF
+  line 186,8 186,12 FF
+  line 187,7 187,13 FF
+  line 188,6 188,14 FF
+  line 190,9 190,11 FF
+  line 192,7 192,13 FF
+  line 4,22 195,22 D5
+  line width 2
+  line 8,35 12,39 FF
+  line 12,39 8,43 FF
+  line width 1
+  text 176,27 18x30 right fill, Gothic 18, EA: 42
+  text 18,22 152x30 left ellipsis, Gothic 24 bold, FF: Dinosaurs
+  fill 2,55 196x28 C6 corners 4/15
+  text 183,57 11x30 right fill, Gothic 18, FF: 9
+  text 18,52 159x30 left ellipsis, Gothic 24 bold, FF: Potions
+  line width 2
+  line 8,95 12,99 D5
+  line 12,99 8,103 D5
+  line width 1
+  text 169,87 25x30 right fill, Gothic 18, D5: 120
+  text 18,82 145x30 left ellipsis, Gothic 24 bold, D5: Teapots
+  text 162,117 32x30 right fill, Gothic 18, EA: 1234
+  text 18,112 138x30 left ellipsis, Gothic 24 bold, FF: Cheeses of the world and their many smells
+  text 183,147 11x30 right fill, Gothic 18, EA: 0
+  text 18,142 159x30 left ellipsis, Gothic 24 bold, FF: Knots
+  line 4,208 195,208 D5
+  text 19,209 32x18 left fill, Gothic 14, EA: Select
+  line 52,219 58,219 EA
+  line 58,219 55,216 EA
+  line 58,219 55,222 EA
+  text 62,209 62x18 left fill, Gothic 14, EA: start   Hold
+  line 125,219 131,219 EA
+  line 131,219 128,216 EA
+  line 131,219 128,222 EA
+  text 135,209 47x18 left fill, Gothic 14, EA: voice off
+> press Up
+[first deck selected]
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 122x18 right ellipsis, Gothic 14, EA: Choose a deck
+  line 4,22 179,22 D5
+  fill 183,9 2x3 FF corners 0/0
+  line 185,9 185,11 FF
+  line 186,8 186,12 FF
+  line 187,7 187,13 FF
+  line 188,6 188,14 FF
+  line 190,9 190,11 FF
+  line 192,7 192,13 FF
+  line 4,22 195,22 D5
+  fill 2,25 196x28 C6 corners 4/15
+  line width 2
+  line 8,35 12,39 FF
+  line 12,39 8,43 FF
+  line width 1
+  text 176,27 18x30 right fill, Gothic 18, FF: 42
+  text 18,22 152x30 left ellipsis, Gothic 24 bold, FF: Dinosaurs
+  text 183,57 11x30 right fill, Gothic 18, EA: 9
+  text 18,52 159x30 left ellipsis, Gothic 24 bold, FF: Potions
+  line width 2
+  line 8,95 12,99 D5
+  line 12,99 8,103 D5
+  line width 1
+  text 169,87 25x30 right fill, Gothic 18, D5: 120
+  text 18,82 145x30 left ellipsis, Gothic 24 bold, D5: Teapots
+  text 162,117 32x30 right fill, Gothic 18, EA: 1234
+  text 18,112 138x30 left ellipsis, Gothic 24 bold, FF: Cheeses of the world and their many smells
+  text 183,147 11x30 right fill, Gothic 18, EA: 0
+  text 18,142 159x30 left ellipsis, Gothic 24 bold, FF: Knots
+  line 4,208 195,208 D5
+  text 22,209 32x18 left fill, Gothic 14, EA: Select
+  line 55,219 61,219 EA
+  line 61,219 58,216 EA
+  line 61,219 58,222 EA
+  text 65,209 57x18 left fill, Gothic 14, EA: open   Hold
+  line 123,219 129,219 EA
+  line 129,219 126,216 EA
+  line 129,219 126,222 EA
+  text 133,209 47x18 left fill, Gothic 14, EA: voice off
+> press Select
+> press Down
+> press Select
+> press Down
+[two levels open]
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 122x18 right ellipsis, Gothic 14, EA: Choose a deck
+  line 4,22 179,22 D5
+  fill 183,9 2x3 FF corners 0/0
+  line 185,9 185,11 FF
+  line 186,8 186,12 FF
+  line 187,7 187,13 FF
+  line 188,6 188,14 FF
+  line 190,9 190,11 FF
+  line 192,7 192,13 FF
+  line 4,22 195,22 D5
+  line width 2
+  line 6,37 10,41 FF
+  line 10,41 14,37 FF
+  line width 1
+  text 176,27 18x30 right fill, Gothic 18, EA: 42
+  text 18,22 152x30 left ellipsis, Gothic 24 bold, FF: Dinosaurs
+  line width 2
+  line 18,67 22,71 FF
+  line 22,71 26,67 FF
+  line width 1
+  text 176,57 18x30 right fill, Gothic 18, EA: 30
+  text 30,52 140x30 left ellipsis, Gothic 24 bold, FF: Jurassic
+  fill 2,85 196x28 C6 corners 4/15
+  text 183,87 11x30 right fill, Gothic 18, FF: 7
+  text 42,82 135x30 left ellipsis, Gothic 24 bold, FF: Very long names
+  text 176,117 18x30 right fill, Gothic 18, EA: 12
+  text 30,112 140x30 left ellipsis, Gothic 24 bold, FF: Cretaceous
+  text 183,147 11x30 right fill, Gothic 18, EA: 9
+  text 18,142 159x30 left ellipsis, Gothic 24 bold, FF: Potions
+  line width 2
+  line 8,185 12,189 D5
+  line 12,189 8,193 D5
+  line width 1
+  text 169,177 25x30 right fill, Gothic 18, D5: 120
+  text 18,172 145x30 left ellipsis, Gothic 24 bold, D5: Teapots
+  line 4,208 195,208 D5
+  text 19,209 32x18 left fill, Gothic 14, EA: Select
+  line 52,219 58,219 EA
+  line 58,219 55,216 EA
+  line 58,219 55,222 EA
+  text 62,209 62x18 left fill, Gothic 14, EA: start   Hold
+  line 125,219 131,219 EA
+  line 131,219 128,216 EA
+  line 131,219 128,222 EA
+  text 135,209 47x18 left fill, Gothic 14, EA: voice off
+[a fresh list keeps the selection]
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 122x18 right ellipsis, Gothic 14, EA: Choose a deck
+  line 4,22 179,22 D5
+  fill 183,9 2x3 FF corners 0/0
+  line 185,9 185,11 FF
+  line 186,8 186,12 FF
+  line 187,7 187,13 FF
+  line 188,6 188,14 FF
+  line 190,9 190,11 FF
+  line 192,7 192,13 FF
+  line 4,22 195,22 D5
+  line width 2
+  line 6,37 10,41 FF
+  line 10,41 14,37 FF
+  line width 1
+  text 176,27 18x30 right fill, Gothic 18, EA: 42
+  text 18,22 152x30 left ellipsis, Gothic 24 bold, FF: Dinosaurs
+  line width 2
+  line 18,67 22,71 FF
+  line 22,71 26,67 FF
+  line width 1
+  text 176,57 18x30 right fill, Gothic 18, EA: 30
+  text 30,52 140x30 left ellipsis, Gothic 24 bold, FF: Jurassic
+  fill 2,85 196x28 C6 corners 4/15
+  text 183,87 11x30 right fill, Gothic 18, FF: 7
+  text 42,82 135x30 left ellipsis, Gothic 24 bold, FF: Very long names
+  text 176,117 18x30 right fill, Gothic 18, EA: 12
+  text 30,112 140x30 left ellipsis, Gothic 24 bold, FF: Cretaceous
+  text 183,147 11x30 right fill, Gothic 18, EA: 9
+  text 18,142 159x30 left ellipsis, Gothic 24 bold, FF: Potions
+  line width 2
+  line 8,185 12,189 D5
+  line 12,189 8,193 D5
+  line width 1
+  text 169,177 25x30 right fill, Gothic 18, D5: 120
+  text 18,172 145x30 left ellipsis, Gothic 24 bold, D5: Teapots
+  line 4,208 195,208 D5
+  text 19,209 32x18 left fill, Gothic 14, EA: Select
+  line 52,219 58,219 EA
+  line 58,219 55,216 EA
+  line 58,219 55,222 EA
+  text 62,209 62x18 left fill, Gothic 14, EA: start   Hold
+  line 125,219 131,219 EA
+  line 131,219 128,216 EA
+  line 131,219 128,222 EA
+  text 135,209 47x18 left fill, Gothic 14, EA: voice off
+> press Down
+> press Down
+> press Down
+> press Down
+[a deck that can't start now]
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 122x18 right ellipsis, Gothic 14, EA: Choose a deck
+  line 4,22 179,22 D5
+  fill 183,9 2x3 FF corners 0/0
+  line 185,9 185,11 FF
+  line 186,8 186,12 FF
+  line 187,7 187,13 FF
+  line 188,6 188,14 FF
+  line 190,9 190,11 FF
+  line 192,7 192,13 FF
+  line 4,22 195,22 D5
+  line width 2
+  line 18,37 22,41 FF
+  line 22,41 26,37 FF
+  line width 1
+  text 176,27 18x30 right fill, Gothic 18, EA: 30
+  text 30,22 140x30 left ellipsis, Gothic 24 bold, FF: Jurassic
+  text 183,57 11x30 right fill, Gothic 18, EA: 7
+  text 42,52 135x30 left ellipsis, Gothic 24 bold, FF: Very long names
+  text 176,87 18x30 right fill, Gothic 18, EA: 12
+  text 30,82 140x30 left ellipsis, Gothic 24 bold, FF: Cretaceous
+  text 183,117 11x30 right fill, Gothic 18, EA: 9
+  text 18,112 159x30 left ellipsis, Gothic 24 bold, FF: Potions
+  line width 2
+  line 8,155 12,159 D5
+  line 12,159 8,163 D5
+  line width 1
+  text 169,147 25x30 right fill, Gothic 18, D5: 120
+  text 18,142 145x30 left ellipsis, Gothic 24 bold, D5: Teapots
+  fill 2,175 196x28 C6 corners 4/15
+  text 162,177 32x30 right fill, Gothic 18, FF: 1234
+  text 18,172 138x30 left ellipsis, Gothic 24 bold, FF: Cheeses of the world and their many smells
+  line 4,208 195,208 D5
+  text 19,209 32x18 left fill, Gothic 14, EA: Select
+  line 52,219 58,219 EA
+  line 58,219 55,216 EA
+  line 58,219 55,222 EA
+  text 62,209 62x18 left fill, Gothic 14, EA: start   Hold
+  line 125,219 131,219 EA
+  line 131,219 128,216 EA
+  line 131,219 128,222 EA
+  text 135,209 47x18 left fill, Gothic 14, EA: voice off
+> press Select
+to the phone: 29=7 30="Cheeses of the world and their many smells"
+[... opened]
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  text 6,52 188x18 left fill, Gothic 14, EA: Opening...
+  text 6,66 188x64 left ellipsis, Gothic 28 bold, FF: Cheeses of the world and their many smells
+> press Down
+> press Back
+leaves the app
+[Back closes it]
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  text 6,52 188x18 left fill, Gothic 14, EA: Opening...
+  text 6,66 188x64 left ellipsis, Gothic 28 bold, FF: Cheeses of the world and their many smells
+> press Up
+> hold Select
+keeps 101: 512
+ticks every minute
+[voice off]
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  text 6,52 188x18 left fill, Gothic 14, EA: Opening...
+  text 6,66 188x64 left ellipsis, Gothic 28 bold, FF: Cheeses of the world and their many smells
+  fill 20,100 160x28 D5 corners 6/15
+  text 24,102 152x28 center ellipsis, Gothic 18 bold, FF: Voice off
+to the phone: 0=16
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+> hold Up
+> tap 100,100
+[unlock the phone]
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 122x18 right ellipsis, Gothic 14, EA: Choose a deck
+  line 4,22 179,22 D5
+  fill 183,9 2x3 EA corners 0/0
+  line 185,9 185,11 EA
+  line 186,8 186,12 EA
+  line 187,7 187,13 EA
+  line 188,6 188,14 EA
+  line 190,8 193,12 F0
+  line 193,8 190,12 F0
+  line 4,22 195,22 D5
+  text 183,27 11x30 right fill, Gothic 18, EA: 7
+  text 42,22 135x30 left ellipsis, Gothic 24 bold, FF: Very long names
+  text 176,57 18x30 right fill, Gothic 18, EA: 12
+  text 30,52 140x30 left ellipsis, Gothic 24 bold, FF: Cretaceous
+  text 183,87 11x30 right fill, Gothic 18, EA: 9
+  text 18,82 159x30 left ellipsis, Gothic 24 bold, FF: Potions
+  line width 2
+  line 8,125 12,129 D5
+  line 12,129 8,133 D5
+  line width 1
+  text 169,117 25x30 right fill, Gothic 18, D5: 120
+  text 18,112 145x30 left ellipsis, Gothic 24 bold, D5: Teapots
+  fill 2,145 196x28 C6 corners 4/15
+  text 162,147 32x30 right fill, Gothic 18, FF: 1234
+  text 18,142 138x30 left ellipsis, Gothic 24 bold, FF: Cheeses of the world and their many smells
+  fill 17,201 166x22 E0 corners 11/15
+  text 25,202 150x22 center ellipsis, Gothic 14 bold, FF: Unlock the phone to start
+> press Select
+to the phone: 29=7 30="Cheeses of the world and their many smells"
+light back to the system
+light back to the system
+[opening]
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  text 6,52 188x18 left fill, Gothic 14, EA: Opening...
+  text 6,66 188x64 left ellipsis, Gothic 28 bold, FF: Cheeses of the world and their many smells
+[it didn't open]
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 122x18 right ellipsis, Gothic 14, EA: Choose a deck
+  line 4,22 179,22 D5
+  fill 183,9 2x3 EA corners 0/0
+  line 185,9 185,11 EA
+  line 186,8 186,12 EA
+  line 187,7 187,13 EA
+  line 188,6 188,14 EA
+  line 190,8 193,12 F0
+  line 193,8 190,12 F0
+  line 4,22 195,22 D5
+  text 183,27 11x30 right fill, Gothic 18, EA: 7
+  text 42,22 135x30 left ellipsis, Gothic 24 bold, FF: Very long names
+  text 176,57 18x30 right fill, Gothic 18, EA: 12
+  text 30,52 140x30 left ellipsis, Gothic 24 bold, FF: Cretaceous
+  text 183,87 11x30 right fill, Gothic 18, EA: 9
+  text 18,82 159x30 left ellipsis, Gothic 24 bold, FF: Potions
+  line width 2
+  line 8,125 12,129 D5
+  line 12,129 8,133 D5
+  line width 1
+  text 169,117 25x30 right fill, Gothic 18, D5: 120
+  text 18,112 145x30 left ellipsis, Gothic 24 bold, D5: Teapots
+  fill 2,145 196x28 C6 corners 4/15
+  text 162,147 32x30 right fill, Gothic 18, FF: 1234
+  text 18,142 138x30 left ellipsis, Gothic 24 bold, FF: Cheeses of the world and their many smells
+  fill 17,201 166x22 E0 corners 11/15
+  text 25,202 150x22 center ellipsis, Gothic 14 bold, FF: Unlock the phone to start
+[everything locked]
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 122x18 right ellipsis, Gothic 14, EA: Choose a deck
+  line 4,22 179,22 D5
+  fill 183,9 2x3 EA corners 0/0
+  line 185,9 185,11 EA
+  line 186,8 186,12 EA
+  line 187,7 187,13 EA
+  line 188,6 188,14 EA
+  line 190,8 193,12 F0
+  line 193,8 190,12 F0
+  line 4,22 195,22 D5
+  fill 2,25 196x28 D5 corners 4/15
+  text 169,27 25x30 right fill, Gothic 18, EA: 120
+  text 18,22 145x30 left ellipsis, Gothic 24 bold, EA: Teapots
+  text 183,57 11x30 right fill, Gothic 18, D5: 3
+  text 18,52 159x30 left ellipsis, Gothic 24 bold, D5: Knots
+  fill 17,201 166x22 E0 corners 11/15
+  text 25,202 150x22 center ellipsis, Gothic 14 bold, FF: Unlock the phone to start
+> press Back
+leaves the app
+keeps 104: 1767263402
+keeps 105: 0
+keeps 106: 1767263400
+keeps 108: no
+keeps 109: 64 bytes
+
+======== starting_a_review
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+keeps 100: 15
+keeps 102: 2
+keeps 101: 48
+ticks every minute
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+to the phone: 0=16
+> press Select
+to the phone: 29=4 30="Potions"
+light back to the system
+to the phone: 0=17
+[the review starts with the card]
+  text 6,24 184x100 left wrap, Bitham 30 black, FF: Potion for invisible socks?
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 168,1 10x40 left fill, Gothic 14 bold, DB: 5
+  text 178,1 10x40 left fill, Gothic 14 bold, F5: 0
+  text 188,1 10x40 left fill, Gothic 14 bold, CC: 4
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 106x18 right ellipsis, Gothic 14, EA: Potions
+  line 4,22 163,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 FF corners 2/9
+  fill 196,101 4x26 FF corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  line 4,208 195,208 D5
+  text 50,209 22x18 left fill, Gothic 14, EA: Hold
+  line 73,219 79,219 EA
+  line 79,219 76,216 EA
+  line 79,219 76,222 EA
+  text 83,209 57x18 left fill, Gothic 14, EA: toggle card 
+  text 138,209 14x18 left fill, Gothic 14 bold, CC: on
+> press Back
+to the phone: 0=16
+[Back shows the old list at once]
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 122x18 right ellipsis, Gothic 14, EA: Choose a deck
+  line 4,22 179,22 D5
+  fill 183,9 2x3 FF corners 0/0
+  line 185,9 185,11 FF
+  line 186,8 186,12 FF
+  line 187,7 187,13 FF
+  line 188,6 188,14 FF
+  line 190,9 190,11 FF
+  line 192,7 192,13 FF
+  line 4,22 195,22 D5
+  line width 2
+  line 8,35 12,39 FF
+  line 12,39 8,43 FF
+  line width 1
+  text 176,27 18x30 right fill, Gothic 18, EA: 42
+  text 18,22 152x30 left ellipsis, Gothic 24 bold, FF: Dinosaurs
+  fill 2,55 196x28 C6 corners 4/15
+  text 183,57 11x30 right fill, Gothic 18, FF: 9
+  text 18,52 159x30 left ellipsis, Gothic 24 bold, FF: Potions
+  line width 2
+  line 8,95 12,99 D5
+  line 12,99 8,103 D5
+  line width 1
+  text 169,87 25x30 right fill, Gothic 18, D5: 120
+  text 18,82 145x30 left ellipsis, Gothic 24 bold, D5: Teapots
+  text 162,117 32x30 right fill, Gothic 18, EA: 1234
+  text 18,112 138x30 left ellipsis, Gothic 24 bold, FF: Cheeses of the world and their many smells
+  text 183,147 11x30 right fill, Gothic 18, EA: 0
+  text 18,142 159x30 left ellipsis, Gothic 24 bold, FF: Knots
+  line 4,208 195,208 D5
+  text 19,209 32x18 left fill, Gothic 14, EA: Select
+  line 52,219 58,219 EA
+  line 58,219 55,216 EA
+  line 58,219 55,222 EA
+  text 62,209 62x18 left fill, Gothic 14, EA: start   Hold
+  line 125,219 131,219 EA
+  line 131,219 128,216 EA
+  line 131,219 128,222 EA
+  text 135,209 47x18 left fill, Gothic 14, EA: voice off
+> press Down
+[the new list keeps the choice]
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 122x18 right ellipsis, Gothic 14, EA: Choose a deck
+  line 4,22 179,22 D5
+  fill 183,9 2x3 FF corners 0/0
+  line 185,9 185,11 FF
+  line 186,8 186,12 FF
+  line 187,7 187,13 FF
+  line 188,6 188,14 FF
+  line 190,9 190,11 FF
+  line 192,7 192,13 FF
+  line 4,22 195,22 D5
+  line width 2
+  line 8,35 12,39 FF
+  line 12,39 8,43 FF
+  line width 1
+  text 176,27 18x30 right fill, Gothic 18, EA: 42
+  text 18,22 152x30 left ellipsis, Gothic 24 bold, FF: Dinosaurs
+  text 183,57 11x30 right fill, Gothic 18, EA: 9
+  text 18,52 159x30 left ellipsis, Gothic 24 bold, FF: Potions
+  fill 2,85 196x28 D5 corners 4/15
+  line width 2
+  line 8,95 12,99 EA
+  line 12,99 8,103 EA
+  line width 1
+  text 169,87 25x30 right fill, Gothic 18, EA: 120
+  text 18,82 145x30 left ellipsis, Gothic 24 bold, EA: Teapots
+  text 162,117 32x30 right fill, Gothic 18, EA: 1234
+  text 18,112 138x30 left ellipsis, Gothic 24 bold, FF: Cheeses of the world and their many smells
+  text 183,147 11x30 right fill, Gothic 18, EA: 0
+  text 18,142 159x30 left ellipsis, Gothic 24 bold, FF: Knots
+  line 4,208 195,208 D5
+  text 68,209 32x18 left fill, Gothic 14, EA: Select
+  line 101,219 107,219 EA
+  line 107,219 104,216 EA
+  line 107,219 104,222 EA
+  text 111,209 22x18 left fill, Gothic 14, EA: open
+> press Select
+> press Select
+to the phone: 29=5 30="Teapots"
+to the phone: 0=17
+[another deck, no card yet]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 CC
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  line 4,206 195,206 D5
+  shape 3,216 11,212 11,220 EA
+  text 13,206 37x18 left ellipsis, Gothic 14, F8: Hard
+  shape 61,216 53,212 53,220 EA
+  text 63,206 37x18 left ellipsis, Gothic 14, DB: Easy
+  shape 107,212 103,220 111,220 EA
+  text 113,206 37x18 left ellipsis, Gothic 14, CC: Good
+  shape 157,220 153,212 161,212 EA
+  text 163,206 37x18 left ellipsis, Gothic 14, F5: Again
+to the phone: 0=16
+[the review ended]
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  text 6,52 188x18 left fill, Gothic 14, EA: Getting your decks...
+[nothing due]
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  text 6,96 188x70 center wrap, Gothic 28 bold, CC: All reviews done
+  text 6,132 188x34 center wrap, Gothic 14, EA: Nothing is due in any deck
+keeps 104: 1767263400
+keeps 105: 0
+keeps 106: 1767263400
+keeps 108: no
+keeps 109: 64 bytes
+
+======== nothing_due
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+keeps 100: 15
+keeps 102: 2
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+> press Up
+to the phone: 0=0
+buzz once, 60 ms
+light back to the system
+light back to the system
+> press Up
+to the phone: 0=0
+buzz once, 60 ms
+light back to the system
+light back to the system
+> press Up
+to the phone: 0=0
+buzz once, 60 ms
+light back to the system
+light back to the system
+> press Up
+to the phone: 0=0
+buzz once, 60 ms
+light back to the system
+light back to the system
+> press Up
+to the phone: 0=0
+buzz once, 60 ms
+light back to the system
+light back to the system
+> press Up
+to the phone: 0=0
+buzz once, 60 ms
+light back to the system
+light back to the system
+to the phone: 0=16
+[nothing due, with this session]
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:32
+  text 6,96 188x70 center wrap, Gothic 28 bold, CC: All reviews done
+  text 6,132 188x34 center wrap, Gothic 14, EA: Nothing is due in any deck
+  text 6,164 188x18 center fill, Gothic 14, FF: This session
+  text 6,178 188x22 center fill, Gothic 18 bold, FF: 3 cards in 2 min
+  text 6,198 188x18 center fill, Gothic 14, EA: 40 s per card
+> press Select
+to the phone: 0=16
+keeps 104: 1767263520
+keeps 105: 3
+keeps 106: 1767263400
+keeps 108: no
+keeps 109: 64 bytes
+
+======== glance
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+keeps 100: 15
+keeps 102: 2
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+> tap 60,100
+to the phone: 0=6
+buzz once, 60 ms
+[glance, one short word]
+  fill 0,0 200x228 C0 corners 0/0
+  text 6,24 184x56 left wrap, Bitham 42 bold, FF: Loch
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,208 200x20 C0 corners 0/0
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 138x18 right ellipsis, Gothic 14, EA: Welsh>Weather>Rain
+  line 4,22 195,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 FF corners 2/9
+  fill 196,101 4x26 FF corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  line 4,208 195,208 D5
+  text 76,209 17x18 left fill, Gothic 14, EA: Tap
+  line 94,219 100,219 EA
+  line 100,219 97,216 EA
+  line 100,219 97,222 EA
+  text 104,209 22x18 left fill, Gothic 14, EA: back
+[glance, long answer]
+  fill 0,0 200x228 C0 corners 0/0
+  text 6,24 184x54 left wrap, Gothic 24 bold, FF: How do you brew a grudge?
+  line 4,80 190,80 D5
+  text 6,82 184x366 left wrap, Gothic 24, EE: First you catch the cauldron. Then you ask it nicely, and stir clockwise until the frog stops singing. Add nettles, a left sock and one opinion about cheese. Leave it for three weeks, and never look it in the eye, as it remembers faces and holds a grudge for years.
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,208 200x20 C0 corners 0/0
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 138x18 right ellipsis, Gothic 14, EA: Potions
+  line 4,22 195,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  line 4,208 195,208 D5
+  text 39,209 27x18 left fill, Gothic 14, EA: Slide
+  line 67,219 73,219 EA
+  line 73,219 70,216 EA
+  line 73,219 70,222 EA
+  text 77,209 52x18 left fill, Gothic 14, EA: more   Tap
+  line 130,219 136,219 EA
+  line 136,219 133,216 EA
+  line 136,219 133,222 EA
+  text 140,209 22x18 left fill, Gothic 14, EA: back
+[... scrolled]
+  fill 0,0 200x228 C0 corners 0/0
+  text 6,-36 184x54 left wrap, Gothic 24 bold, FF: How do you brew a grudge?
+  line 4,20 190,20 D5
+  text 6,22 184x366 left wrap, Gothic 24, EE: First you catch the cauldron. Then you ask it nicely, and stir clockwise until the frog stops singing. Add nettles, a left sock and one opinion about cheese. Leave it for three weeks, and never look it in the eye, as it remembers faces and holds a grudge for years.
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,208 200x20 C0 corners 0/0
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 138x18 right ellipsis, Gothic 14, EA: Potions
+  line 4,22 195,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  line 4,208 195,208 D5
+  text 39,209 27x18 left fill, Gothic 14, EA: Slide
+  line 67,219 73,219 EA
+  line 73,219 70,216 EA
+  line 73,219 70,222 EA
+  text 77,209 52x18 left fill, Gothic 14, EA: more   Tap
+  line 130,219 136,219 EA
+  line 136,219 133,216 EA
+  line 136,219 133,222 EA
+  text 140,209 22x18 left fill, Gothic 14, EA: back
+[still there after 10 seconds without a touch, just]
+  fill 0,0 200x228 C0 corners 0/0
+  text 6,-36 184x54 left wrap, Gothic 24 bold, FF: How do you brew a grudge?
+  line 4,20 190,20 D5
+  text 6,22 184x366 left wrap, Gothic 24, EE: First you catch the cauldron. Then you ask it nicely, and stir clockwise until the frog stops singing. Add nettles, a left sock and one opinion about cheese. Leave it for three weeks, and never look it in the eye, as it remembers faces and holds a grudge for years.
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,208 200x20 C0 corners 0/0
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 138x18 right ellipsis, Gothic 14, EA: Potions
+  line 4,22 195,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  line 4,208 195,208 D5
+  text 39,209 27x18 left fill, Gothic 14, EA: Slide
+  line 67,219 73,219 EA
+  line 73,219 70,216 EA
+  line 73,219 70,222 EA
+  text 77,209 52x18 left fill, Gothic 14, EA: more   Tap
+  line 130,219 136,219 EA
+  line 136,219 133,216 EA
+  line 136,219 133,222 EA
+  text 140,209 22x18 left fill, Gothic 14, EA: back
+[gone]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 CC
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  line 4,206 195,206 D5
+  shape 3,216 11,212 11,220 EA
+  text 13,206 37x18 left ellipsis, Gothic 14, F8: Hard
+  shape 61,216 53,212 53,220 EA
+  text 63,206 37x18 left ellipsis, Gothic 14, DB: Easy
+  shape 107,212 103,220 111,220 EA
+  text 113,206 37x18 left ellipsis, Gothic 14, CC: Good
+  shape 157,220 153,212 161,212 EA
+  text 163,206 37x18 left ellipsis, Gothic 14, F5: Again
+> press Up
+to the phone: 0=0
+[a press closes it and grades]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 CC
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  fill 146,38 48x28 CC corners 4/15
+  text 82,35 108x32 right fill, Gothic 24 bold, C0: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 FF corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  line 4,206 195,206 D5
+  shape 3,216 11,212 11,220 EA
+  text 13,206 37x18 left ellipsis, Gothic 14, F8: Hard
+  shape 61,216 53,212 53,220 EA
+  text 63,206 37x18 left ellipsis, Gothic 14, DB: Easy
+  shape 107,212 103,220 111,220 EA
+  text 113,206 37x18 left ellipsis, Gothic 14, CC: Good
+  shape 157,220 153,212 161,212 EA
+  text 163,206 37x18 left ellipsis, Gothic 14, F5: Again
+buzz once, 60 ms
+keeps 100: 15
+keeps 102: 2
+keeps 101: 16
+ticks every minute
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+to the phone: 0=17
+buzz once, 60 ms
+[a hold keeps it]
+  text 6,24 184x56 left wrap, Bitham 42 bold, FF: Llyn
+  line 4,81 190,81 D5
+  text 6,83 184x48 left wrap, Bitham 42 light, EE: Lake
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 138x18 right ellipsis, Gothic 14, EA: Welsh
+  line 4,22 195,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  circle 55,11 radius 5 CC
+  line 4,208 195,208 D5
+  text 50,209 22x18 left fill, Gothic 14, EA: Hold
+  line 73,219 79,219 EA
+  line 79,219 76,216 EA
+  line 79,219 76,222 EA
+  text 83,209 57x18 left fill, Gothic 14, EA: toggle card 
+  text 138,209 14x18 left fill, Gothic 14 bold, CC: on
+  fill 20,100 160x28 D5 corners 6/15
+  text 24,102 152x28 center ellipsis, Gothic 18 bold, FF: Card stays on
+> press Back
+keeps 104: 1767263420
+keeps 105: 1
+keeps 106: 1767263400
+keeps 108: yes
+keeps 109: 64 bytes
+
+======== card_view
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+keeps 100: 15
+keeps 102: 2
+keeps 101: 24
+ticks every minute
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+[question]
+  text 6,24 184x130 left wrap, Bitham 30 black, FF: Which dinosaur had 500 teeth?
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 156,1 16x40 left fill, Gothic 14 bold, DB: 12
+  text 172,1 10x40 left fill, Gothic 14 bold, F5: 3
+  text 182,1 16x40 left fill, Gothic 14 bold, CC: 45
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 94x18 right ellipsis, Gothic 14, EA: Very long names of very large lizards
+  line 4,22 151,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 FF corners 2/9
+  fill 196,101 4x26 FF corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  line 4,208 195,208 D5
+  text 50,209 22x18 left fill, Gothic 14, EA: Hold
+  line 73,219 79,219 EA
+  line 79,219 76,216 EA
+  line 79,219 76,222 EA
+  text 83,209 57x18 left fill, Gothic 14, EA: toggle card 
+  text 138,209 14x18 left fill, Gothic 14 bold, CC: on
+> press Up
+to the phone: 0=0
+buzz once, 60 ms
+[answer, with a dot for the press]
+  text 6,24 184x62 left wrap, Gothic 28 bold, FF: Which dinosaur had 500 teeth?
+  line 4,87 190,87 D5
+  text 6,89 184x34 left wrap, Gothic 28, EE: Nigersaurus
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 156,1 16x40 left fill, Gothic 14 bold, DB: 12
+  text 172,1 10x40 left fill, Gothic 14 bold, F5: 3
+  text 182,1 16x40 left fill, Gothic 14 bold, CC: 45
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 94x18 right ellipsis, Gothic 14, EA: Dinosaurs
+  line 4,22 151,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 FF corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  circle 55,11 radius 5 CC
+  line 4,208 195,208 D5
+  text 50,209 22x18 left fill, Gothic 14, EA: Hold
+  line 73,219 79,219 EA
+  line 79,219 76,216 EA
+  line 79,219 76,222 EA
+  text 83,209 57x18 left fill, Gothic 14, EA: toggle card 
+  text 138,209 14x18 left fill, Gothic 14 bold, CC: on
+[a letter and a word too big for the biggest font]
+  text 6,24 184x42 left wrap, Gothic 18 bold, FF: Straßenbahnhaltestellenschild
+  line 4,67 190,67 D5
+  text 6,69 184x24 left wrap, Gothic 18, EE: Tram stop sign
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 156,1 16x40 left fill, Gothic 14 bold, DB: 12
+  text 172,1 10x40 left fill, Gothic 14 bold, F5: 3
+  text 182,1 16x40 left fill, Gothic 14 bold, CC: 45
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 94x18 right ellipsis, Gothic 14, EA: German
+  line 4,22 151,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 FF corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  circle 55,11 radius 5 CC
+  line 4,208 195,208 D5
+  text 50,209 22x18 left fill, Gothic 14, EA: Hold
+  line 73,219 79,219 EA
+  line 79,219 76,216 EA
+  line 79,219 76,222 EA
+  text 83,209 57x18 left fill, Gothic 14, EA: toggle card 
+  text 138,209 14x18 left fill, Gothic 14 bold, CC: on
+[short]
+  text 6,24 184x56 left wrap, Bitham 42 bold, FF: té
+  line 4,81 190,81 D5
+  text 6,83 184x48 left wrap, Bitham 42 light, EE: tea
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 156,1 16x40 left fill, Gothic 14 bold, DB: 12
+  text 172,1 10x40 left fill, Gothic 14 bold, F5: 3
+  text 182,1 16x40 left fill, Gothic 14 bold, CC: 45
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 94x18 right ellipsis, Gothic 14, EA: Teapots
+  line 4,22 151,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 FF corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  circle 55,11 radius 5 CC
+  line 4,208 195,208 D5
+  text 50,209 22x18 left fill, Gothic 14, EA: Hold
+  line 73,219 79,219 EA
+  line 79,219 76,216 EA
+  line 79,219 76,222 EA
+  text 83,209 57x18 left fill, Gothic 14, EA: toggle card 
+  text 138,209 14x18 left fill, Gothic 14 bold, CC: on
+[long]
+  text 6,24 184x42 left wrap, Gothic 18 bold, FF: How do you|brew a grudge?
+  line 4,67 190,67 D5
+  text 6,69 184x204 left wrap, Gothic 18, EE: First you catch the cauldron. Then you ask it nicely, and stir clockwise until the frog stops singing. Add nettles, a left sock and one opinion about cheese. Leave it for three weeks, and never look it in the eye, as it remembers faces and holds a grudge for years.
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 156,1 16x40 left fill, Gothic 14 bold, DB: 12
+  text 172,1 10x40 left fill, Gothic 14 bold, F5: 3
+  text 182,1 16x40 left fill, Gothic 14 bold, CC: 45
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 94x18 right ellipsis, Gothic 14, EA: Potions
+  line 4,22 151,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 FF corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  circle 55,11 radius 5 CC
+  line 4,208 195,208 D5
+  text 50,209 22x18 left fill, Gothic 14, EA: Hold
+  line 73,219 79,219 EA
+  line 79,219 76,216 EA
+  line 79,219 76,222 EA
+  text 83,209 57x18 left fill, Gothic 14, EA: toggle card 
+  text 138,209 14x18 left fill, Gothic 14 bold, CC: on
+  fill 90,204 16x9 C0 corners 0/0
+  shape 98,212 94,204 102,204 EA
+buzz once, 60 ms
+[... scrolled by hand]
+  text 6,-36 184x42 left wrap, Gothic 18 bold, FF: How do you|brew a grudge?
+  line 4,7 190,7 D5
+  text 6,9 184x204 left wrap, Gothic 18, EE: First you catch the cauldron. Then you ask it nicely, and stir clockwise until the frog stops singing. Add nettles, a left sock and one opinion about cheese. Leave it for three weeks, and never look it in the eye, as it remembers faces and holds a grudge for years.
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 156,1 16x40 left fill, Gothic 14 bold, DB: 12
+  text 172,1 10x40 left fill, Gothic 14 bold, F5: 3
+  text 182,1 16x40 left fill, Gothic 14 bold, CC: 45
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 94x18 right ellipsis, Gothic 14, EA: Potions
+  line 4,22 151,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  circle 55,11 radius 5 CC
+  line 4,208 195,208 D5
+  text 50,209 22x18 left fill, Gothic 14, EA: Hold
+  line 73,219 79,219 EA
+  line 79,219 76,216 EA
+  line 79,219 76,222 EA
+  text 83,209 57x18 left fill, Gothic 14, EA: toggle card 
+  text 138,209 14x18 left fill, Gothic 14 bold, CC: on
+  fill 90,18 16x9 C0 corners 0/0
+  shape 98,18 94,26 102,26 EA
+  fill 90,204 16x9 C0 corners 0/0
+  shape 98,212 94,204 102,204 EA
+keeps 100: 15
+keeps 102: 2
+keeps 101: 136
+ticks every minute
+keeps 103: 2
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+[bigger smallest text]
+  text 6,-36 184x54 left wrap, Gothic 24 bold, FF: How do you|brew a grudge?
+  line 4,19 190,19 D5
+  text 6,21 184x366 left wrap, Gothic 24, EE: First you catch the cauldron. Then you ask it nicely, and stir clockwise until the frog stops singing. Add nettles, a left sock and one opinion about cheese. Leave it for three weeks, and never look it in the eye, as it remembers faces and holds a grudge for years.
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 156,1 16x40 left fill, Gothic 14 bold, DB: 12
+  text 172,1 10x40 left fill, Gothic 14 bold, F5: 3
+  text 182,1 16x40 left fill, Gothic 14 bold, CC: 45
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 94x18 right ellipsis, Gothic 14, EA: Potions
+  line 4,22 151,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  circle 55,11 radius 5 CC
+  fill 90,18 16x9 C0 corners 0/0
+  shape 98,18 94,26 102,26 EA
+  fill 90,204 16x9 C0 corners 0/0
+  shape 98,212 94,204 102,204 EA
+> swipe 100,150 to 100,50
+[a swipe turns the page]
+  text 6,-116 184x54 left wrap, Gothic 24 bold, FF: How do you|brew a grudge?
+  line 4,-61 190,-61 D5
+  text 6,-59 184x366 left wrap, Gothic 24, EE: First you catch the cauldron. Then you ask it nicely, and stir clockwise until the frog stops singing. Add nettles, a left sock and one opinion about cheese. Leave it for three weeks, and never look it in the eye, as it remembers faces and holds a grudge for years.
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 156,1 16x40 left fill, Gothic 14 bold, DB: 12
+  text 172,1 10x40 left fill, Gothic 14 bold, F5: 3
+  text 182,1 16x40 left fill, Gothic 14 bold, CC: 45
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 94x18 right ellipsis, Gothic 14, EA: Potions
+  line 4,22 151,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  circle 55,11 radius 5 CC
+  fill 90,18 16x9 C0 corners 0/0
+  shape 98,18 94,26 102,26 EA
+  fill 90,204 16x9 C0 corners 0/0
+  shape 98,212 94,204 102,204 EA
+keeps 100: 15
+keeps 102: 2
+keeps 101: 329
+ticks every minute
+keeps 103: 0
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+light on for a while
+[largest text, before it scrolls by itself]
+  text 6,24 184x62 left wrap, Gothic 28 bold, FF: How do you|brew a grudge?
+  line 4,87 190,87 D5
+  text 6,89 184x510 left wrap, Gothic 28, EE: First you catch the cauldron. Then you ask it nicely, and stir clockwise until the frog stops singing. Add nettles, a left sock and one opinion about cheese. Leave it for three weeks, and never look it in the eye, as it remembers faces and holds a grudge for years.
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 156,1 16x40 left fill, Gothic 14 bold, DB: 12
+  text 172,1 10x40 left fill, Gothic 14 bold, F5: 3
+  text 182,1 16x40 left fill, Gothic 14 bold, CC: 45
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 94x18 right ellipsis, Gothic 14, EA: Potions
+  line 4,22 151,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  fill 90,204 16x9 C0 corners 0/0
+  shape 98,212 94,204 102,204 EA
+[two lines on]
+  text 6,-24 184x62 left wrap, Gothic 28 bold, FF: How do you|brew a grudge?
+  line 4,39 190,39 D5
+  text 6,41 184x510 left wrap, Gothic 28, EE: First you catch the cauldron. Then you ask it nicely, and stir clockwise until the frog stops singing. Add nettles, a left sock and one opinion about cheese. Leave it for three weeks, and never look it in the eye, as it remembers faces and holds a grudge for years.
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 156,1 16x40 left fill, Gothic 14 bold, DB: 12
+  text 172,1 10x40 left fill, Gothic 14 bold, F5: 3
+  text 182,1 16x40 left fill, Gothic 14 bold, CC: 45
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 94x18 right ellipsis, Gothic 14, EA: Potions
+  line 4,22 151,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  fill 90,18 16x9 C0 corners 0/0
+  shape 98,18 94,26 102,26 EA
+  fill 90,204 16x9 C0 corners 0/0
+  shape 98,212 94,204 102,204 EA
+buzz once, 60 ms
+[at the end]
+  text 6,-374 184x62 left wrap, Gothic 28 bold, FF: How do you|brew a grudge?
+  line 4,-311 190,-311 D5
+  text 6,-309 184x510 left wrap, Gothic 28, EE: First you catch the cauldron. Then you ask it nicely, and stir clockwise until the frog stops singing. Add nettles, a left sock and one opinion about cheese. Leave it for three weeks, and never look it in the eye, as it remembers faces and holds a grudge for years.
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 156,1 16x40 left fill, Gothic 14 bold, DB: 12
+  text 172,1 10x40 left fill, Gothic 14 bold, F5: 3
+  text 182,1 16x40 left fill, Gothic 14 bold, CC: 45
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:31
+  text 56,1 94x18 right ellipsis, Gothic 14, EA: Potions
+  line 4,22 151,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  fill 90,18 16x9 C0 corners 0/0
+  shape 98,18 94,26 102,26 EA
+keeps 104: 1767263467
+keeps 105: 0
+keeps 106: 1767263400
+keeps 108: no
+keeps 109: 64 bytes
+
+======== keeping_the_card
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+keeps 100: 15
+keeps 102: 2
+keeps 101: 16
+ticks every minute
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+[remote after a glance]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 CC
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  line 4,206 195,206 D5
+  shape 3,216 11,212 11,220 EA
+  text 13,206 37x18 left ellipsis, Gothic 14, F8: Hard
+  shape 61,216 53,212 53,220 EA
+  text 63,206 37x18 left ellipsis, Gothic 14, DB: Easy
+  shape 107,212 103,220 111,220 EA
+  text 113,206 37x18 left ellipsis, Gothic 14, CC: Good
+  shape 157,220 153,212 161,212 EA
+  text 163,206 37x18 left ellipsis, Gothic 14, F5: Again
+> hold the screen
+buzz once, 60 ms
+to the phone: 0=17
+buzz once, 60 ms
+[card kept, or not]
+  text 6,24 184x100 left wrap, Bitham 30 black, FF: Best knot for a snake?
+  line 4,125 190,125 D5
+  text 6,127 184x36 left wrap, Bitham 30 black, EE: None
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 138x18 right ellipsis, Gothic 14, EA: Knots
+  line 4,22 195,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  line 4,208 195,208 D5
+  text 50,209 22x18 left fill, Gothic 14, EA: Hold
+  line 73,219 79,219 EA
+  line 79,219 76,216 EA
+  line 79,219 76,222 EA
+  text 83,209 57x18 left fill, Gothic 14, EA: toggle card 
+  text 138,209 14x18 left fill, Gothic 14 bold, CC: on
+  fill 20,100 160x28 D5 corners 6/15
+  text 24,102 152x28 center ellipsis, Gothic 18 bold, FF: Card stays on
+> hold the screen
+buzz once, 60 ms
+to the phone: 0=18
+buzz once, 60 ms
+[card kept, or not]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 CC
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,119 92x24 left fill, Leco 20, FF: 0
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  line 4,206 195,206 D5
+  shape 3,216 11,212 11,220 EA
+  text 13,206 37x18 left ellipsis, Gothic 14, F8: Hard
+  shape 61,216 53,212 53,220 EA
+  text 63,206 37x18 left ellipsis, Gothic 14, DB: Easy
+  shape 107,212 103,220 111,220 EA
+  text 113,206 37x18 left ellipsis, Gothic 14, CC: Good
+  shape 157,220 153,212 161,212 EA
+  text 163,206 37x18 left ellipsis, Gothic 14, F5: Again
+  fill 20,100 160x28 D5 corners 6/15
+  text 24,102 152x28 center ellipsis, Gothic 18 bold, FF: Card stays off
+keeps 100: 15
+keeps 102: 2
+keeps 101: 24
+ticks every minute
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+> hold the screen
+to the phone: 0=17
+buzz once, 60 ms
+[put away, though the setting says always]
+  text 6,24 184x100 left wrap, Bitham 30 black, FF: Best knot for a snake?
+  line 4,125 190,125 D5
+  text 6,127 184x36 left wrap, Bitham 30 black, EE: None
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 138x18 right ellipsis, Gothic 14, EA: Knots
+  line 4,22 195,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  line 4,208 195,208 D5
+  text 50,209 22x18 left fill, Gothic 14, EA: Hold
+  line 73,219 79,219 EA
+  line 79,219 76,216 EA
+  line 79,219 76,222 EA
+  text 83,209 57x18 left fill, Gothic 14, EA: toggle card 
+  text 138,209 14x18 left fill, Gothic 14 bold, CC: on
+> tap 100,120
+to the phone: 0=6
+buzz once, 60 ms
+[a tap brings it back]
+  text 6,24 184x100 left wrap, Bitham 30 black, FF: Best knot for a snake?
+  line 4,125 190,125 D5
+  text 6,127 184x36 left wrap, Bitham 30 black, EE: None
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 138x18 right ellipsis, Gothic 14, EA: Knots
+  line 4,22 195,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  line 4,208 195,208 D5
+  text 50,209 22x18 left fill, Gothic 14, EA: Hold
+  line 73,219 79,219 EA
+  line 79,219 76,216 EA
+  line 79,219 76,222 EA
+  text 83,209 57x18 left fill, Gothic 14, EA: toggle card 
+  text 138,209 14x18 left fill, Gothic 14 bold, CC: on
+keeps 104: 1767263419
+keeps 105: 0
+keeps 106: 1767263400
+keeps 108: yes
+keeps 109: 64 bytes
+
+======== pictures
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+keeps 100: 15
+keeps 102: 2
+keeps 101: 8
+ticks every minute
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+[a card in other letters]
+  picture 6,26 17x3 FF
+    FF0080
+    811800
+    F00F80
+  line 4,32 23,32 D5
+  picture 6,36 17x2 EE
+    AA5500
+    010280
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 138x18 right ellipsis, Gothic 14, EA: Teapots
+  line 4,22 195,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+keeps 100: 15
+keeps 102: 2
+keeps 101: 0
+ticks every minute
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+> tap 60,100
+to the phone: 0=6
+buzz once, 60 ms
+[... as a glance]
+  fill 0,0 200x228 C0 corners 0/0
+  picture 6,26 17x3 FF
+    FF0080
+    811800
+    F00F80
+  line 4,32 23,32 D5
+  picture 6,36 17x2 EE
+    AA5500
+    000000
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,208 200x20 C0 corners 0/0
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 138x18 right ellipsis, Gothic 14, EA: Teapots
+  line 4,22 195,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  line 4,208 195,208 D5
+  text 76,209 17x18 left fill, Gothic 14, EA: Tap
+  line 94,219 100,219 EA
+  line 100,219 97,216 EA
+  line 100,219 97,222 EA
+  text 104,209 22x18 left fill, Gothic 14, EA: back
+keeps 104: 1767263400
+keeps 105: 0
+keeps 106: 1767263400
+keeps 108: no
+keeps 109: 64 bytes
+
+======== time_to_go
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+keeps 100: 15
+keeps 102: 2
+keeps 101: 8
+ticks every minute
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+keeps 109: 64 bytes
+[minutes to go]
+  text 6,24 184x98 left wrap, Bitham 42 bold, FF: Is it a teapot?
+  line 4,123 190,123 D5
+  text 6,125 184x48 left wrap, Bitham 42 light, EE: Yes
+  fill 0,0 200x23 C0 corners 0/0
+  fill 0,206 200x22 C0 corners 0/0
+  text 162,1 10x40 left fill, Gothic 14 bold, DB: 9
+  text 172,1 10x40 left fill, Gothic 14 bold, F5: 3
+  text 182,1 16x40 left fill, Gothic 14 bold, CC: 45
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:36
+  text 56,1 100x18 right ellipsis, Gothic 14, EA: Teapots
+  line 4,22 157,22 D5
+  line 4,22 195,22 D5
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  line 4,208 195,208 D5
+  text 6,209 76x18 left fill, Gothic 14 bold, FF: 17 min to go
+keeps 100: 15
+keeps 102: 2
+keeps 101: 0
+ticks every minute
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+[... on the remote]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:36
+  circle 192,8 radius 4 CC
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,56 16x40 left fill, Leco 20, DB: 9
+  text 28,56 16x40 left fill, Leco 20, F5: 3
+  text 50,56 28x40 left fill, Leco 20, CC: 45
+  text 7,80 92x16 left fill, Gothic 14, EA: cards left
+  text 6,119 92x24 left fill, Leco 20, FF: 6
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  text 6,161 92x24 left fill, Leco 20, FF: 17
+  text 7,181 92x16 left fill, Gothic 14, EA: min to go
+  line 4,206 195,206 D5
+  shape 3,216 11,212 11,220 EA
+  text 13,206 37x18 left ellipsis, Gothic 14, F8: Hard
+  shape 61,216 53,212 53,220 EA
+  text 63,206 37x18 left ellipsis, Gothic 14, DB: Easy
+  shape 107,212 103,220 111,220 EA
+  text 113,206 37x18 left ellipsis, Gothic 14, CC: Good
+  shape 157,220 153,212 161,212 EA
+  text 163,206 37x18 left ellipsis, Gothic 14, F5: Again
+[another deck]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:36
+  circle 192,8 radius 4 CC
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 146,12 17x18 left fill, Gothic 14, EA: Tap
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Easy
+  text 82,90 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,117 108x22 right ellipsis, Gothic 18, EA: hold Hard
+  text 82,142 108x32 right fill, Gothic 24 bold, EA: Undo
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Voice
+  fill 196,46 4x26 CC corners 2/9
+  fill 196,101 4x26 F5 corners 2/9
+  line 196,159 197,159 FF
+  line 198,160 198,169 FF
+  line 195,160 195,174 FF
+  line 195,174 193,172 FF
+  line 195,174 197,172 FF
+  text 6,56 40x40 left fill, Leco 20, DB: 100
+  text 52,56 16x40 left fill, Leco 20, F5: 0
+  text 74,56 16x40 left fill, Leco 20, CC: 0
+  text 7,80 92x16 left fill, Gothic 14, EA: cards left
+  text 6,119 92x24 left fill, Leco 20, FF: 6
+  text 7,139 92x16 left fill, Gothic 14, EA: min spent
+  text 6,161 92x24 left fill, Leco 20, FF: 29
+  text 7,181 92x16 left fill, Gothic 14, EA: min to go
+  line 4,206 195,206 D5
+  shape 3,216 11,212 11,220 EA
+  text 13,206 37x18 left ellipsis, Gothic 14, F8: Hard
+  shape 61,216 53,212 53,220 EA
+  text 63,206 37x18 left ellipsis, Gothic 14, DB: Easy
+  shape 107,212 103,220 111,220 EA
+  text 113,206 37x18 left ellipsis, Gothic 14, CC: Good
+  shape 157,220 153,212 161,212 EA
+  text 163,206 37x18 left ellipsis, Gothic 14, F5: Again
+keeps 104: 1767263777
+keeps 105: 0
+keeps 106: 1767263400
+keeps 108: no
+keeps 109: 64 bytes
+
+======== quick_presses
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+keeps 100: 15
+keeps 102: 2
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+Again must not be replaced by the press after it
+> press Up
+to the phone: 0=0
+> press Select
+> press Up
+light back to the system
+light back to the system
+light back to the system
+buzz once, 60 ms
+to the phone: 0=1
+buzz once, 60 ms
+to the phone: 0=0
+buzz once, 60 ms
+light back to the system
+light back to the system
+light back to the system
+Undo right after a grade undoes that grade
+> press Up
+to the phone: 0=0
+> press Up
+> press Down
+light back to the system
+light back to the system
+light back to the system
+buzz once, 60 ms
+to the phone: 0=0
+buzz once, 60 ms
+to the phone: 0=2
+buzz once, 60 ms
+light back to the system
+light back to the system
+light back to the system
+Back right after a grade keeps the grade, and asks for the decks once
+> press Up
+to the phone: 0=0
+> press Up
+> press Back
+> press Back
+light back to the system
+light back to the system
+buzz once, 60 ms
+to the phone: 0=0
+buzz once, 60 ms
+to the phone: 0=16
+light back to the system
+light back to the system
+A full queue refuses the newest
+> press Up
+to the phone: 0=0
+> press Up
+> press Up
+> press Up
+> press Up
+> press Up
+buzz twice, 60 ms
+> press Up
+buzz twice, 60 ms
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+buzz once, 60 ms
+to the phone: 0=0
+buzz once, 60 ms
+to the phone: 0=0
+buzz once, 60 ms
+to the phone: 0=0
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+buzz once, 60 ms
+to the phone: 0=0
+buzz once, 60 ms
+keeps 104: 1767263408
+keeps 105: 5
+keeps 106: 1767263400
+keeps 108: no
+keeps 109: 64 bytes
+
+======== counting_cards
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+keeps 100: 15
+keeps 102: 2
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+keeps 0: "Show answer"
+keeps 1: "Good"
+keeps 2: "Bury card"
+keeps 5: "Undo"
+> press Up
+to the phone: 0=0
+buzz once, 60 ms
+light back to the system
+light back to the system
+> press Select
+to the phone: 0=1
+buzz once, 60 ms
+light back to the system
+light back to the system
+> press Up
+to the phone: 0=0
+buzz once, 60 ms
+light back to the system
+light back to the system
+> press Down
+to the phone: 0=2
+buzz once, 60 ms
+light back to the system
+light back to the system
+> press Select
+to the phone: 0=1
+buzz once, 60 ms
+light back to the system
+light back to the system
+> press Select
+to the phone: 0=1
+buzz once, 60 ms
+light back to the system
+light back to the system
+> press Select
+to the phone: 0=1
+buzz once, 60 ms
+light back to the system
+light back to the system
+> press Select
+to the phone: 0=1
+buzz once, 60 ms
+light back to the system
+light back to the system
+> hold Down
+to the phone: 0=5
+buzz once, 60 ms
+light back to the system
+light back to the system
+keeps 104: 1767263409
+keeps 105: 2
+keeps 106: 1767263400
+keeps 108: no
+keeps 109: 64 bytes
+
+======== late_presses
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+keeps 100: 15
+keeps 102: 2
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+A press that waited for seconds is dropped
+> press Up
+to the phone: 0=0
+> press Up
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+buzz once, 60 ms
+buzz twice, 60 ms
+... with the presses behind it, however new
+> press Up
+to the phone: 0=0
+> press Up
+light back to the system
+light back to the system
+light back to the system
+light back to the system
+> press Select
+light back to the system
+buzz once, 60 ms
+buzz twice, 60 ms
+light back to the system
+After a failure nothing waiting is sent
+> press Up
+to the phone: 0=0
+> press Select
+> press Up
+light back to the system
+light back to the system
+light back to the system
+buzz twice, 60 ms
+light back to the system
+light back to the system
+light back to the system
+keeps 104: 1767263416
+keeps 105: 1
+keeps 106: 1767263400
+keeps 108: no
+keeps 109: 64 bytes
+
+======== deck_goes_with_its_name
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+keeps 100: 15
+keeps 102: 2
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+to the phone: 0=16
+> press Select
+to the phone: 29=4 30="Potions"
+light back to the system
+[back on the list]
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 122x18 right ellipsis, Gothic 14, EA: Choose a deck
+  line 4,22 179,22 D5
+  fill 183,9 2x3 FF corners 0/0
+  line 185,9 185,11 FF
+  line 186,8 186,12 FF
+  line 187,7 187,13 FF
+  line 188,6 188,14 FF
+  line 190,9 190,11 FF
+  line 192,7 192,13 FF
+  line 4,22 195,22 D5
+  line width 2
+  line 8,35 12,39 FF
+  line 12,39 8,43 FF
+  line width 1
+  text 176,27 18x30 right fill, Gothic 18, EA: 42
+  text 18,22 152x30 left ellipsis, Gothic 24 bold, FF: Dinosaurs
+  fill 2,55 196x28 C6 corners 4/15
+  text 183,57 11x30 right fill, Gothic 18, FF: 9
+  text 18,52 159x30 left ellipsis, Gothic 24 bold, FF: Potions
+  line width 2
+  line 8,95 12,99 D5
+  line 12,99 8,103 D5
+  line width 1
+  text 169,87 25x30 right fill, Gothic 18, D5: 120
+  text 18,82 145x30 left ellipsis, Gothic 24 bold, D5: Teapots
+  text 162,117 32x30 right fill, Gothic 18, EA: 1234
+  text 18,112 138x30 left ellipsis, Gothic 24 bold, FF: Cheeses of the world and their many smells
+  text 183,147 11x30 right fill, Gothic 18, EA: 0
+  text 18,142 159x30 left ellipsis, Gothic 24 bold, FF: Knots
+  fill 23,201 154x22 E0 corners 11/15
+  text 31,202 138x22 center ellipsis, Gothic 14 bold, FF: Couldn't open that deck
+> press Select
+to the phone: 29=4 30="Potions"
+light back to the system
+buzz twice, 60 ms
+[no answer: back on the list]
+  text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
+  text 56,1 122x18 right ellipsis, Gothic 14, EA: Choose a deck
+  line 4,22 179,22 D5
+  fill 183,9 2x3 FF corners 0/0
+  line 185,9 185,11 FF
+  line 186,8 186,12 FF
+  line 187,7 187,13 FF
+  line 188,6 188,14 FF
+  line 190,9 190,11 FF
+  line 192,7 192,13 FF
+  line 4,22 195,22 D5
+  line width 2
+  line 8,35 12,39 FF
+  line 12,39 8,43 FF
+  line width 1
+  text 176,27 18x30 right fill, Gothic 18, EA: 42
+  text 18,22 152x30 left ellipsis, Gothic 24 bold, FF: Dinosaurs
+  fill 2,55 196x28 C6 corners 4/15
+  text 183,57 11x30 right fill, Gothic 18, FF: 9
+  text 18,52 159x30 left ellipsis, Gothic 24 bold, FF: Potions
+  line width 2
+  line 8,95 12,99 D5
+  line 12,99 8,103 D5
+  line width 1
+  text 169,87 25x30 right fill, Gothic 18, D5: 120
+  text 18,82 145x30 left ellipsis, Gothic 24 bold, D5: Teapots
+  text 162,117 32x30 right fill, Gothic 18, EA: 1234
+  text 18,112 138x30 left ellipsis, Gothic 24 bold, FF: Cheeses of the world and their many smells
+  text 183,147 11x30 right fill, Gothic 18, EA: 0
+  text 18,142 159x30 left ellipsis, Gothic 24 bold, FF: Knots
+  fill 23,201 154x22 E0 corners 11/15
+  text 31,202 138x22 center ellipsis, Gothic 14 bold, FF: Couldn't open that deck
+keeps 104: 1767263400
+keeps 105: 0
+keeps 106: 1767263400
+keeps 108: no
+keeps 109: 64 bytes
+
+======== card_stays_on
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+keeps 100: 15
+keeps 102: 2
+keeps 101: 16
+ticks every minute
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+buzz once, 60 ms
+to the phone: 0=17
+buzz once, 60 ms
+told once; told again when the phone app greets anew
+keeps 100: 15
+keeps 102: 2
+to the phone: 0=17
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+keeps 104: 1767263412
+keeps 105: 0
+keeps 106: 1767263400
+keeps 108: yes
+keeps 109: 64 bytes
+
+======== touches
+room for messages: 2300 in, 128 out
+ticks every minute
+to the phone: 1=184180
+keeps 100: 15
+keeps 102: 2
+keeps 103: 1
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+> tap 100,120
+to the phone: 0=6
+buzz once, 60 ms
+double tap
+> tap 100,120
+> tap 100,120
+to the phone: 0=12
+buzz once, 60 ms
+keeps 12: ""
+> tap 100,120
+to the phone: 0=6
+buzz once, 60 ms
+the speaker
+> tap 190,10
+to the phone: 0=19
+> swipe 50,100 to 150,100
+to the phone: 0=8
+buzz once, 60 ms
+> swipe 100,150 to 100,50
+to the phone: 0=9
+buzz once, 60 ms
+> swipe 100,50 to 100,150
+to the phone: 0=10
+buzz once, 60 ms
+too short for a swipe
+> swipe 100,100 to 120,100
+hold and slide
+buzz once, 60 ms
+to the phone: 0=14
+to the phone: 0=14
+to the phone: 0=14
+keeps 100: 15
+keeps 102: 2
+keeps 101: 1
+ticks every minute
+keeps 103: 2
+keeps 0: "Good"
+keeps 1: "Again"
+keeps 2: "Undo"
+keeps 3: "Easy"
+keeps 4: "Hard"
+keeps 5: "Voice"
+keeps 6: "Show card"
+keeps 7: "Hard"
+keeps 8: "Easy"
+keeps 9: "Good"
+keeps 10: "Again"
+keeps 11: ""
+keeps 12: "Undo"
+> swipe 100,150 to 100,50
+to the phone: 0=14
+keeps 11: "Good"
+listens for flicks
+> flick
+light on for a while
+to the phone: 0=11
+buzz once, 60 ms
+keeps 11: ""
+no longer listens for flicks
+> flick
+keeps 104: 1767263412
+keeps 105: 2
+keeps 106: 1767263400
+keeps 108: no
+keeps 109: 64 bytes
+
+======== kept_settings
+keeps 0: "Easy"
+keeps 1: "Good"
+keeps 2: "Again"
+keeps 3: "Bury card"
+keeps 4: ""
+keeps 5: "Undo"
+keeps 6: ""
+keeps 7: ""
+keeps 8: ""
+keeps 9: ""
+keeps 10: ""
+keeps 11: ""
+keeps 12: "Show card"
+keeps 100: 1
+keeps 101: 18
+keeps 102: 0
+keeps 103: 2
+keeps 104: 1767263340
+keeps 105: 17
+keeps 106: 1767262740
+keeps 107: 1
+keeps 108: yes
+keeps 109: 64 bytes
+room for messages: 2300 in, 128 out
+ticks every second
+to the phone: 1=184180
+[labels and settings as kept]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 EA
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 131,12 32x18 left fill, Gothic 14, EA: 2 taps
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  text 82,35 108x32 right fill, Gothic 24 bold, DB: Easy
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Bury card
+  text 82,90 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,142 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Undo
+  fill 196,46 4x26 DB corners 2/9
+  fill 196,101 4x26 CC corners 2/9
+  fill 196,153 4x26 F5 corners 2/9
+  text 6,119 92x24 left fill, Leco 20, FF: 10:00
+  text 7,139 92x16 left fill, Gothic 14, EA: spent
+  fill 32,201 136x22 D5 corners 11/15
+  text 40,202 120x22 center ellipsis, Gothic 14 bold, FF: Waiting for phone...
+> press Up
+to the phone: 0=0
+light back to the system
+buzz once, 15 ms
+[cards and time carry on]
+  fill 0,0 200x228 C0 corners 0/0
+  text 4,-8 176x52 left fill, Leco 42, FF: 10:30
+  circle 192,8 radius 4 CC
+  fill 170,7 2x3 FF corners 0/0
+  line 172,7 172,9 FF
+  line 173,6 173,10 FF
+  line 174,5 174,11 FF
+  line 175,4 175,12 FF
+  line 177,7 177,9 FF
+  line 179,5 179,11 FF
+  text 131,12 32x18 left fill, Gothic 14, EA: 2 taps
+  line 164,22 170,22 EA
+  line 170,22 167,19 EA
+  line 170,22 167,25 EA
+  text 174,12 22x18 left fill, Gothic 14, EA: card
+  fill 146,38 48x28 DB corners 4/15
+  text 82,35 108x32 right fill, Gothic 24 bold, C0: Easy
+  text 82,62 108x22 right ellipsis, Gothic 18, EA: hold Bury card
+  text 82,90 108x32 right fill, Gothic 24 bold, CC: Good
+  text 82,142 108x32 right fill, Gothic 24 bold, F5: Again
+  text 82,169 108x22 right ellipsis, Gothic 18, EA: hold Undo
+  fill 196,46 4x26 FF corners 2/9
+  fill 196,101 4x26 CC corners 2/9
+  fill 196,153 4x26 F5 corners 2/9
+  text 6,119 92x24 left fill, Leco 20, FF: 10:00
+  text 7,139 92x16 left fill, Gothic 14, EA: spent
+  line 4,206 195,206 D5
+  shape 3,216 11,212 11,220 EA
+  text 13,206 37x18 left ellipsis, Gothic 14, FF: -
+  shape 61,216 53,212 53,220 EA
+  text 63,206 37x18 left ellipsis, Gothic 14, FF: -
+  shape 107,212 103,220 111,220 EA
+  text 113,206 37x18 left ellipsis, Gothic 14, FF: Scroll
+  shape 157,220 153,212 161,212 EA
+  text 163,206 37x18 left ellipsis, Gothic 14, FF: Scroll
+keeps 104: 1767263400
+keeps 105: 17
+keeps 106: 1767262800
+keeps 108: yes
+keeps 109: 64 bytes

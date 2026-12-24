@@ -1,0 +1,71 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F English
+   42   390   997 x 49   #FF44474F Tap a voice to use it, or the speaker to hear it.
+   42   481   997 x 178  tap [x]
+  189   517   682 x 57   #FF141B2C Automatic
+  189   574   682 x 49   #FF141B2C The app picks one
+  871   507   126 x 126  tap Hear Automatic
+   42   659   997 x 133  #FF445E91 United Kingdom
+   42   792   997 x 178  tap [ ]
+  189   828   682 x 57   #FF1B1B1F Voice 1
+  189   885   682 x 49   #FF44474F Works offline
+  871   818   126 x 126  tap Hear Voice 1
+   42   970   997 x 133  #FF445E91 United States
+   42  1103   997 x 178  tap [ ]
+  189  1139   682 x 57   #FF1B1B1F Voice 1
+  189  1196   682 x 49   #FF44474F Works offline
+  871  1129   126 x 126  tap Hear Voice 1
+   42  1286   997 x 178  tap [ ]
+  189  1322   682 x 57   #FF1B1B1F Voice 2
+  189  1379   682 x 49   #FF44474F Needs the internet
+  871  1312   126 x 126  tap Hear Voice 2
+   42  1506   997 x 126  #FF141B2C tap Download voices
+
+> tap Back
+  closes the screen
+
+> tap Automatic
+
+> tap Hear Automatic
+
+> tap Voice 1
+  setting mapping/voice_en: null -> en-gb-x-gba-local
+
+> tap Hear Voice 1
+
+> tap Voice 1
+  setting mapping/voice_en: null -> en-us-x-sfg-local
+
+> tap Hear Voice 1
+
+> tap Voice 2
+  setting mapping/voice_en: null -> en-us-x-tpf-network
+
+> tap Hear Voice 2
+
+> tap Download voices
+  opens android.speech.tts.engine.INSTALL_TTS_DATA 
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 145  #FFE3E2E6 English
+   32   297   576 x 117  #FFC4C6D0 Tap a voice to use it, or the speaker to hear it.
+   32   446   576 x 213  tap [ ]
+  144   466   336 x 62   #FFE3E2E6 Automatic
+  144   528   336 x 111  #FFC4C6D0 The app picks one
+  480   504    96 x 96   tap Hear Automatic
+   32   659   576 x 123  #FFADC6FF United Kingdom
+   32   782   576 x 161  tap [ ]
+  144   802   336 x 62   #FFE3E2E6 Voice 1
+  144   864   336 x 59   #FFC4C6D0 Works offline
+  480   814    96 x 96   tap Hear Voice 1
+   32   943   576 x 123  #FFADC6FF United States
+   32  1066   576 x 161  tap [ ]
+  144  1086   336 x 62   #FFE3E2E6 Voice 1
+  144  1148   336 x 59   #FFC4C6D0 Works offline
+  480  1098    96 x 96   tap Hear Voice 1
+   32  1231   576 x 213  tap [x]
+  144  1251   336 x 62   #FFDBE2F9 Voice 2
+  144  1313   336 x 111  #FFDBE2F9 Needs the internet
+  480  1289    96 x 96   tap Hear Voice 2
+   32  1476   576 x 96   #FFDBE2F9 tap Download voices

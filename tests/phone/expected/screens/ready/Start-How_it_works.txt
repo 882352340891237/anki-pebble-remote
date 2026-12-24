@@ -1,0 +1,29 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F How it works
+   42   358   997 x 70   #FF445E91 Why a phone app
+   42   428   997 x 271  #FF1B1B1F A Pebble can't act as a Bluetooth keyboard or game controller. The watch sends each press through the Pebble app to this app, which turns it into an action, such as Good, and tells the watch whether it worked.
+   42   762   997 x 70   #FF445E91 Way 1: Accessibility
+   42   832   997 x 369  #FF1B1B1F This app presses AnkiDroid's own buttons, as a finger would. AnkiDroid stays open and keeps up, like a traditional Anki remote: the screen flips, and Undo, flags and menus work. Buttons are found by their ids first, then by AnkiDroid's words in the phone's language, then in English.
+   42  1264   997 x 70   #FF445E91 Way 2: AnkiDroid's API
+   42  1334   997 x 369  #FF1B1B1F This app asks AnkiDroid for the next card and sends the grade back, with no AnkiDroid screen. Used with the screen off, with the phone in use for something else, and when Accessibility is off. The API has no undo, so each grade is held back until the next card shows, and Undo drops it.
+   42  1766   997 x 70   #FF445E91 Reading aloud
+   42  1836   997 x 320  #FF1B1B1F The card's text comes from the API. Each part gets a language, from the deck's name, word lists, spelling and alphabet, and goes to the phone's speech engine in that language. The same text goes to the watch; letters its fonts lack are drawn here and sent as a picture.
+   42  2219   997 x 70   #FF445E91 Android Auto
+   42  2289   997 x 173  #FF1B1B1F The car sees this app as a music app. The card is drawn as the song's cover, and the reading plays as its sound.
+
+> tap Back
+  closes the screen
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 145  #FFE3E2E6 How it works
+   32   273   576 x 75   #FFADC6FF Why a phone app
+   32   348   576 x 596  #FFE3E2E6 A Pebble can't act as a Bluetooth keyboard or game controller. The watch sends each press through the Pebble app to this app, which turns it into an action, such as Good, and tells the watch whether it worked.
+   32   992   576 x 75   #FFADC6FF Way 1: Accessibility
+   32  1067   576 x 776  #FFE3E2E6 This app presses AnkiDroid's own buttons, as a finger would. AnkiDroid stays open and keeps up, like a traditional Anki remote: the screen flips, and Undo, flags and menus work. Buttons are found by their ids first, then by AnkiDroid's words in the phone's language, then in English.
+   32  1891   576 x 75   #FFADC6FF Way 2: AnkiDroid's API
+   32  1966   576 x 776  #FFE3E2E6 This app asks AnkiDroid for the next card and sends the grade back, with no AnkiDroid screen. Used with the screen off, with the phone in use for something else, and when Accessibility is off. The API has no undo, so each grade is held back until the next card shows, and Undo drops it.
+   32  2790   576 x 75   #FFADC6FF Reading aloud
+   32  2865   576 x 776  #FFE3E2E6 The card's text comes from the API. Each part gets a language, from the deck's name, word lists, spelling and alphabet, and goes to the phone's speech engine in that language. The same text goes to the watch; letters its fonts lack are drawn here and sent as a picture.
+   32  3689   576 x 75   #FFADC6FF Android Auto
+   32  3764   576 x 356  #FFE3E2E6 The car sees this app as a music app. The card is drawn as the song's cover, and the reading plays as its sound.

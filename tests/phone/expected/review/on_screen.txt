@@ -1,0 +1,123 @@
+> AnkiDroid opens
+
+> a review starts
+  voice: en-US: Where does a teapot sleep?
+  watch: START_APP
+
+> the remote opens
+  answer: none
+  watch: STATUS=0 VIBES=14 VIBE_LEVEL=1 DISPLAY=48 SCROLL=1 REVIEW_OPEN=1 labels=Good, Again, Undo, Easy, Hard, Voice, Show card, Hard, Easy, Good, Again, -, Undo
+  watch counts: COUNTS=4,0,0
+
+> hello
+  answer: ACK
+  watch: STATUS=0 VIBES=14 VIBE_LEVEL=1 DISPLAY=48 SCROLL=1 REVIEW_OPEN=1 labels=Good, Again, Undo, Easy, Hard, Voice, Show card, Hard, Easy, Good, Again, -, Undo
+
+> Good shows the answer
+  answer: ACK
+  voice: en-US: In a cosy
+
+> Good
+  AnkiDroid: card 1 Good (watch)
+  answer: ACK
+  voice: en-US: Good.
+  voice: (200 ms pause)
+  voice: en-US: How many lids has a teapot?
+  watch counts: COUNTS=3,0,0
+
+> glance
+  answer: ACK
+  watch card: CARD_TAG=Teapots · question CARD_Q=How many lids has a teapot? [picture] CARD_A=
+
+> Again shows the answer
+  answer: ACK
+  voice: en-US: One
+  voice: (150 ms pause)
+  voice: en-US: two if it is posh
+
+> Again
+  AnkiDroid: card 2 Again (watch)
+  answer: ACK
+  voice: en-US: Again.
+  voice: (200 ms pause)
+  voice: en-US: Is it short and stout?
+  watch counts: COUNTS=2,1,0
+
+> Undo
+  AnkiDroid: undone, back to card 2
+  answer: ACK
+  voice: en-US: Undone.
+  voice: (200 ms pause)
+  voice: en-US: How many lids has a teapot?
+  watch counts: COUNTS=3,0,0
+
+> scroll
+  answer: ACK
+
+> the card stays on
+  answer: ACK
+  watch card: CARD_TAG=Teapots CARD_Q=How many lids has a teapot? [picture] CARD_A=
+
+> Hard shows the answer
+  answer: ACK
+  voice: en-US: One
+  voice: (150 ms pause)
+  voice: en-US: two if it is posh
+  watch card: CARD_TAG=Teapots CARD_Q=How many lids has a teapot? [picture] CARD_A=One (two if it is posh)
+
+> Hard
+  AnkiDroid: card 2 Hard (watch)
+  answer: ACK
+  voice: en-US: Hard.
+  voice: (200 ms pause)
+  voice: en-US: Is it short and stout?
+  watch card: CARD_TAG=Teapots CARD_Q=Is it short and stout? CARD_A=
+  watch counts: COUNTS=2,0,0
+
+> the card stays off
+  answer: ACK
+
+> voice off
+  answer: ACK
+  watch: DISPLAY=560
+
+> Easy, quietly
+  answer: ACK
+
+> voice on
+  answer: ACK
+  watch: DISPLAY=48
+
+> Again with a finger
+  AnkiDroid: card 3 Again (finger)
+  voice: en-US: Which end do you pour from?
+  watch counts: COUNTS=1,1,0
+
+> Undo with nothing left
+  AnkiDroid: undone, back to card 3
+  AnkiDroid: undone, back to card 2
+  AnkiDroid: undone, back to card 1
+  answer: ACK
+  answer: ACK
+  answer: ACK
+  answer: ACK
+  voice: en-US: Undone.
+  voice: (200 ms pause)
+  voice: en-US: Is it short and stout?
+  voice: en-US: Undone.
+  voice: (200 ms pause)
+  voice: en-US: How many lids has a teapot?
+  voice: en-US: Undone.
+  voice: (200 ms pause)
+  voice: en-US: Where does a teapot sleep?
+  watch counts: COUNTS=4,0,0
+
+> AnkiDroid's deck list
+  watch review: REVIEW_OPEN=0
+
+> Good without a review
+  answer: NACK
+  watch: STATUS=5
+
+> Back on the watch
+  answer: none

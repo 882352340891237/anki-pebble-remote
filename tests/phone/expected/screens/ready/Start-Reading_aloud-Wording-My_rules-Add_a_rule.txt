@@ -1,0 +1,78 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F New rule
+   42   358   997 x 70   #FF445E91 On the card
+   42   428   997 x 127  #FF1B1B1F field "(rare)"
+   42   587   997 x 49   #FF44474F Use * for any text: (*) is anything in brackets.
+   42   699   997 x 70   #FF445E91 What to do
+   42   769   997 x 201  tap [x]
+  189   795   808 x 57   #FF141B2C Say something with the question
+  189   852   808 x 92   #FF141B2C In the answer the sign is left out, but not the text that * stands for.
+   42   975   997 x 158  tap [ ]
+  189  1001   808 x 57   #FF1B1B1F Give a hint with the question
+  189  1058   808 x 49   #FF44474F In the answer all of it is left out.
+   42  1138   997 x 158  tap [ ]
+  189  1164   808 x 57   #FF1B1B1F Say something on both sides
+  189  1221   808 x 49   #FF44474F For short forms
+   42  1301   997 x 158  tap [ ]
+  189  1327   808 x 57   #FF1B1B1F Stress it
+  189  1384   808 x 49   #FF44474F The text that * stands for
+   42  1464   997 x 158  tap [ ]
+  189  1490   808 x 57   #FF1B1B1F Leave it out
+  189  1547   808 x 49   #FF44474F The sign and its text
+   42  1685   997 x 70   #FF445E91 Words to say
+   42  1755   997 x 127  #FF1B1B1F field "not used much"
+   42  1914   997 x 49   #FF44474F A * here puts that text among the words.
+   42  2005   997 x 158  tap [ ]
+   84  2031   734 x 57   #FF1B1B1F Only in language decks
+   84  2088   734 x 49   #FF44474F Decks with a language in their name
+   42  2205   997 x 126  #FFFFFFFF tap Save
+
+> tap Back
+  closes the screen
+
+> tap Say something with the question
+
+> tap Give a hint with the question
+
+> tap Say something on both sides
+
+> tap Stress it
+
+> tap Leave it out
+
+> tap Only in language decks
+  now shows tap [x]
+  no longer shows tap [ ]
+
+> tap Save
+  note: Write what is on the card first.
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 145  #FFE3E2E6 New rule
+   32   273   576 x 75   #FFADC6FF On the card
+   32   348   576 x 113  #FFE3E2E6 field "(rare)"
+   32   485   576 x 117  #FFC4C6D0 Use * for any text: (*) is anything in brackets.
+   32   650   576 x 75   #FFADC6FF What to do
+   32   725   576 x 319  tap [x]
+  144   745   432 x 116  #FFDBE2F9 Say something with the question
+  144   861   432 x 163  #FFDBE2F9 In the answer the sign is left out, but not the text that * stands for.
+   32  1048   576 x 267  tap [ ]
+  144  1068   432 x 116  #FFE3E2E6 Give a hint with the question
+  144  1184   432 x 111  #FFC4C6D0 In the answer all of it is left out.
+   32  1319   576 x 215  tap [ ]
+  144  1339   432 x 116  #FFE3E2E6 Say something on both sides
+  144  1455   432 x 59   #FFC4C6D0 For short forms
+   32  1538   576 x 213  tap [ ]
+  144  1558   432 x 62   #FFE3E2E6 Stress it
+  144  1620   432 x 111  #FFC4C6D0 The text that * stands for
+   32  1755   576 x 161  tap [ ]
+  144  1775   432 x 62   #FFE3E2E6 Leave it out
+  144  1837   432 x 59   #FFC4C6D0 The sign and its text
+   32  1964   576 x 75   #FFADC6FF Words to say
+   32  2039   576 x 113  #FFE3E2E6 field "not used much"
+   32  2176   576 x 117  #FFC4C6D0 A * here puts that text among the words.
+   32  2325   576 x 319  tap [ ]
+   64  2345   376 x 116  #FFE3E2E6 Only in language decks
+   64  2461   376 x 163  #FFC4C6D0 Decks with a language in their name
+   32  2676   576 x 96   #FF102F60 tap Save

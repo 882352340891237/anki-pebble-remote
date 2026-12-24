@@ -1,0 +1,170 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F Wording
+   42   358   997 x 70   #FF445E91 Languages
+   42   428   997 x 158  tap
+   84   454   913 x 57   #FF1B1B1F My language
+   84   511   913 x 49   #FF44474F English
+   42   591   997 x 244  tap [x]
+   84   617   734 x 57   #FF1B1B1F Add "the" and "to"
+   84   674   734 x 135  #FF44474F "window" is read "the window" if the answer is "la ventana", and "walk" is read "to walk" if it's "caminar (v)".
+   42   867   997 x 144  #FF44474F My language is the one your decks explain things in. The language a deck teaches comes from its name, such as "Swedish".
+   42  1074   997 x 70   #FF445E91 Signs and short forms
+   42  1144   997 x 158  tap
+   84  1170   818 x 57   #FF1B1B1F My rules
+   84  1227   818 x 49   #FF44474F What the signs on your own cards mean
+   42  1334   997 x 191  #FF44474F Word kinds and spelling notes, such as (noun) or (no D), need no rule: they are read after the question. A meaning in bold or underlined among others that aren't is always stressed.
+
+> tap Back
+  closes the screen
+
+> tap My language
+  dialog:
+    0    63   955 x 127  #FF1B1B1F My language
+       42  -665   871 x 147  tap [ ]
+      189  -620   682 x 57   #FF1B1B1F Arabic (العربية)
+       42  -513   871 x 147  tap [ ]
+      189  -468   682 x 57   #FF1B1B1F Bosnian (bosanski)
+       42  -361   871 x 147  tap [ ]
+      189  -316   682 x 57   #FF1B1B1F Bulgarian (български)
+       42  -209   871 x 147  tap [ ]
+      189  -164   682 x 57   #FF1B1B1F Catalan (català)
+       42   -57   871 x 147  tap [ ]
+      189   -15   682 x 63   #FF1B1B1F Chinese (中文)
+       42    95   871 x 147  tap [ ]
+      189   140   682 x 57   #FF1B1B1F Croatian (hrvatski)
+       42   247   871 x 147  tap [ ]
+      189   292   682 x 57   #FF1B1B1F Czech (čeština)
+       42   399   871 x 147  tap [ ]
+      189   444   682 x 57   #FF1B1B1F Danish (dansk)
+       42   551   871 x 147  tap [ ]
+      189   596   682 x 57   #FF1B1B1F Dutch (Nederlands)
+       42   703   871 x 147  tap [x]
+      189   748   682 x 57   #FF141B2C English
+       42   855   871 x 147  tap [ ]
+      189   900   682 x 57   #FF1B1B1F Finnish (suomi)
+       42  1007   871 x 147  tap [ ]
+      189  1052   682 x 57   #FF1B1B1F French (français)
+       42  1159   871 x 147  tap [ ]
+      189  1204   682 x 57   #FF1B1B1F German (Deutsch)
+       42  1311   871 x 147  tap [ ]
+      189  1356   682 x 57   #FF1B1B1F Greek (Ελληνικά)
+       42  1463   871 x 147  tap [ ]
+      189  1508   682 x 57   #FF1B1B1F Hebrew (עברית)
+       42  1615   871 x 147  tap [ ]
+      189  1659   682 x 58   #FF1B1B1F Hindi (हिन्दी)
+       42  1767   871 x 147  tap [ ]
+      189  1812   682 x 57   #FF1B1B1F Hungarian (magyar)
+       42  1919   871 x 147  tap [ ]
+      189  1964   682 x 57   #FF1B1B1F Icelandic (íslenska)
+       42  2071   871 x 147  tap [ ]
+      189  2116   682 x 57   #FF1B1B1F Indonesian (Indonesia)
+       42  2223   871 x 147  tap [ ]
+      189  2268   682 x 57   #FF1B1B1F Italian (italiano)
+       42  2375   871 x 147  tap [ ]
+      189  2417   682 x 63   #FF1B1B1F Japanese (日本語)
+       42  2527   871 x 147  tap [ ]
+      189  2569   682 x 63   #FF1B1B1F Korean (한국어)
+       42  2679   871 x 147  tap [ ]
+      189  2724   682 x 57   #FF1B1B1F Latvian (latviešu)
+       42  2831   871 x 147  tap [ ]
+      189  2876   682 x 57   #FF1B1B1F Lithuanian (lietuvių)
+       42  2983   871 x 147  tap [ ]
+      189  3028   682 x 57   #FF1B1B1F Macedonian (македонски)
+       42  3135   871 x 147  tap [ ]
+      189  3180   682 x 57   #FF1B1B1F Malay (Melayu)
+       42  3287   871 x 147  tap [ ]
+      189  3332   682 x 57   #FF1B1B1F Norwegian Bokmål (norsk bokmål)
+       42  3439   871 x 147  tap [ ]
+      189  3484   682 x 57   #FF1B1B1F Persian (فارسی)
+       42  3591   871 x 147  tap [ ]
+      189  3636   682 x 57   #FF1B1B1F Polish (polski)
+       42  3743   871 x 147  tap [ ]
+      189  3788   682 x 57   #FF1B1B1F Portuguese (português)
+       42  3895   871 x 147  tap [ ]
+      189  3940   682 x 57   #FF1B1B1F Romanian (română)
+       42  4047   871 x 147  tap [ ]
+      189  4092   682 x 57   #FF1B1B1F Russian (русский)
+       42  4199   871 x 147  tap [ ]
+      189  4244   682 x 57   #FF1B1B1F Serbian (српски)
+       42  4351   871 x 147  tap [ ]
+      189  4396   682 x 57   #FF1B1B1F Slovak (slovenčina)
+       42  4503   871 x 147  tap [ ]
+      189  4548   682 x 57   #FF1B1B1F Slovenian (slovenščina)
+       42  4655   871 x 147  tap [ ]
+      189  4700   682 x 57   #FF1B1B1F Spanish (español)
+       42  4807   871 x 147  tap [ ]
+      189  4852   682 x 57   #FF1B1B1F Swedish (svenska)
+       42  4959   871 x 147  tap [ ]
+      189  5004   682 x 57   #FF1B1B1F Tagalog (Tagalog)
+       42  5111   871 x 147  tap [ ]
+      189  5155   682 x 58   #FF1B1B1F Thai (ไทย)
+       42  5263   871 x 147  tap [ ]
+      189  5308   682 x 57   #FF1B1B1F Turkish (Türkçe)
+       42  5415   871 x 147  tap [ ]
+      189  5460   682 x 57   #FF1B1B1F Ukrainian (українська)
+       42  5567   871 x 147  tap [ ]
+      189  5612   682 x 57   #FF1B1B1F Urdu (اردو)
+       42  5719   871 x 147  tap [ ]
+      189  5764   682 x 57   #FF1B1B1F Vietnamese (Tiếng Việt)
+      676  1752   237 x 126  #FF445E91 tap Cancel
+  > then Arabic (العربية)
+    setting mapping/home: null -> ar
+    now shows Arabic
+    no longer shows English
+    no longer shows tap [x]
+    no longer shows Add "the" and "to"
+    no longer shows "window" is read "the window" if the answer is "la ventana", and "walk" is read "to walk" if it's "caminar (v)".
+  > then Bosnian (bosanski)
+    setting mapping/home: null -> bs
+    now shows Bosnian
+    no longer shows English
+    no longer shows tap [x]
+    no longer shows Add "the" and "to"
+    no longer shows "window" is read "the window" if the answer is "la ventana", and "walk" is read "to walk" if it's "caminar (v)".
+  > then Bulgarian (български)
+    setting mapping/home: null -> bg
+    now shows Bulgarian
+    no longer shows English
+    no longer shows tap [x]
+    no longer shows Add "the" and "to"
+    no longer shows "window" is read "the window" if the answer is "la ventana", and "walk" is read "to walk" if it's "caminar (v)".
+  > then Catalan (català)
+    setting mapping/home: null -> ca
+    now shows Catalan
+    no longer shows English
+    no longer shows tap [x]
+    no longer shows Add "the" and "to"
+    no longer shows "window" is read "the window" if the answer is "la ventana", and "walk" is read "to walk" if it's "caminar (v)".
+  > then Vietnamese (Tiếng Việt)
+    setting mapping/home: null -> vi
+    now shows Vietnamese
+    no longer shows English
+    no longer shows tap [x]
+    no longer shows Add "the" and "to"
+    no longer shows "window" is read "the window" if the answer is "la ventana", and "walk" is read "to walk" if it's "caminar (v)".
+  > then Cancel
+
+> tap Add "the" and "to"
+  setting mapping/say_the: null -> false
+  now shows tap [ ]
+  no longer shows tap [x]
+
+> tap My rules
+  opens another screen
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 145  #FFE3E2E6 Wording
+   32   273   576 x 75   #FFADC6FF Languages
+   32   348   576 x 161  tap
+   64   368   512 x 62   #FFE3E2E6 My language
+   64   430   512 x 59   #FFC4C6D0 English
+   32   513   576 x 473  tap [x]
+   64   533   376 x 62   #FFE3E2E6 Add "the" and "to"
+   64   595   376 x 371  #FFC4C6D0 "window" is read "the window" if the answer is "la ventana", and "walk" is read "to walk" if it's "caminar (v)".
+   32  1010   576 x 288  #FFC4C6D0 My language is the one your decks explain things in. The language a deck teaches comes from its name, such as "Swedish".
+   32  1346   576 x 75   #FFADC6FF Signs and short forms
+   32  1421   576 x 213  tap
+   64  1441   440 x 62   #FFE3E2E6 My rules
+   64  1503   440 x 111  #FFC4C6D0 What the signs on your own cards mean
+   32  1658   576 x 459  #FFC4C6D0 Word kinds and spelling notes, such as (noun) or (no D), need no rule: they are read after the question. A meaning in bold or underlined among others that aren't is always stressed.

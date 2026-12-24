@@ -1,0 +1,25 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F About and privacy
+   42   358   997 x 70   #FF445E91 Tap mode
+   42   428   997 x 467  #FF1B1B1F Android warns that accessibility apps get "full control", because in general they can read and press anything on screen. This one is limited: Android only shows it AnkiDroid's screen. It looks there for buttons, when the watch sends a press and when the screen changes, to see whether a review is open and which side shows. Of other apps it only sees the name, to notice that AnkiDroid is closed.
+   42   958   997 x 70   #FF445E91 Your cards
+   42  1028   997 x 467  #FF1B1B1F If you allow it, this app gets your cards from AnkiDroid itself, to read them aloud or show them on the watch or in the car. With the screen off it also sends back your grades, only for the decks you switched on.||It has no internet permission. Card text only goes to your watch, through the Pebble app, to the phone's own voice, and to Android Auto if you switch that on.
+   42  1558   997 x 70   #FF445E91 What it keeps
+   42  1628   997 x 222  #FF1B1B1F Your settings, a short log of recent presses, and which language each kind of card is usually in. No cards. Only the Pebble app can send it messages.
+   42  1913   997 x 70   #FF445E91 This app
+   42  1983   997 x 271  #FF1B1B1F Version ...|The code is open source on GitHub (hands-free-review-for-ankidroid).|Icons: Material Symbols by Google, Apache License 2.0.
+
+> tap Back
+  closes the screen
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 230  #FFE3E2E6 About and privacy
+   32   358   576 x 75   #FFADC6FF Tap mode
+   32   433   576 x 1076 #FFE3E2E6 Android warns that accessibility apps get "full control", because in general they can read and press anything on screen. This one is limited: Android only shows it AnkiDroid's screen. It looks there for buttons, when the watch sends a press and when the screen changes, to see whether a review is open and which side shows. Of other apps it only sees the name, to notice that AnkiDroid is closed.
+   32  1557   576 x 75   #FFADC6FF Your cards
+   32  1632   576 x 1076 #FFE3E2E6 If you allow it, this app gets your cards from AnkiDroid itself, to read them aloud or show them on the watch or in the car. With the screen off it also sends back your grades, only for the decks you switched on.||It has no internet permission. Card text only goes to your watch, through the Pebble app, to the phone's own voice, and to Android Auto if you switch that on.
+   32  2756   576 x 75   #FFADC6FF What it keeps
+   32  2831   576 x 476  #FFE3E2E6 Your settings, a short log of recent presses, and which language each kind of card is usually in. No cards. Only the Pebble app can send it messages.
+   32  3355   576 x 75   #FFADC6FF This app
+   32  3430   576 x 484  #FFE3E2E6 Version ...|The code is open source on GitHub (hands-free-review-for-ankidroid).|Icons: Material Symbols by Google, Apache License 2.0.

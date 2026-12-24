@@ -3,7 +3,7 @@ package com.reviewremote.helper;
 import java.io.FileInputStream;
 import java.util.Collections;
 
-/** Checks Wording.java with made-up cards. Run it with: sh tools/test_wording.sh */
+/** Checks Wording.java with made-up cards. Run it with: make test-wording */
 public class WordingTest {
     private static Wording w;
     private static int bad;

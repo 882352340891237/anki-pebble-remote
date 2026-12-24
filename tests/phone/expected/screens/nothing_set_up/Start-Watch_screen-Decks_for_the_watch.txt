@@ -1,0 +1,11 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F Decks for the watch
+   42   390   997 x 49   #FF44474F First go back and allow access to AnkiDroid's cards.
+
+> tap Back
+  closes the screen
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 230  #FFE3E2E6 Decks for the watch
+   32   382   576 x 174  #FFC4C6D0 First go back and allow access to AnkiDroid's cards.

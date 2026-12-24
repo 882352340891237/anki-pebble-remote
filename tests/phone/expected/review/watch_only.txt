@@ -1,0 +1,56 @@
+> the remote opens
+  answer: none
+  watch: STATUS=0 VIBES=14 VIBE_LEVEL=1 DISPLAY=48 SCROLL=1 REVIEW_OPEN=0 labels=Good, Again, Undo, Easy, Hard, Voice, -, Hard, Easy, Good, Again, -, Undo
+
+> the decks
+  answer: ACK
+  watch: DECKS=*0~Teapots~4|1~Animals~4|0~Japanese~1|
+
+> a deck
+  AnkiDroid: opens Teapots (provider)
+  answer: ACK
+  voice: en-US: Where does a teapot sleep?
+  watch: STATUS=0 REVIEW_OPEN=1 COUNTS=
+  watch counts: COUNTS=4,0,0
+  watch review: REVIEW_OPEN=1
+
+> Good shows the answer
+  answer: ACK
+  voice: en-US: In a cosy
+
+> Good
+  answer: ACK
+  voice: en-US: Good.
+  voice: (200 ms pause)
+  voice: en-US: How many lids has a teapot?
+
+> a deck not read aloud opens on the phone
+  AnkiDroid: card 1 Good (provider)
+  AnkiDroid: opens Japanese (screen)
+  answer: ACK
+  phone: opens .IntentHandler for deck 400
+  watch: STATUS=0 REVIEW_OPEN=1 COUNTS=
+  watch: START_APP
+  watch counts: COUNTS=1,0,0
+
+> Good on the screen
+  answer: ACK
+
+> the phone locks
+
+> Good, which can't be done by ear
+  answer: NACK
+  voice: en-US: Reading aloud can't start, because the last deck opened in AnkiDroid is neither read aloud nor ticked for the watch.
+  watch: STATUS=7
+
+> the decks, from a locked phone
+  answer: ACK
+  watch: DECKS=0~Teapots~3|1~Animals~4|*g0~Japanese~1|
+
+> a deck that can't start now
+  answer: ACK
+  watch: STATUS=9
+
+> a line that isn't there
+  answer: ACK
+  watch: STATUS=10

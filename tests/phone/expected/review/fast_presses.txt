@@ -1,0 +1,32 @@
+> six at once
+  AnkiDroid: card 1 Again (watch)
+  AnkiDroid: card 2 Hard (watch)
+  AnkiDroid: card 3 Easy (watch)
+  answer: none
+  answer: ACK
+  answer: ACK
+  answer: ACK
+  answer: ACK
+  answer: ACK
+  answer: ACK
+  watch: START_APP
+  watch: STATUS=0 VIBES=14 VIBE_LEVEL=1 DISPLAY=560 SCROLL=1 REVIEW_OPEN=1 labels=Good, Again, Undo, Easy, Hard, Voice, -, Hard, Easy, Good, Again, -, Undo
+  watch counts: COUNTS=2,1,0
+
+> another deck, and a press before it is up
+  AnkiDroid: card 1 Again (watch)
+  AnkiDroid: opens Spanish::Animals (screen)
+  answer: ACK
+  answer: ACK
+  answer: ACK
+  answer: ACK
+  phone: opens .IntentHandler for deck 200
+  watch: DECKS=*0~Teapots~2|1~Animals~4|0~Japanese~1|
+  watch: STATUS=0 REVIEW_OPEN=1 COUNTS=
+  watch counts: COUNTS=4,0,0
+
+> a deck that takes too long
+  answer: ACK
+  answer: ACK
+  phone: opens .IntentHandler for deck 100
+  watch: STATUS=0 REVIEW_OPEN=1 COUNTS=

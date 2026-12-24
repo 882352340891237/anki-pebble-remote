@@ -1,0 +1,137 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F Reading aloud
+   42   358   997 x 158  tap
+   84   384   818 x 57   #FF1B1B1F Decks
+   84   441   818 x 49   #FF44474F German
+   42   521   997 x 158  tap
+   84   547   818 x 57   #FF1B1B1F Wording
+   84   604   818 x 49   #FF44474F Your language, and the signs on your cards
+   42   742   997 x 70   #FF445E91 Read cards aloud
+   42   812   997 x 147  tap [x]
+   84   857   734 x 57   #FF1B1B1F While the screen is on
+   42   964   997 x 201  tap [x]
+   84   990   734 x 57   #FF1B1B1F While the screen is off
+   84  1047   734 x 92   #FF44474F Turn the screen off during a review and carry on with the watch.
+   42  1170   997 x 158  tap [x]
+   84  1196   734 x 57   #FF1B1B1F Say what each press did
+   84  1253   734 x 49   #FF44474F Such as "Good" or "Undone"
+   42  1391   997 x 70   #FF445E91 Sound
+   42  1461   997 x 201  tap [x]
+   84  1487   734 x 57   #FF1B1B1F Replace AnkiDroid's voice
+   84  1544   734 x 92   #FF44474F Off: AnkiDroid plays its own audio first, and this app reads the rest.
+   42  1667   997 x 158  tap
+   84  1693   818 x 57   #FF1B1B1F Voices
+   84  1750   818 x 49   #FF44474F Pick a voice for each language, or get more
+   42  1830   997 x 147  tap
+   84  1875   913 x 57   #FF1B1B1F Test the voice and setup
+   42  2040   997 x 70   #FF445E91 Quiet moment before the first words
+   42  2110   195 x 126  #FF141B2C tap [ ] None
+  242  2110   195 x 126  #FF141B2C tap [ ] ¼ s
+  442  2110   195 x 126  #FFFFFFFF tap [x] ½ s
+  642  2110   196 x 126  #FF141B2C tap [ ] 1 s
+  843  2110   196 x 126  #FF141B2C tap [ ] 2 s
+   42  2268   997 x 97   #FF44474F Stops a car or Bluetooth speaker from cutting them off. Only used after 30 seconds without speech.
+
+> tap Back
+  closes the screen
+
+> tap Decks
+  opens another screen
+
+> tap Wording
+  opens another screen
+
+> tap While the screen is on
+  setting mapping/aloud: null -> false
+  now shows tap [ ]
+  no longer shows tap [x]
+
+> tap While the screen is off
+  setting mapping/pocket: null -> false
+  now shows tap [ ]
+  no longer shows tap [x]
+
+> tap Say what each press did
+  setting mapping/say_actions: null -> false
+  now shows tap [ ]
+  no longer shows tap [x]
+
+> tap Replace AnkiDroid's voice
+  setting mapping/own_voice: null -> false
+  now shows tap [ ]
+  no longer shows tap [x]
+
+> tap Voices
+  opens another screen
+
+> tap Test the voice and setup
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Voice and setup
+        0   190   955 x 618  #FF44474F ✓ Tap mode is on.|✗ The remote isn't open on the watch. Open it before you turn the screen off.|✗ Problem: the last deck opened in AnkiDroid is neither read aloud nor ticked for the watch.|✗ Media volume is at zero. Turn it up.|✓ English voice found.|✓ German voice found.|Other languages are tested once a deck named after them is on.
+      695   829   218 x 126  #FF445E91 tap Close
+  > then Close
+
+> tap None
+  setting mapping/lead_ms: null -> 0
+  now shows tap [x] None
+  now shows tap [ ] ½ s
+  no longer shows tap [ ] None
+  no longer shows tap [x] ½ s
+
+> tap ¼ s
+  setting mapping/lead_ms: null -> 250
+  now shows tap [x] ¼ s
+  now shows tap [ ] ½ s
+  no longer shows tap [ ] ¼ s
+  no longer shows tap [x] ½ s
+
+> tap ½ s
+
+> tap 1 s
+  setting mapping/lead_ms: null -> 1000
+  now shows tap [ ] ½ s
+  now shows tap [x] 1 s
+  no longer shows tap [x] ½ s
+  no longer shows tap [ ] 1 s
+
+> tap 2 s
+  setting mapping/lead_ms: null -> 2000
+  now shows tap [ ] ½ s
+  now shows tap [x] 2 s
+  no longer shows tap [x] ½ s
+  no longer shows tap [ ] 2 s
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 145  #FFE3E2E6 Reading aloud
+   32   273   576 x 161  tap
+   64   293   440 x 62   #FFE3E2E6 Decks
+   64   355   440 x 59   #FFC4C6D0 German
+   32   438   576 x 265  tap
+   64   458   440 x 62   #FFE3E2E6 Wording
+   64   520   440 x 163  #FFC4C6D0 Your language, and the signs on your cards
+   32   751   576 x 75   #FFADC6FF Read cards aloud
+   32   826   576 x 156  tap [x]
+   64   846   376 x 116  #FFE3E2E6 While the screen is on
+   32   986   576 x 371  tap [x]
+   64  1006   376 x 116  #FFE3E2E6 While the screen is off
+   64  1122   376 x 215  #FFC4C6D0 Turn the screen off during a review and carry on with the watch.
+   32  1361   576 x 267  tap [x]
+   64  1381   376 x 116  #FFE3E2E6 Say what each press did
+   64  1497   376 x 111  #FFC4C6D0 Such as "Good" or "Undone"
+   32  1676   576 x 75   #FFADC6FF Sound
+   32  1751   576 x 371  tap [x]
+   64  1771   376 x 116  #FFE3E2E6 Replace AnkiDroid's voice
+   64  1887   376 x 215  #FFC4C6D0 Off: AnkiDroid plays its own audio first, and this app reads the rest.
+   32  2126   576 x 213  tap
+   64  2146   440 x 62   #FFE3E2E6 Voices
+   64  2208   440 x 111  #FFC4C6D0 Pick a voice for each language, or get more
+   32  2343   576 x 112  tap
+   64  2368   512 x 62   #FFE3E2E6 Test the voice and setup
+   32  2503   576 x 127  #FFADC6FF Quiet moment before the first words
+   32  2630   112 x 145  #FFDBE2F9 tap [ ] None
+  148  2630   112 x 145  #FFDBE2F9 tap [ ] ¼ s
+  264  2630   112 x 145  #FF102F60 tap [x] ½ s
+  380  2630   112 x 145  #FFDBE2F9 tap [ ] 1 s
+  496  2630   112 x 145  #FFDBE2F9 tap [ ] 2 s
+   32  2799   576 x 288  #FFC4C6D0 Stops a car or Bluetooth speaker from cutting them off. Only used after 30 seconds without speech.

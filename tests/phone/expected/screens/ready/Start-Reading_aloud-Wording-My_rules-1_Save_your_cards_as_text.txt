@@ -1,0 +1,86 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F Cards as text
+   42   390   997 x 191  #FF44474F Text of your cards to give to a chatbot, with the prompt from My rules. The file has one card per line, and no pictures, sound or review history. The app sends it nowhere: you choose where it goes.
+   42   644   997 x 70   #FF445E91 Which cards
+   42   714   997 x 201  tap [x]
+  189   740   808 x 57   #FF141B2C The ones that help
+  189   797   808 x 92   #FF141B2C A few of each kind of sign, bracket and short form, and some plain ones
+   42   920   997 x 158  tap [ ]
+  189   946   808 x 57   #FF1B1B1F All cards
+  189  1003   808 x 49   #FF44474F Too much for many chatbots
+   42  1120   997 x 126  #FFFFFFFF tap Save as a text file
+   42  1278   997 x 97   #FF44474F Tick the decks to take cards from. A deck covers all the decks inside it.
+   42  1417   997 x 148  tap [ ]
+  189  1438   713 x 57   #FF1B1B1F Dinosaurs
+  189  1495   713 x 49   #FF44474F 1 deck inside
+  902  1428   126 x 126  tap Show the decks in Dinosaurs
+   42  1570   997 x 148  tap [x]
+  189  1591   713 x 57   #FF1B1B1F German
+  189  1648   713 x 49   #FF44474F With all 2 decks inside
+  902  1581   126 x 126  tap Show the decks in German
+   42  1723   997 x 147  tap [ ]
+  189  1768   839 x 57   #FF1B1B1F Knots
+
+> tap Back
+  closes the screen
+
+> tap The ones that help
+
+> tap All cards
+
+> tap Save as a text file
+  note: There are no cards in there.
+
+> tap Dinosaurs
+  now shows With the deck inside
+  now shows tap [x]
+  no longer shows 1 deck inside
+  no longer shows tap [ ]
+
+> tap Show the decks in Dinosaurs
+  now shows tap Hide the decks in Dinosaurs
+  now shows Jurassic
+  now shows tap [ ]
+  no longer shows tap Show the decks in Dinosaurs
+
+> tap German
+  now shows 2 decks inside
+  now shows tap [ ]
+  no longer shows tap [x]
+  no longer shows With all 2 decks inside
+
+> tap Show the decks in German
+  now shows tap Hide the decks in German
+  now shows tap [x]
+  now shows Kitchen
+  now shows With the deck inside
+  now shows tap Show the decks in Kitchen
+  no longer shows tap Show the decks in German
+
+> tap Knots
+  now shows tap [x]
+  no longer shows tap [ ]
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 145  #FFE3E2E6 Cards as text
+   32   297   576 x 459  #FFC4C6D0 Text of your cards to give to a chatbot, with the prompt from My rules. The file has one card per line, and no pictures, sound or review history. The app sends it nowhere: you choose where it goes.
+   32   804   576 x 75   #FFADC6FF Which cards
+   32   879   576 x 317  tap [x]
+  144   899   432 x 62   #FFDBE2F9 The ones that help
+  144   961   432 x 215  #FFDBE2F9 A few of each kind of sign, bracket and short form, and some plain ones
+   32  1200   576 x 213  tap [ ]
+  144  1220   432 x 62   #FFE3E2E6 All cards
+  144  1282   432 x 111  #FFC4C6D0 Too much for many chatbots
+   32  1445   576 x 96   #FF102F60 tap Save as a text file
+   32  1565   576 x 174  #FFC4C6D0 Tick the decks to take cards from. A deck covers all the decks inside it.
+   32  1771   576 x 137  tap [ ]
+  144  1779   360 x 62   #FFE3E2E6 Dinosaurs
+  144  1841   360 x 59   #FFC4C6D0 1 deck inside
+  504  1791    96 x 96   tap Show the decks in Dinosaurs
+   32  1912   576 x 189  tap [x]
+  144  1920   360 x 62   #FFE3E2E6 German
+  144  1982   360 x 111  #FFC4C6D0 With all 2 decks inside
+  504  1958    96 x 96   tap Show the decks in German
+   32  2105   576 x 112  tap [ ]
+  144  2130   456 x 62   #FFE3E2E6 Knots

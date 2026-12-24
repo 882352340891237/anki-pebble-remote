@@ -1,0 +1,76 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F Decks for the watch
+   42   390   997 x 238  #FF44474F With the phone locked, you can go through these decks on the watch: start them there, or turn the screen off during a review. They are silent unless they are also read aloud. Leave out decks whose cards need their picture. A deck covers all the decks inside it.
+   42   670   997 x 148  tap [ ]
+  189   691   713 x 57   #FF1B1B1F Dinosaurs
+  189   748   713 x 49   #FF44474F 1 deck inside. No pictures needed
+  902   681   126 x 126  tap Show the decks in Dinosaurs
+   42   823   997 x 148  tap [ ]
+  189   844   713 x 57   #FF1B1B1F German
+  189   901   713 x 49   #FF44474F 2 decks inside
+  902   834   126 x 126  tap Show the decks in German
+   42   976   997 x 147  tap [ ]
+  189   996   839 x 57   #FF1B1B1F Knots
+  189  1053   839 x 49   #FF44474F About 100% need their picture
+
+> tap Back
+  setting languages/1:0: 0,2,3,0,0,0,5,0 -> 0,4,6,0,0,0,10,0
+  closes the screen
+
+> tap Dinosaurs
+  setting decks/watch: null -> [Dinosaurs]
+  setting decks/watch_off: null -> []
+  setting languages/1:0: null -> 0,2,3,0,0,0,5,0
+  now shows tap [x]
+  now shows With the deck inside. No pictures needed
+  no longer shows 1 deck inside. No pictures needed
+  no longer shows tap [ ]
+
+> tap Show the decks in Dinosaurs
+  setting languages/1:0: null -> 0,2,3,0,0,0,5,0
+  now shows tap Hide the decks in Dinosaurs
+  now shows Jurassic
+  now shows No pictures needed
+  now shows tap [ ]
+  no longer shows tap Show the decks in Dinosaurs
+
+> tap German
+  setting decks/watch: null -> [German]
+  setting decks/watch_off: null -> []
+  setting languages/1:0: null -> 0,2,3,0,0,0,5,0
+  now shows tap [x]
+  now shows With all 2 decks inside
+  no longer shows 2 decks inside
+  no longer shows tap [ ]
+
+> tap Show the decks in German
+  setting languages/1:0: null -> 0,2,3,0,0,0,5,0
+  now shows tap Hide the decks in German
+  now shows Kitchen
+  now shows 1 deck inside. No pictures needed
+  now shows tap Show the decks in Kitchen
+  now shows tap [ ]
+  no longer shows tap Show the decks in German
+
+> tap Knots
+  setting decks/watch: null -> [Knots]
+  setting decks/watch_off: null -> []
+  setting languages/1:0: null -> 0,2,3,0,0,0,5,0
+  now shows tap [x]
+  no longer shows tap [ ]
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 230  #FFE3E2E6 Decks for the watch
+   32   382   576 x 630  #FFC4C6D0 With the phone locked, you can go through these decks on the watch: start them there, or turn the screen off during a review. They are silent unless they are also read aloud. Leave out decks whose cards need their picture. A deck covers all the decks inside it.
+   32  1044   576 x 189  tap [ ]
+  144  1052   360 x 62   #FFE3E2E6 Dinosaurs
+  144  1114   360 x 111  #FFC4C6D0 1 deck inside. No pictures needed
+  504  1090    96 x 96   tap Show the decks in Dinosaurs
+   32  1237   576 x 137  tap [ ]
+  144  1245   360 x 62   #FFE3E2E6 German
+  144  1307   360 x 59   #FFC4C6D0 2 decks inside
+  504  1257    96 x 96   tap Show the decks in German
+   32  1378   576 x 189  tap [ ]
+  144  1386   456 x 62   #FFE3E2E6 Knots
+  144  1448   456 x 111  #FFC4C6D0 About 100% need their picture

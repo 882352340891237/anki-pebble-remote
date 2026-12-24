@@ -1,0 +1,70 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F Voices
+   42   358   997 x 70   #FF445E91 Speech engine
+   42   428   997 x 158  tap
+   84   454   913 x 57   #FF1B1B1F com.google.android.tts
+   84   511   913 x 49   #FF44474F Tap to open the phone's Text-to-speech settings
+   42   649   997 x 70   #FF445E91 Your languages
+   42   719   997 x 158  tap
+   84   745   818 x 57   #FF1B1B1F English
+   84   802   818 x 49   #FF44474F Automatic
+   42   882   997 x 158  tap
+   84   908   818 x 57   #FF1B1B1F German
+   84   965   818 x 49   #FF44474F Automatic
+   42  1072   997 x 144  #FF44474F Your own language, and the languages of the decks you read aloud, going by their names. Tap one to hear its voices and pick one.
+   42  1258   997 x 126  #FFFFFFFF tap Download voices
+   42  1426   997 x 126  #FF141B2C tap Text-to-speech settings
+   42  1615   997 x 70   #FF445E91 How to get a voice
+   42  1685   997 x 810  #FF1B1B1F 1. Tap Download voices. It opens the speech engine's own list of voices. If nothing opens, tap Text-to-speech settings, then the gear beside the engine, then Install voice data.|2. Tap the language, and the download arrow beside the voice you want. Some list several voices per language or country, such as Spanish (Spain) and Spanish (United States).|3. Wait for it to finish, on Wi-Fi if you like. Come back here, tap the language and pick it.||On most phones Text-to-speech is under Settings > Accessibility, or Settings > System > Languages. Samsung phones have Samsung's engine first: Google's can be picked as the preferred engine there.
+   42  2558   997 x 70   #FF445E91 Other speech engines
+   42  2628   997 x 663  #FF1B1B1F Any engine that works with Android will do. Install it, pick it as the preferred engine in Text-to-speech settings, and download its voices in its own app.||• Speech Services by Google: on most phones already. Good voices for many languages, offline once downloaded.|• RHVoice: free and open source, offline. Fewer languages.||An engine that needs an API key takes it in its own app. Online engines may send the card's text to their maker.
+   42  3333   997 x 126  #FF141B2C tap Speech Services by Google
+   42  3501   997 x 126  #FF141B2C tap RHVoice
+
+> tap Back
+  closes the screen
+
+> tap com.google.android.tts
+  opens com.android.settings.TTS_SETTINGS 
+
+> tap English
+  opens another screen
+
+> tap German
+  opens another screen
+
+> tap Download voices
+  opens android.speech.tts.engine.INSTALL_TTS_DATA 
+
+> tap Text-to-speech settings
+  opens com.android.settings.TTS_SETTINGS 
+
+> tap Speech Services by Google
+  opens android.intent.action.VIEW market://details?id=com.google.android.tts
+
+> tap RHVoice
+  opens android.intent.action.VIEW market://details?id=com.github.olga_yakovleva.rhvoice.android
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 145  #FFE3E2E6 Voices
+   32   273   576 x 75   #FFADC6FF Speech engine
+   32   348   576 x 213  tap
+   64   368   512 x 62   #FFE3E2E6 com.google.android.tts
+   64   430   512 x 111  #FFC4C6D0 Tap to open the phone's Text-to-speech settings
+   32   609   576 x 75   #FFADC6FF Your languages
+   32   684   576 x 161  tap
+   64   704   440 x 62   #FFE3E2E6 English
+   64   766   440 x 59   #FFC4C6D0 Automatic
+   32   849   576 x 161  tap
+   64   869   440 x 62   #FFE3E2E6 German
+   64   931   440 x 59   #FFC4C6D0 Automatic
+   32  1034   576 x 345  #FFC4C6D0 Your own language, and the languages of the decks you read aloud, going by their names. Tap one to hear its voices and pick one.
+   32  1411   576 x 96   #FF102F60 tap Download voices
+   32  1539   576 x 96   #FFDBE2F9 tap Text-to-speech settings
+   32  1683   576 x 75   #FFADC6FF How to get a voice
+   32  1758   576 x 1856 #FFE3E2E6 1. Tap Download voices. It opens the speech engine's own list of voices. If nothing opens, tap Text-to-speech settings, then the gear beside the engine, then Install voice data.|2. Tap the language, and the download arrow beside the voice you want. Some list several voices per language or country, such as Spanish (Spain) and Spanish (United States).|3. Wait for it to finish, on Wi-Fi if you like. Come back here, tap the language and pick it.||On most phones Text-to-speech is under Settings > Accessibility, or Settings > System > Languages. Samsung phones have Samsung's engine first: Google's can be picked as the preferred engine there.
+   32  3662   576 x 75   #FFADC6FF Other speech engines
+   32  3737   576 x 1376 #FFE3E2E6 Any engine that works with Android will do. Install it, pick it as the preferred engine in Text-to-speech settings, and download its voices in its own app.||• Speech Services by Google: on most phones already. Good voices for many languages, offline once downloaded.|• RHVoice: free and open source, offline. Fewer languages.||An engine that needs an API key takes it in its own app. Online engines may send the card's text to their maker.
+   32  5145   576 x 143  #FFDBE2F9 tap Speech Services by Google
+   32  5320   576 x 96   #FFDBE2F9 tap RHVoice

@@ -1,0 +1,38 @@
+# Runs all tests and builds the phone app for every push. (The watch app needs the Pebble SDK, which isn't here;
+# its code is compiled and run by the tests.)
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Keep the downloaded libraries for the next run
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/hands-free-review
+          key: libraries-${{ hashFiles('tests/phone/pom.xml', 'tools/libraries.sh') }}
+      - run: sudo apt-get update && sudo apt-get install -y aapt apksigner zipalign dalvik-exchange
+      - run: make test
+      - run: make phone
+      - name: Keep what went wrong
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            build/phone-tests/actual
+            build/phone-tests/pictures
+            build/phone-tests/*.log

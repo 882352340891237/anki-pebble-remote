@@ -1,0 +1,75 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F Buzz
+   42   358   997 x 70   #FF445E91 Buzz when
+   42   428   997 x 147  tap [ ]
+   84   473   734 x 57   #FF1B1B1F A button press works
+   42   580   997 x 147  tap [x]
+   84   625   734 x 57   #FF1B1B1F A hold works
+   42   732   997 x 147  tap [x]
+   84   777   734 x 57   #FF1B1B1F A tap or swipe works
+   42   884   997 x 158  tap [x]
+   84   910   734 x 57   #FF1B1B1F A press fails
+   84   967   734 x 49   #FF44474F Two buzzes
+   42  1074   997 x 97   #FF44474F A buzz says that AnkiDroid got the press, for when you can't see the phone.
+   42  1234   997 x 70   #FF445E91 Strength
+   42  1304   329 x 126  #FF141B2C tap [ ] Light
+  376  1304   329 x 126  #FFFFFFFF tap [x] Medium
+  710  1304   329 x 126  #FF141B2C tap [ ] Strong
+
+> tap Back
+  closes the screen
+
+> tap A button press works
+  setting mapping/vibes: null -> 15
+  now shows tap [x]
+  no longer shows tap [ ]
+
+> tap A hold works
+  setting mapping/vibes: null -> 12
+  now shows tap [ ]
+  no longer shows tap [x]
+
+> tap A tap or swipe works
+  setting mapping/vibes: null -> 10
+  now shows tap [ ]
+  no longer shows tap [x]
+
+> tap A press fails
+  setting mapping/vibes: null -> 6
+  now shows tap [ ]
+  no longer shows tap [x]
+
+> tap Light
+  setting mapping/vibe_level: null -> 0
+  now shows tap [x] Light
+  now shows tap [ ] Medium
+  no longer shows tap [ ] Light
+  no longer shows tap [x] Medium
+
+> tap Medium
+
+> tap Strong
+  setting mapping/vibe_level: null -> 2
+  now shows tap [ ] Medium
+  now shows tap [x] Strong
+  no longer shows tap [x] Medium
+  no longer shows tap [ ] Strong
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 145  #FFE3E2E6 Buzz
+   32   273   576 x 75   #FFADC6FF Buzz when
+   32   348   576 x 156  tap [ ]
+   64   368   376 x 116  #FFE3E2E6 A button press works
+   32   508   576 x 112  tap [x]
+   64   533   376 x 62   #FFE3E2E6 A hold works
+   32   624   576 x 156  tap [x]
+   64   644   376 x 116  #FFE3E2E6 A tap or swipe works
+   32   784   576 x 161  tap [x]
+   64   804   376 x 62   #FFE3E2E6 A press fails
+   64   866   376 x 59   #FFC4C6D0 Two buzzes
+   32   969   576 x 231  #FFC4C6D0 A buzz says that AnkiDroid got the press, for when you can't see the phone.
+   32  1248   576 x 75   #FFADC6FF Strength
+   32  1323   189 x 96   #FFDBE2F9 tap [ ] Light
+  225  1323   189 x 96   #FF102F60 tap [x] Medium
+  418  1323   190 x 96   #FFDBE2F9 tap [ ] Strong

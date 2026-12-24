@@ -1,0 +1,121 @@
+> a review starts
+  voice: en-US: Where does a teapot sleep?
+  watch: START_APP
+
+> the remote opens
+  answer: none
+  answer: ACK
+  watch: STATUS=0 VIBES=14 VIBE_LEVEL=1 DISPLAY=48 SCROLL=1 REVIEW_OPEN=1 labels=Good, Again, Undo, Easy, Hard, Voice, -, Hard, Easy, Good, Again, -, Undo
+  watch: STATUS=0 VIBES=14 VIBE_LEVEL=1 DISPLAY=48 SCROLL=1 REVIEW_OPEN=1 labels=Good, Again, Undo, Easy, Hard, Voice, -, Hard, Easy, Good, Again, -, Undo
+  watch counts: COUNTS=4,0,0
+
+> the phone locks
+
+> Good shows the answer
+  answer: ACK
+  voice: en-US: In a cosy
+
+> Good
+  answer: ACK
+  voice: en-US: Good.
+  voice: (200 ms pause)
+  voice: en-US: How many lids has a teapot?
+
+> Undo reads again
+  answer: ACK
+  voice: en-US: How many lids has a teapot?
+
+> Undo goes back
+  answer: ACK
+  voice: en-US: Back one card.
+  voice: (200 ms pause)
+  voice: en-US: Where does a teapot sleep?
+
+> Good shows the answer
+  answer: ACK
+  voice: en-US: In a cosy
+
+> Again
+  answer: ACK
+  voice: en-US: Again.
+  voice: (200 ms pause)
+  voice: en-US: How many lids has a teapot?
+
+> four at once
+  AnkiDroid: card 1 Again (provider)
+  AnkiDroid: card 2 Hard (provider)
+  answer: ACK
+  answer: ACK
+  answer: ACK
+  answer: ACK
+  voice: en-US: One
+  voice: (150 ms pause)
+  voice: en-US: two if it is posh
+  voice: en-US: Hard.
+  voice: (200 ms pause)
+  voice: en-US: Is it short and stout?
+  voice: en-US: Yes
+  voice: en-US: Easy.
+  voice: (200 ms pause)
+  voice: en-US: Where does a teapot sleep?
+  watch counts: COUNTS=2,1,0
+
+> Good shows the answer
+  AnkiDroid: card 3 Easy (provider)
+  answer: ACK
+  voice: en-US: In a cosy
+  watch counts: COUNTS=1,1,0
+
+> Good, the last one
+  answer: ACK
+  voice: en-US: Good.
+  voice: (200 ms pause)
+  voice: en-US: Which end do you pour from?
+
+> Again after the last one
+  AnkiDroid: card 1 Good (provider)
+  answer: ACK
+  voice: en-US: The spout
+  watch counts: COUNTS=0,1,0
+
+> the decks
+  answer: ACK
+  watch: DECKS=*0~Teapots~1|1~Animals~4|g0~Japanese~1|
+
+> another deck
+  AnkiDroid: opens Spanish::Animals (provider)
+  answer: ACK
+  voice: en-US: the hedgehog
+  watch: STATUS=0 REVIEW_OPEN=1 COUNTS=
+  watch counts: COUNTS=4,0,0
+
+> Good shows the answer
+  answer: ACK
+  voice: es-ES: el erizo
+
+> Good
+  answer: ACK
+  voice: en-US: Good.
+  voice: (200 ms pause)
+  voice: es-ES: el pulpo
+
+> Good shows the answer to type
+  AnkiDroid: card 21 Good (provider)
+  answer: ACK
+  voice: en-US: the octopus
+  watch counts: COUNTS=3,0,0
+
+> Easy
+  answer: ACK
+  voice: en-US: Easy.
+  voice: (200 ms pause)
+  voice: en-US: the snail
+
+> the phone unlocks
+  AnkiDroid: card 22 reversed Easy (provider)
+
+> AnkiDroid's review screen
+  watch counts: COUNTS=2,0,0
+
+> Good on the screen again
+  answer: ACK

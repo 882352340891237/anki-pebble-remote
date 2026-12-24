@@ -1,0 +1,182 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F Opening and closing
+   42   358   997 x 70   #FF445E91 When you use AnkiDroid on the phone
+   42   491   997 x 70   #FF445E91 Open on the watch, with a buzz
+   42   561   997 x 201  tap [x]
+  189   587   808 x 57   #FF141B2C When a review starts
+  189   644   808 x 92   #FF141B2C Not again after Back on the watch, until you leave AnkiDroid
+   42   767   997 x 201  tap [ ]
+  189   793   808 x 57   #FF1B1B1F Whenever the review screen shows
+  189   850   808 x 92   #FF44474F Also when you come back to it, and after Back on the watch
+   42   973   997 x 147  tap [ ]
+  189  1018   808 x 57   #FF1B1B1F When AnkiDroid opens
+   42  1125   997 x 147  tap [ ]
+  189  1170   808 x 57   #FF1B1B1F Never
+   42  1335   997 x 113  #FF445E91 Go back to the watchface once the review screen has gone
+   42  1448   997 x 147  tap [ ]
+  189  1493   808 x 57   #FF1B1B1F After 2 seconds
+   42  1600   997 x 147  tap [x]
+  189  1645   808 x 57   #FF141B2C After 30 seconds
+   42  1752   997 x 147  tap [ ]
+  189  1797   808 x 57   #FF1B1B1F After a minute
+   42  1904   997 x 147  tap [ ]
+  189  1949   808 x 57   #FF1B1B1F After 5 minutes
+   42  2056   997 x 158  tap [ ]
+  189  2082   808 x 57   #FF1B1B1F Never
+  189  2139   808 x 49   #FF44474F Press Back on the watch
+   42  2246   997 x 191  #FF44474F Only when the phone opened it. Coming back to the review screen in time keeps it open. A review started on the watch, or going on with the phone's screen off, stays open.
+   42  2500   997 x 70   #FF445E91 Also go back to the watchface when nothing happens
+   42  2570   997 x 147  tap [ ]
+  189  2615   808 x 57   #FF1B1B1F After 30 seconds
+   42  2722   997 x 147  tap [x]
+  189  2767   808 x 57   #FF141B2C After a minute
+   42  2874   997 x 147  tap [ ]
+  189  2919   808 x 57   #FF1B1B1F After 2 minutes
+   42  3026   997 x 147  tap [ ]
+  189  3071   808 x 57   #FF1B1B1F After 5 minutes
+   42  3178   997 x 147  tap [ ]
+  189  3223   808 x 57   #FF1B1B1F Never
+   42  3357   997 x 191  #FF44474F However it was opened: no press or touch on the watch, no review screen on the phone, nothing being read. A grade waiting for Undo is sent first. Whichever of the two times runs out first closes it.
+   42  3611   997 x 70   #FF445E91 When you start on the watch
+   42  3744   997 x 70   #FF445E91 With the phone unlocked
+   42  3814   997 x 201  tap [x]
+  189  3840   808 x 57   #FF141B2C Review on the watch
+  189  3897   808 x 92   #FF141B2C The phone stays free for other things. If AnkiDroid is on the screen, the deck opens there.
+   42  4020   997 x 158  tap [ ]
+  189  4046   808 x 57   #FF1B1B1F Open AnkiDroid on the phone
+  189  4103   808 x 49   #FF44474F As if you had picked the deck on the phone
+   42  4241   997 x 70   #FF445E91 Unlocking the phone during a review on the watch
+   42  4311   997 x 201  tap [x]
+  189  4337   808 x 57   #FF141B2C Carry on on the watch
+  189  4394   808 x 92   #FF141B2C Until you open AnkiDroid's review screen, which then takes over
+   42  4517   997 x 158  tap [ ]
+  189  4543   808 x 57   #FF1B1B1F Hand over to AnkiDroid
+  189  4600   808 x 49   #FF44474F Presses go to AnkiDroid's screen from then on
+   42  4680   997 x 158  tap
+   84  4706   913 x 57   #FF1B1B1F First deck in the list
+   84  4763   913 x 49   #FF44474F The deck last opened in AnkiDroid
+   42  4870   997 x 191  #FF44474F Only decks that are read aloud or ticked for the watch can be reviewed on the watch. Others open in AnkiDroid with the phone unlocked, and can't start while it is locked.
+   42  5093   997 x 144  #FF44474F With no review open, the remote lists the decks that have cards to do. Hold Select there to turn reading aloud off or on.
+
+> tap Back
+  closes the screen
+
+> tap When a review starts
+
+> tap Whenever the review screen shows
+  setting mapping/open_when: null -> 3
+
+> tap When AnkiDroid opens
+  setting mapping/open_when: null -> 1
+
+> tap Never
+  setting mapping/open_when: null -> 2
+
+> tap After 2 seconds
+  setting mapping/close_after: null -> 2
+
+> tap After 30 seconds
+
+> tap After a minute
+  setting mapping/close_after: null -> 60
+
+> tap After 5 minutes
+  setting mapping/close_after: null -> 300
+
+> tap Never
+  setting mapping/close_after: null -> -1
+
+> tap After 30 seconds
+  setting mapping/idle_close: null -> 30
+
+> tap After a minute
+
+> tap After 2 minutes
+  setting mapping/idle_close: null -> 120
+
+> tap After 5 minutes
+  setting mapping/idle_close: null -> 300
+
+> tap Never
+  setting mapping/idle_close: null -> -1
+
+> tap Review on the watch
+
+> tap Open AnkiDroid on the phone
+  setting mapping/start_where: null -> 0
+
+> tap Carry on on the watch
+
+> tap Hand over to AnkiDroid
+  setting mapping/unlock_keeps: null -> false
+
+> tap First deck in the list
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Access needed
+        0   190   955 x 186  #FF44474F To list your decks, this app needs access to AnkiDroid's cards. You can allow that under Reading aloud.
+      228   397   237 x 126  #FF445E91 tap Cancel
+      465   397   448 x 126  #FF445E91 tap Open Reading aloud
+  > then Cancel
+  > then Open Reading aloud
+    opens another screen
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 230  #FFE3E2E6 Opening and closing
+   32   358   576 x 127  #FFADC6FF When you use AnkiDroid on the phone
+   32   533   576 x 127  #FFADC6FF Open on the watch, with a buzz
+   32   660   576 x 265  tap [x]
+  144   680   432 x 62   #FFDBE2F9 When a review starts
+  144   742   432 x 163  #FFDBE2F9 Not again after Back on the watch, until you leave AnkiDroid
+   32   929   576 x 319  tap [ ]
+  144   949   432 x 116  #FFE3E2E6 Whenever the review screen shows
+  144  1065   432 x 163  #FFC4C6D0 Also when you come back to it, and after Back on the watch
+   32  1252   576 x 156  tap [ ]
+  144  1272   432 x 116  #FFE3E2E6 When AnkiDroid opens
+   32  1412   576 x 112  tap [ ]
+  144  1437   432 x 62   #FFE3E2E6 Never
+   32  1572   576 x 179  #FFADC6FF Go back to the watchface once the review screen has gone
+   32  1751   576 x 112  tap [ ]
+  144  1776   432 x 62   #FFE3E2E6 After 2 seconds
+   32  1867   576 x 112  tap [x]
+  144  1892   432 x 62   #FFDBE2F9 After 30 seconds
+   32  1983   576 x 112  tap [ ]
+  144  2008   432 x 62   #FFE3E2E6 After a minute
+   32  2099   576 x 112  tap [ ]
+  144  2124   432 x 62   #FFE3E2E6 After 5 minutes
+   32  2215   576 x 213  tap [ ]
+  144  2235   432 x 62   #FFE3E2E6 Never
+  144  2297   432 x 111  #FFC4C6D0 Press Back on the watch
+   32  2452   576 x 402  #FFC4C6D0 Only when the phone opened it. Coming back to the review screen in time keeps it open. A review started on the watch, or going on with the phone's screen off, stays open.
+   32  2902   576 x 179  #FFADC6FF Also go back to the watchface when nothing happens
+   32  3081   576 x 112  tap [ ]
+  144  3106   432 x 62   #FFE3E2E6 After 30 seconds
+   32  3197   576 x 112  tap [x]
+  144  3222   432 x 62   #FFDBE2F9 After a minute
+   32  3313   576 x 112  tap [ ]
+  144  3338   432 x 62   #FFE3E2E6 After 2 minutes
+   32  3429   576 x 112  tap [ ]
+  144  3454   432 x 62   #FFE3E2E6 After 5 minutes
+   32  3545   576 x 112  tap [ ]
+  144  3570   432 x 62   #FFE3E2E6 Never
+   32  3681   576 x 516  #FFC4C6D0 However it was opened: no press or touch on the watch, no review screen on the phone, nothing being read. A grade waiting for Undo is sent first. Whichever of the two times runs out first closes it.
+   32  4245   576 x 127  #FFADC6FF When you start on the watch
+   32  4420   576 x 75   #FFADC6FF With the phone unlocked
+   32  4495   576 x 369  tap [x]
+  144  4515   432 x 62   #FFDBE2F9 Review on the watch
+  144  4577   432 x 267  #FFDBE2F9 The phone stays free for other things. If AnkiDroid is on the screen, the deck opens there.
+   32  4868   576 x 267  tap [ ]
+  144  4888   432 x 116  #FFE3E2E6 Open AnkiDroid on the phone
+  144  5004   432 x 111  #FFC4C6D0 As if you had picked the deck on the phone
+   32  5183   576 x 179  #FFADC6FF Unlocking the phone during a review on the watch
+   32  5362   576 x 371  tap [x]
+  144  5382   432 x 116  #FFDBE2F9 Carry on on the watch
+  144  5498   432 x 215  #FFDBE2F9 Until you open AnkiDroid's review screen, which then takes over
+   32  5737   576 x 319  tap [ ]
+  144  5757   432 x 116  #FFE3E2E6 Hand over to AnkiDroid
+  144  5873   432 x 163  #FFC4C6D0 Presses go to AnkiDroid's screen from then on
+   32  6060   576 x 213  tap
+   64  6080   512 x 62   #FFE3E2E6 First deck in the list
+   64  6142   512 x 111  #FFC4C6D0 The deck last opened in AnkiDroid
+   32  6297   576 x 402  #FFC4C6D0 Only decks that are read aloud or ticked for the watch can be reviewed on the watch. Others open in AnkiDroid with the phone unlocked, and can't start while it is locked.
+   32  6723   576 x 288  #FFC4C6D0 With no review open, the remote lists the decks that have cards to do. Hold Select there to turn reading aloud off or on.

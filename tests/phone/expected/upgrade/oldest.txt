@@ -1,0 +1,260 @@
+> what the watch is told
+  answer: none
+  answer: ACK
+  watch: STATUS=0 VIBES=14 VIBE_LEVEL=1 DISPLAY=49 SCROLL=1 REVIEW_OPEN=0 labels=Good, Again, Undo, Easy, Hard, Voice, -, Hard, Easy, Good, Again, -, Undo
+  watch: DECKS=*0~Moon facts~1|1~Kitchen~1|
+
+> screen 
+  shows: Hands-free Review
+  shows: tap
+  shows: Ready
+  shows: Start a review on the phone or watch
+  shows: tap [x]
+  shows: Read cards aloud
+  shows: On for the decks you chose. Also a quick settings tile.
+  shows: tap
+  shows: Controls
+  shows: Up: Good, Select: Again, Down: Undo
+  shows: tap
+  shows: Buzz
+  shows: For holds, swipes, failures (medium)
+  shows: tap
+  shows: Watch screen
+  shows: Hold a finger on it to see the card
+  shows: tap
+  shows: Opening and closing
+  shows: Opens only from the watch
+  shows: tap
+  shows: Reading aloud
+  shows: Moon facts
+  shows: tap
+  shows: Android Auto
+  shows: Shows the card in big text
+  shows: tap
+  shows: How it works
+  shows: The two ways into AnkiDroid, reading aloud, the car
+  shows: tap
+  shows: Setup and help
+  shows: Checklist, test, messages, reset
+  shows: tap
+  shows: About and privacy
+  shows: Version 0.29.0
+
+> screen Opening and closing
+  shows: tap Back
+  shows: Opening and closing
+  shows: When you use AnkiDroid on the phone
+  shows: Open on the watch, with a buzz
+  shows: tap [ ]
+  shows: When a review starts
+  shows: Not again after Back on the watch, until you leave AnkiDroid
+  shows: tap [ ]
+  shows: Whenever the review screen shows
+  shows: Also when you come back to it, and after Back on the watch
+  shows: tap [ ]
+  shows: When AnkiDroid opens
+  shows: tap [x]
+  shows: Never
+  shows: Go back to the watchface once the review screen has gone
+  shows: tap [ ]
+  shows: After 2 seconds
+  shows: tap [ ]
+  shows: After 30 seconds
+  shows: tap [ ]
+  shows: After a minute
+  shows: tap [ ]
+  shows: After 5 minutes
+  shows: tap [x]
+  shows: Never
+  shows: Press Back on the watch
+  shows: Only when the phone opened it. Coming back to the review screen in time keeps it open. A review started on the watch, or going on with the phone's screen off, stays open.
+  shows: Also go back to the watchface when nothing happens
+  shows: tap [ ]
+  shows: After 30 seconds
+  shows: tap [x]
+  shows: After a minute
+  shows: tap [ ]
+  shows: After 2 minutes
+  shows: tap [ ]
+  shows: After 5 minutes
+  shows: tap [ ]
+  shows: Never
+  shows: However it was opened: no press or touch on the watch, no review screen on the phone, nothing being read. A grade waiting for Undo is sent first. Whichever of the two times runs out first closes it.
+  shows: When you start on the watch
+  shows: With the phone unlocked
+  shows: tap [x]
+  shows: Review on the watch
+  shows: The phone stays free for other things. If AnkiDroid is on the screen, the deck opens there.
+  shows: tap [ ]
+  shows: Open AnkiDroid on the phone
+  shows: As if you had picked the deck on the phone
+  shows: Unlocking the phone during a review on the watch
+  shows: tap [x]
+  shows: Carry on on the watch
+  shows: Until you open AnkiDroid's review screen, which then takes over
+  shows: tap [ ]
+  shows: Hand over to AnkiDroid
+  shows: Presses go to AnkiDroid's screen from then on
+  shows: tap
+  shows: First deck in the list
+  shows: The deck last opened in AnkiDroid (now Moon facts)
+  shows: Only decks that are read aloud or ticked for the watch can be reviewed on the watch. Others open in AnkiDroid with the phone unlocked, and can't start while it is locked.
+  shows: With no review open, the remote lists the decks that have cards to do. Hold Select there to turn reading aloud off or on.
+
+> screen Android Auto
+  shows: tap Back
+  shows: Android Auto
+  shows: Show the card beside the map
+  shows: tap [x]
+  shows: Big text
+  shows: As big as fits, where a song's cover would be, with nothing under it
+  shows: tap [ ]
+  shows: Big text with labels
+  shows: "Question" or "Answer" and the deck under it
+  shows: tap [ ]
+  shows: Big text and song title
+  shows: The words under it too, shortened to fit
+  shows: tap [ ]
+  shows: Song title
+  shows: Where a song's name would be: one line, but never faded
+  shows: tap [ ]
+  shows: Off
+  shows: Big text size
+  shows: tap [x] Narrow
+  shows: tap [ ] Wide
+  shows: Narrow keeps the words in the middle, for the card beside the map, which cuts off the sides. Wide uses the whole picture, for Android Auto's full screen player. Changes the picture straight away.
+  shows: This is still a test. You grade with the watch as always. Pause stops the reading, and play carries on. Android Auto fades the big text in some cars; the song title isn't faded. If Android Auto shows this app's name under the big text, that is Android Auto's own doing.
+  shows: Do this once on the phone
+  shows: 1. Open Android Auto's settings and tap Version, then tap "Version and permission info" ten times and choose OK.|2. In the menu at the top, open Developer settings and tick Unknown sources.|3. Connect the car again and open Hands-free Review on its screen.||If it isn't there, look under Customize launcher in Android Auto's settings.
+
+> screen Reading aloud
+  shows: tap Back
+  shows: Reading aloud
+  shows: tap
+  shows: Decks
+  shows: Moon facts
+  shows: tap
+  shows: Wording
+  shows: Your language, and the signs on your cards
+  shows: Read cards aloud
+  shows: tap [x]
+  shows: While the screen is on
+  shows: tap [x]
+  shows: While the screen is off
+  shows: Turn the screen off during a review and carry on with the watch.
+  shows: tap [x]
+  shows: Say what each press did
+  shows: Such as "Good" or "Undone"
+  shows: Sound
+  shows: tap [x]
+  shows: Replace AnkiDroid's voice
+  shows: Off: AnkiDroid plays its own audio first, and this app reads the rest.
+  shows: tap
+  shows: 1 deck may still play its own recordings
+  shows: Tap to see how to stop that.
+  shows: tap
+  shows: Voices
+  shows: Pick a voice for each language, or get more
+  shows: tap
+  shows: Test the voice and setup
+  shows: Quiet moment before the first words
+  shows: tap [ ] None
+  shows: tap [ ] ¼ s
+  shows: tap [ ] ½ s
+  shows: tap [ ] 1 s
+  shows: tap [x] 2 s
+  shows: Stops a car or Bluetooth speaker from cutting them off. Only used after 30 seconds without speech.
+
+> screen Reading aloud > Wording
+  shows: tap Back
+  shows: Wording
+  shows: Languages
+  shows: tap
+  shows: My language
+  shows: English
+  shows: tap [x]
+  shows: Add "the" and "to"
+  shows: "window" is read "the window" if the answer is "la ventana", and "walk" is read "to walk" if it's "caminar (v)".
+  shows: My language is the one your decks explain things in. The language a deck teaches comes from its name, such as "Swedish".
+  shows: Signs and short forms
+  shows: tap
+  shows: My rules
+  shows: What the signs on your own cards mean
+  shows: Word kinds and spelling notes, such as (noun) or (no D), need no rule: they are read after the question. A meaning in bold or underlined among others that aren't is always stressed.
+
+> screen Reading aloud > Wording > My rules
+  shows: tap Back
+  shows: My rules
+  shows: What the signs on your cards mean. The app starts with a few common ones: change them to suit your cards.
+  shows: tap
+  shows: ()
+  shows: "completely different" with the question
+  shows: tap [x] Use the rule for ()
+  shows: tap
+  shows: )word(
+  shows: "word, not quite similar" with the question, in language decks
+  shows: tap [x] Use the rule for )*(
+  shows: tap
+  shows: (word(
+  shows: "word, different ending" with the question, in language decks
+  shows: tap [x] Use the rule for (*(
+  shows: tap
+  shows: )word)
+  shows: "word, different start" with the question, in language decks
+  shows: tap [x] Use the rule for )*)
+  shows: tap
+  shows: (careful)
+  shows: "be careful!" with the question, in language decks
+  shows: tap [x] Use the rule for (careful)
+  shows: tap
+  shows: (watch out)
+  shows: "watch out!" with the question, in language decks
+  shows: tap [x] Use the rule for (watch out)
+  shows: tap
+  shows: (word)
+  shows: Stressed, if other meanings aren't in brackets
+  shows: tap [ ] Use the rule for (*)
+  shows: tap Add a rule
+  shows: The whole list
+  shows: tap
+  shows: Turn all off
+  shows: tap
+  shows: Put the starting rules back
+  shows: Rules for other signs stay
+  shows: tap
+  shows: Copy my rules
+  shows: As text, to keep, share or change
+  shows: tap
+  shows: Paste rules
+  shows: From another phone or a chatbot
+  shows: Let a chatbot write them
+  shows: tap
+  shows: 1. Save your cards as text
+  shows: To a file, for the decks you choose
+  shows: tap
+  shows: 2. Copy the prompt
+  shows: Send it with the file to any chatbot
+  shows: tap
+  shows: 3. Paste the answer
+  shows: You see what changes before it does
+  shows: Your cards go to the chatbot you use, and its maker may keep them. This app sends nothing itself.
+
+> the phone locks
+
+> moon
+  AnkiDroid: opens Moon facts (provider)
+  answer: ACK
+  voice: en-US: What is the moon made of?
+  watch: STATUS=0 REVIEW_OPEN=1 COUNTS=
+  watch counts: COUNTS=1,0,0
+  watch review: REVIEW_OPEN=1
+
+> the answer
+  answer: ACK
+  voice: en-US: cheese
+  voice: (150 ms pause)
+  voice: en-US: Mond
+
+> kitchen
+  answer: ACK
+  watch: STATUS=9

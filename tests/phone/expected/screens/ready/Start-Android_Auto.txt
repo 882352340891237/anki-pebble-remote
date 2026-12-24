@@ -1,0 +1,76 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F Android Auto
+   42   358   997 x 70   #FF445E91 Show the card beside the map
+   42   428   997 x 201  tap [ ]
+  189   454   808 x 57   #FF1B1B1F Big text
+  189   511   808 x 92   #FF44474F As big as fits, where a song's cover would be, with nothing under it
+   42   634   997 x 158  tap [ ]
+  189   660   808 x 57   #FF1B1B1F Big text with labels
+  189   717   808 x 49   #FF44474F "Question" or "Answer" and the deck under it
+   42   797   997 x 158  tap [ ]
+  189   823   808 x 57   #FF1B1B1F Big text and song title
+  189   880   808 x 49   #FF44474F The words under it too, shortened to fit
+   42   960   997 x 201  tap [ ]
+  189   986   808 x 57   #FF1B1B1F Song title
+  189  1043   808 x 92   #FF44474F Where a song's name would be: one line, but never faded
+   42  1166   997 x 147  tap [x]
+  189  1211   808 x 57   #FF141B2C Off
+   42  1376   997 x 70   #FF445E91 Big text size
+   42  1446   496 x 126  #FFFFFFFF tap [x] Narrow
+  543  1446   496 x 126  #FF141B2C tap [ ] Wide
+   42  1604   997 x 191  #FF44474F Narrow keeps the words in the middle, for the card beside the map, which cuts off the sides. Wide uses the whole picture, for Android Auto's full screen player. Changes the picture straight away.
+   42  1827   997 x 238  #FF44474F This is still a test. You grade with the watch as always. Pause stops the reading, and play carries on. Android Auto fades the big text in some cars; the song title isn't faded. If Android Auto shows this app's name under the big text, that is Android Auto's own doing.
+   42  2128   997 x 70   #FF445E91 Do this once on the phone
+   42  2198   997 x 516  #FF1B1B1F 1. Open Android Auto's settings and tap Version, then tap "Version and permission info" ten times and choose OK.|2. In the menu at the top, open Developer settings and tick Unknown sources.|3. Connect the car again and open Hands-free Review on its screen.||If it isn't there, look under Customize launcher in Android Auto's settings.
+
+> tap Back
+  closes the screen
+
+> tap Big text
+  setting mapping/car: 0 -> 4
+
+> tap Big text with labels
+  setting mapping/car: 0 -> 1
+
+> tap Big text and song title
+  setting mapping/car: 0 -> 3
+
+> tap Song title
+  setting mapping/car: 0 -> 2
+
+> tap Off
+
+> tap Narrow
+
+> tap Wide
+  setting mapping/car_wide: null -> true
+  now shows tap [ ] Narrow
+  now shows tap [x] Wide
+  no longer shows tap [x] Narrow
+  no longer shows tap [ ] Wide
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 145  #FFE3E2E6 Android Auto
+   32   273   576 x 127  #FFADC6FF Show the card beside the map
+   32   400   576 x 317  tap [ ]
+  144   420   432 x 62   #FFE3E2E6 Big text
+  144   482   432 x 215  #FFC4C6D0 As big as fits, where a song's cover would be, with nothing under it
+   32   721   576 x 265  tap [ ]
+  144   741   432 x 62   #FFE3E2E6 Big text with labels
+  144   803   432 x 163  #FFC4C6D0 "Question" or "Answer" and the deck under it
+   32   990   576 x 267  tap [ ]
+  144  1010   432 x 116  #FFE3E2E6 Big text and song title
+  144  1126   432 x 111  #FFC4C6D0 The words under it too, shortened to fit
+   32  1261   576 x 265  tap [ ]
+  144  1281   432 x 62   #FFE3E2E6 Song title
+  144  1343   432 x 163  #FFC4C6D0 Where a song's name would be: one line, but never faded
+   32  1530   576 x 112  tap [x]
+  144  1555   432 x 62   #FFDBE2F9 Off
+   32  1690   576 x 75   #FFADC6FF Big text size
+   32  1765   286 x 96   #FF102F60 tap [x] Narrow
+  322  1765   286 x 96   #FFDBE2F9 tap [ ] Wide
+   32  1885   576 x 459  #FFC4C6D0 Narrow keeps the words in the middle, for the card beside the map, which cuts off the sides. Wide uses the whole picture, for Android Auto's full screen player. Changes the picture straight away.
+   32  2368   576 x 630  #FFC4C6D0 This is still a test. You grade with the watch as always. Pause stops the reading, and play carries on. Android Auto fades the big text in some cars; the song title isn't faded. If Android Auto shows this app's name under the big text, that is Android Auto's own doing.
+   32  3046   576 x 75   #FFADC6FF Do this once on the phone
+   32  3121   576 x 1016 #FFE3E2E6 1. Open Android Auto's settings and tap Version, then tap "Version and permission info" ten times and choose OK.|2. In the menu at the top, open Developer settings and tick Unknown sources.|3. Connect the car again and open Hands-free Review on its screen.||If it isn't there, look under Customize launcher in Android Auto's settings.

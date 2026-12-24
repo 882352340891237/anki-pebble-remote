@@ -1,0 +1,67 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F Decks to read aloud
+   42   390   997 x 191  #FF44474F Your phone's own voices read the cards, in your language or the one the deck is named after, such as French. A deck covers all the decks inside it. Nothing changes on your cards.
+   42   623   997 x 148  tap [ ]
+  189   644   713 x 57   #FF1B1B1F Dinosaurs
+  189   701   713 x 49   #FF44474F 1 deck inside
+  902   634   126 x 126  tap Show the decks in Dinosaurs
+   42   776   997 x 148  tap [x]
+  189   797   713 x 57   #FF1B1B1F German
+  189   854   713 x 49   #FF44474F With all 2 decks inside
+  902   787   126 x 126  tap Show the decks in German
+   42   929   997 x 147  tap [ ]
+  189   974   839 x 57   #FF1B1B1F Knots
+
+> tap Back
+  closes the screen
+
+> tap Dinosaurs
+  setting decks/decks: [German] -> [Dinosaurs, German]
+  setting decks/off: null -> []
+  now shows With the deck inside
+  now shows tap [x]
+  no longer shows 1 deck inside
+  no longer shows tap [ ]
+
+> tap Show the decks in Dinosaurs
+  now shows tap Hide the decks in Dinosaurs
+  now shows Jurassic
+  now shows tap [ ]
+  no longer shows tap Show the decks in Dinosaurs
+
+> tap German
+  setting decks/decks: [German] -> []
+  setting decks/off: null -> []
+  now shows 2 decks inside
+  now shows tap [ ]
+  no longer shows tap [x]
+  no longer shows With all 2 decks inside
+
+> tap Show the decks in German
+  now shows tap Hide the decks in German
+  now shows tap [x]
+  now shows Kitchen
+  now shows With the deck inside
+  now shows tap Show the decks in Kitchen
+  no longer shows tap Show the decks in German
+
+> tap Knots
+  setting decks/decks: [German] -> [German, Knots]
+  setting decks/off: null -> []
+  now shows tap [x]
+  no longer shows tap [ ]
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 230  #FFE3E2E6 Decks to read aloud
+   32   382   576 x 459  #FFC4C6D0 Your phone's own voices read the cards, in your language or the one the deck is named after, such as French. A deck covers all the decks inside it. Nothing changes on your cards.
+   32   873   576 x 137  tap [ ]
+  144   881   360 x 62   #FFE3E2E6 Dinosaurs
+  144   943   360 x 59   #FFC4C6D0 1 deck inside
+  504   893    96 x 96   tap Show the decks in Dinosaurs
+   32  1014   576 x 189  tap [x]
+  144  1022   360 x 62   #FFE3E2E6 German
+  144  1084   360 x 111  #FFC4C6D0 With all 2 decks inside
+  504  1060    96 x 96   tap Show the decks in German
+   32  1207   576 x 112  tap [ ]
+  144  1232   456 x 62   #FFE3E2E6 Knots

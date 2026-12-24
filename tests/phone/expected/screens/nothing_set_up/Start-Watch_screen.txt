@@ -1,0 +1,127 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F Watch screen
+   42   358   997 x 70   #FF445E91 The card on the watch
+   42   428   997 x 158  tap [ ]
+   84   454   734 x 57   #FF1B1B1F Always show the card
+   84   511   734 x 49   #FF44474F To review on the watch itself
+   42   591   997 x 201  tap [ ]
+   84   617   734 x 57   #FF1B1B1F Tap to glance at the card
+   84   674   734 x 92   #FF44474F Sets "Tap screen" under Controls to Show card
+   42   797   997 x 201  tap [x]
+   84   823   734 x 57   #FF1B1B1F Hold to keep the card showing
+   84   880   734 x 92   #FF44474F Hold a finger on the watch without sliding. Hold again to stop.
+   42  1003   997 x 250  tap [x]
+   84  1029   734 x 106  #FF1B1B1F Show the card after starting on the watch
+   84  1135   734 x 92   #FF44474F When you pick the deck on the watch, not on the phone
+   42  1258   997 x 201  tap
+   84  1284   818 x 57   #FF1B1B1F Decks for the watch
+   84  1341   818 x 92   #FF44474F Reviewed on the watch with the phone locked or in use, silently unless also read aloud
+   42  1522   997 x 70   #FF445E91 Smallest card text
+   42  1592   329 x 126  #FFFFFFFF tap [x] Small
+  376  1592   329 x 126  #FF141B2C tap [ ] Medium
+  710  1592   329 x 126  #FF141B2C tap [ ] Large
+   42  1750   997 x 97   #FF44474F Short cards get bigger text by themselves. A larger smallest size means more cards need scrolling.
+   42  1910   997 x 70   #FF445E91 Long cards
+   42  1980   997 x 201  tap [ ]
+   84  2006   734 x 57   #FF1B1B1F Scroll long cards by themselves
+   84  2063   734 x 92   #FF44474F A line every 2 seconds. Hold a finger and slide to scroll at any time.
+   42  2244   997 x 70   #FF445E91 Battery
+   42  2314   997 x 201  tap [ ]
+   84  2340   734 x 57   #FF1B1B1F Light up with each press
+   84  2397   734 x 92   #FF44474F Also for taps and swipes, and when a card arrives
+   42  2520   997 x 147  tap [ ]
+   84  2565   734 x 57   #FF1B1B1F Show seconds in the session time
+   42  2699   997 x 49   #FF44474F Leaving these two off saves the watch's battery.
+
+> tap Back
+  closes the screen
+
+> tap Always show the card
+  setting mapping/display: null -> 8
+  now shows tap [x]
+  no longer shows tap [ ]
+
+> tap Tap to glance at the card
+  setting mapping/in6: null -> Show card
+  now shows tap [x]
+  no longer shows tap [ ]
+
+> tap Hold to keep the card showing
+  setting mapping/display: null -> 16
+  now shows tap [ ]
+  no longer shows tap [x]
+
+> tap Show the card after starting on the watch
+  setting mapping/display: null -> 32
+  now shows tap [ ]
+  no longer shows tap [x]
+
+> tap Decks for the watch
+  opens another screen
+
+> tap Small
+
+> tap Medium
+  setting mapping/display: null -> 128
+  now shows tap [ ] Small
+  now shows tap [x] Medium
+  no longer shows tap [x] Small
+  no longer shows tap [ ] Medium
+
+> tap Large
+  setting mapping/display: null -> 256
+  now shows tap [ ] Small
+  now shows tap [x] Large
+  no longer shows tap [x] Small
+  no longer shows tap [ ] Large
+
+> tap Scroll long cards by themselves
+  setting mapping/display: null -> 64
+  now shows tap [x]
+  no longer shows tap [ ]
+
+> tap Light up with each press
+  setting mapping/display: null -> 1
+  now shows tap [x]
+  no longer shows tap [ ]
+
+> tap Show seconds in the session time
+  setting mapping/display: null -> 2
+  now shows tap [x]
+  no longer shows tap [ ]
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 145  #FFE3E2E6 Watch screen
+   32   273   576 x 75   #FFADC6FF The card on the watch
+   32   348   576 x 267  tap [ ]
+   64   368   376 x 116  #FFE3E2E6 Always show the card
+   64   484   376 x 111  #FFC4C6D0 To review on the watch itself
+   32   619   576 x 319  tap [ ]
+   64   639   376 x 116  #FFE3E2E6 Tap to glance at the card
+   64   755   376 x 163  #FFC4C6D0 Sets "Tap screen" under Controls to Show card
+   32   942   576 x 371  tap [x]
+   64   962   376 x 116  #FFE3E2E6 Hold to keep the card showing
+   64  1078   376 x 215  #FFC4C6D0 Hold a finger on the watch without sliding. Hold again to stop.
+   32  1317   576 x 373  tap [x]
+   64  1337   376 x 170  #FFE3E2E6 Show the card after starting on the watch
+   64  1507   376 x 163  #FFC4C6D0 When you pick the deck on the watch, not on the phone
+   32  1694   576 x 369  tap
+   64  1714   440 x 62   #FFE3E2E6 Decks for the watch
+   64  1776   440 x 267  #FFC4C6D0 Reviewed on the watch with the phone locked or in use, silently unless also read aloud
+   32  2111   576 x 75   #FFADC6FF Smallest card text
+   32  2186   189 x 96   #FF102F60 tap [x] Small
+  225  2186   189 x 96   #FFDBE2F9 tap [ ] Medium
+  418  2186   190 x 96   #FFDBE2F9 tap [ ] Large
+   32  2306   576 x 288  #FFC4C6D0 Short cards get bigger text by themselves. A larger smallest size means more cards need scrolling.
+   32  2642   576 x 75   #FFADC6FF Long cards
+   32  2717   576 x 371  tap [ ]
+   64  2737   376 x 116  #FFE3E2E6 Scroll long cards by themselves
+   64  2853   376 x 215  #FFC4C6D0 A line every 2 seconds. Hold a finger and slide to scroll at any time.
+   32  3136   576 x 75   #FFADC6FF Battery
+   32  3211   576 x 319  tap [ ]
+   64  3231   376 x 116  #FFE3E2E6 Light up with each press
+   64  3347   376 x 163  #FFC4C6D0 Also for taps and swipes, and when a card arrives
+   32  3534   576 x 156  tap [ ]
+   64  3554   376 x 116  #FFE3E2E6 Show seconds in the session time
+   32  3714   576 x 117  #FFC4C6D0 Leaving these two off saves the watch's battery.

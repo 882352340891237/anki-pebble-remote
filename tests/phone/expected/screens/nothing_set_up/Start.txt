@@ -1,0 +1,109 @@
+   42     0   997 x 284  #FF1B1B1F Hands-free Review
+   42   284   997 x 158  tap
+  231   310   671 x 57   #FF410000 Tap mode is off
+  231   367   671 x 49   #FF410000 Tap to fix this
+   42   447   997 x 201  tap [x]
+   84   473   734 x 57   #FF1B1B1F Read cards aloud
+   84   530   734 x 92   #FF44474F On for the decks you chose. Also a quick settings tile.
+   42   690   997 x 158  tap
+  231   716   671 x 57   #FF1B1B1F Controls
+  231   773   671 x 49   #FF44474F Up: Good, Select: Again, Down: Undo
+   42   853   997 x 158  tap
+  231   879   671 x 57   #FF1B1B1F Buzz
+  231   936   671 x 49   #FF44474F For holds, swipes, failures (medium)
+   42  1016   997 x 158  tap
+  231  1042   671 x 57   #FF1B1B1F Watch screen
+  231  1099   671 x 49   #FF44474F Hold a finger on it to see the card
+   42  1179   997 x 158  tap
+  231  1205   671 x 57   #FF1B1B1F Opening and closing
+  231  1262   671 x 49   #FF44474F Opens when a review starts
+   42  1379   997 x 158  tap
+  231  1405   671 x 57   #FF1B1B1F Reading aloud
+  231  1462   671 x 49   #FF44474F Needs access to your cards
+   42  1542   997 x 158  tap
+  231  1568   671 x 57   #FF1B1B1F Android Auto
+  231  1625   671 x 49   #FF44474F Off
+   42  1742   997 x 201  tap
+  231  1768   671 x 57   #FF1B1B1F How it works
+  231  1825   671 x 92   #FF44474F The two ways into AnkiDroid, reading aloud, the car
+   42  1948   997 x 158  tap
+  231  1974   671 x 57   #FF1B1B1F Setup and help
+  231  2031   671 x 49   #FF44474F Checklist, test, messages, reset
+   42  2111   997 x 158  tap
+  231  2137   671 x 57   #FF1B1B1F About and privacy
+  231  2194   671 x 49   #FF44474F Version ...
+
+> tap Tap mode is off
+  opens another screen
+
+> tap Read cards aloud
+  setting mapping/muted: null -> true
+  now shows tap [ ]
+  now shows Off: nothing is read aloud, and music plays on. Decks ticked for the watch still work.
+  now shows Off
+  no longer shows tap [x]
+  no longer shows On for the decks you chose. Also a quick settings tile.
+  no longer shows Needs access to your cards
+
+> tap Controls
+  opens another screen
+
+> tap Buzz
+  opens another screen
+
+> tap Watch screen
+  opens another screen
+
+> tap Opening and closing
+  opens another screen
+
+> tap Reading aloud
+  opens another screen
+
+> tap Android Auto
+  opens another screen
+
+> tap How it works
+  opens another screen
+
+> tap Setup and help
+  opens another screen
+
+> tap About and privacy
+  opens another screen
+
+==== On a small phone, dark, with large text
+   32     0   576 x 302  #FFE3E2E6 Hands-free Review
+   32   302   576 x 161  tap
+  176   322   328 x 62   #FFFFDAD5 Tap mode is off
+  176   384   328 x 59   #FFFFDAD5 Tap to fix this
+   32   467   576 x 265  tap [x]
+   64   487   376 x 62   #FFE3E2E6 Read cards aloud
+   64   549   376 x 163  #FFC4C6D0 On for the decks you chose. Also a quick settings tile.
+   32   764   576 x 265  tap
+  176   784   328 x 62   #FFE3E2E6 Controls
+  176   846   328 x 163  #FFC4C6D0 Up: Good, Select: Again, Down: Undo
+   32  1033   576 x 265  tap
+  176  1053   328 x 62   #FFE3E2E6 Buzz
+  176  1115   328 x 163  #FFC4C6D0 For holds, swipes, failures (medium)
+   32  1302   576 x 213  tap
+  176  1322   328 x 62   #FFE3E2E6 Watch screen
+  176  1384   328 x 111  #FFC4C6D0 Hold a finger on it to see the card
+   32  1519   576 x 267  tap
+  176  1539   328 x 116  #FFE3E2E6 Opening and closing
+  176  1655   328 x 111  #FFC4C6D0 Opens when a review starts
+   32  1818   576 x 213  tap
+  176  1838   328 x 62   #FFE3E2E6 Reading aloud
+  176  1900   328 x 111  #FFC4C6D0 Needs access to your cards
+   32  2035   576 x 161  tap
+  176  2055   328 x 62   #FFE3E2E6 Android Auto
+  176  2117   328 x 59   #FFC4C6D0 Off
+   32  2228   576 x 317  tap
+  176  2248   328 x 62   #FFE3E2E6 How it works
+  176  2310   328 x 215  #FFC4C6D0 The two ways into AnkiDroid, reading aloud, the car
+   32  2549   576 x 213  tap
+  176  2569   328 x 62   #FFE3E2E6 Setup and help
+  176  2631   328 x 111  #FFC4C6D0 Checklist, test, messages, reset
+   32  2766   576 x 215  tap
+  176  2786   328 x 116  #FFE3E2E6 About and privacy
+  176  2902   328 x 59   #FFC4C6D0 Version ...

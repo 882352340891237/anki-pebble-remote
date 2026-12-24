@@ -1,0 +1,258 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F My rules
+   42   390   997 x 97   #FF44474F What the signs on your cards mean. The app starts with a few common ones: change them to suit your cards.
+   42   529   997 x 201  tap
+   84   555   734 x 57   #FF1B1B1F ()
+   84   612   734 x 92   #FF44474F "dissimilar word" with the question, in language decks
+  860   587   137 x 84   tap [x] Use the rule for ()
+   42   735   997 x 201  tap
+   84   761   734 x 57   #FF1B1B1F )word(
+   84   818   734 x 92   #FF44474F "word, not quite similar" with the question, in language decks
+  860   793   137 x 84   tap [x] Use the rule for )*(
+   42   941   997 x 201  tap
+   84   967   734 x 57   #FF1B1B1F (word(
+   84  1024   734 x 92   #FF44474F "word, different ending" with the question, in language decks
+  860   999   137 x 84   tap [x] Use the rule for (*(
+   42  1147   997 x 201  tap
+   84  1173   734 x 57   #FF1B1B1F )word)
+   84  1230   734 x 92   #FF44474F "word, different start" with the question, in language decks
+  860  1205   137 x 84   tap [x] Use the rule for )*)
+   42  1353   997 x 201  tap
+   84  1379   734 x 57   #FF1B1B1F (careful)
+   84  1436   734 x 92   #FF44474F "be careful!" with the question, in language decks
+  860  1411   137 x 84   tap [x] Use the rule for (careful)
+   42  1559   997 x 201  tap
+   84  1585   734 x 57   #FF1B1B1F (watch out)
+   84  1642   734 x 92   #FF44474F "watch out!" with the question, in language decks
+  860  1617   137 x 84   tap [x] Use the rule for (watch out)
+   42  1765   997 x 158  tap
+   84  1791   734 x 57   #FF1B1B1F (word)
+   84  1848   734 x 49   #FF44474F Stressed, if other meanings aren't in brackets
+  860  1802   137 x 84   tap [x] Use the rule for (*)
+   42  1965   997 x 126  #FFFFFFFF tap Add a rule
+   42  2154   997 x 70   #FF445E91 The whole list
+   42  2224   997 x 147  tap
+   84  2269   913 x 57   #FF1B1B1F Turn all off
+   42  2376   997 x 158  tap
+   84  2402   913 x 57   #FF1B1B1F Put the starting rules back
+   84  2459   913 x 49   #FF44474F Rules for other signs stay
+   42  2539   997 x 158  tap
+   84  2565   913 x 57   #FF1B1B1F Copy my rules
+   84  2622   913 x 49   #FF44474F As text, to keep, share or change
+   42  2702   997 x 158  tap
+   84  2728   913 x 57   #FF1B1B1F Paste rules
+   84  2785   913 x 49   #FF44474F From another phone or a chatbot
+   42  2923   997 x 70   #FF445E91 Let a chatbot write them
+   42  2993   997 x 158  tap
+   84  3019   818 x 57   #FF1B1B1F 1. Save your cards as text
+   84  3076   818 x 49   #FF44474F To a file, for the decks you choose
+   42  3156   997 x 158  tap
+   84  3182   913 x 57   #FF1B1B1F 2. Copy the prompt
+   84  3239   913 x 49   #FF44474F Send it with the file to any chatbot
+   42  3319   997 x 158  tap
+   84  3345   913 x 57   #FF1B1B1F 3. Paste the answer
+   84  3402   913 x 49   #FF44474F You see what changes before it does
+   42  3509   997 x 97   #FF44474F Your cards go to the chatbot you use, and its maker may keep them. This app sends nothing itself.
+
+> tap Back
+  closes the screen
+
+> tap ()
+  opens another screen
+
+> tap Use the rule for ()
+  setting mapping/rules: null -> Off, question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)
+  setting mapping/undo: null -> Hands-free Review settings||[Rules]|Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)||End of settings
+  now shows tap [ ] Use the rule for ()
+  now shows Undo the last change
+  now shows tap
+  no longer shows tap [x] Use the rule for ()
+
+> tap )word(
+  opens another screen
+
+> tap Use the rule for )*(
+  setting mapping/rules: null -> Question, language decks: () = dissimilar word|Off, question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)
+  setting mapping/undo: null -> Hands-free Review settings||[Rules]|Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)||End of settings
+  now shows tap [ ] Use the rule for )*(
+  now shows Undo the last change
+  now shows tap
+  no longer shows tap [x] Use the rule for )*(
+
+> tap (word(
+  opens another screen
+
+> tap Use the rule for (*(
+  setting mapping/rules: null -> Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Off, question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)
+  setting mapping/undo: null -> Hands-free Review settings||[Rules]|Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)||End of settings
+  now shows tap [ ] Use the rule for (*(
+  now shows Undo the last change
+  now shows tap
+  no longer shows tap [x] Use the rule for (*(
+
+> tap )word)
+  opens another screen
+
+> tap Use the rule for )*)
+  setting mapping/rules: null -> Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Off, question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)
+  setting mapping/undo: null -> Hands-free Review settings||[Rules]|Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)||End of settings
+  now shows tap [ ] Use the rule for )*)
+  now shows Undo the last change
+  now shows tap
+  no longer shows tap [x] Use the rule for )*)
+
+> tap (careful)
+  opens another screen
+
+> tap Use the rule for (careful)
+  setting mapping/rules: null -> Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Off, question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)
+  setting mapping/undo: null -> Hands-free Review settings||[Rules]|Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)||End of settings
+  now shows tap [ ] Use the rule for (careful)
+  now shows Undo the last change
+  now shows tap
+  no longer shows tap [x] Use the rule for (careful)
+
+> tap (watch out)
+  opens another screen
+
+> tap Use the rule for (watch out)
+  setting mapping/rules: null -> Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Off, question, language decks: (watch out) = watch out!|Stress: (*)
+  setting mapping/undo: null -> Hands-free Review settings||[Rules]|Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)||End of settings
+  now shows tap [ ] Use the rule for (watch out)
+  now shows Undo the last change
+  now shows tap
+  no longer shows tap [x] Use the rule for (watch out)
+
+> tap (word)
+  opens another screen
+
+> tap Use the rule for (*)
+  setting mapping/rules: null -> Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Off, stress: (*)
+  setting mapping/undo: null -> Hands-free Review settings||[Rules]|Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)||End of settings
+  now shows tap [ ] Use the rule for (*)
+  now shows Undo the last change
+  now shows tap
+  no longer shows tap [x] Use the rule for (*)
+
+> tap Add a rule
+  opens another screen
+
+> tap Turn all off
+  setting mapping/rules: null -> Off, question, language decks: () = dissimilar word|Off, question, language decks: )*( = *, not quite similar|Off, question, language decks: (*( = *, different ending|Off, question, language decks: )*) = *, different start|Off, question, language decks: (careful) = be careful!|Off, question, language decks: (watch out) = watch out!|Off, stress: (*)
+  setting mapping/undo: null -> Hands-free Review settings||[Rules]|Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)||End of settings
+  now shows tap [ ] Use the rule for ()
+  now shows tap [ ] Use the rule for )*(
+  now shows tap [ ] Use the rule for (*(
+  now shows tap [ ] Use the rule for )*)
+  now shows tap [ ] Use the rule for (careful)
+  now shows tap [ ] Use the rule for (watch out)
+  now shows tap [ ] Use the rule for (*)
+  now shows Undo the last change
+  now shows Turn all on
+  now shows tap
+  no longer shows tap [x] Use the rule for ()
+  no longer shows tap [x] Use the rule for )*(
+  no longer shows tap [x] Use the rule for (*(
+  no longer shows tap [x] Use the rule for )*)
+  no longer shows tap [x] Use the rule for (careful)
+  no longer shows tap [x] Use the rule for (watch out)
+  no longer shows tap [x] Use the rule for (*)
+  no longer shows Turn all off
+
+> tap Put the starting rules back
+  setting mapping/rules: null -> Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)
+  setting mapping/undo: null -> Hands-free Review settings||[Rules]|Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)||End of settings
+  now shows Undo the last change
+  now shows tap
+
+> tap Copy my rules
+  note: Rules copied.
+
+> tap Paste rules
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Paste
+        0   190   955 x 91   #FF44474F Text around the settings doesn't matter.
+       63   281   829 x 585  #FF1B1B1F field "Hands-free Review settings
+    
+    [Rules]
+    …" Hands-free Review settings||[Rules]|Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)||End of settings
+      475   908   237 x 126  #FF445E91 tap Cancel
+      712   908   201 x 126  #FF445E91 tap Next
+  > then Cancel
+  > then Next
+
+> tap 1. Save your cards as text
+  opens another screen
+
+> tap 2. Copy the prompt
+  note: Prompt copied.
+
+> tap 3. Paste the answer
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Paste
+        0   190   955 x 91   #FF44474F Text around the settings doesn't matter.
+       63   281   829 x 585  #FF1B1B1F field "Hands-free Review settings
+    
+    [Rules]
+    …" I review my Anki flashcards by ear. An Android app reads both sides aloud with the phone's text-to-speech voices. I mark my cards with signs of my own, such as odd brackets and short forms. Please work out what they mean from my cards, and write rules so that the app says them properly.||My cards are in the file or text I send with this message: one note per line, its fields separated by tabs. The first two fields are usually the two sides. It may be a sample. A / stands for a line break, and {{c1::...}} is Anki's own mark for a gap.||WHAT TO DO|1. Read all the cards, not only the first ones. If you can run code, use it to count every kind of bracket, sign and short form, and to list the rare ones. Look closely at brackets that are empty, that face the wrong way, or that have no other half. If a pattern like that is on two cards or more, it is probably meant, not a typing mistake. Treat each way of facing as a sign of its own: )word(, (word( and )word) may mean three things. Look too for words in brackets that talk to me instead of giving a meaning, such as a warning.|2. Work out what each one means by comparing the cards it is on with the cards it isn't on. Compare the two sides: a sign may say how alike the two words look, which meaning matters most, or how the word is used.|3. Leave out what the app already does (the list is below).|4. Before you write the rules, tell me briefly what you found, with an example card for each, and ask me about any sign you aren't sure of. Don't guess. If I don't answer, leave those out.|5. Then give me the rules as one block to copy, exactly in the format below, with nothing else in the block.||WHAT THE APP ALREADY DOES|- Word kinds and grammar in brackets, such as (n), (adj), (v), (nm), (nc), (pl), (inf), (subj pl), (obj fam): said in full.|- Notes in brackets about spelling or length, such as (no D), (starts with S), (longer), (2 words), (3 ways): said with the question only.|- Notes that begin with "not", such as (not a verb), and reminders such as (noun!): said with the question only.|- Common short forms, such as sth, sb, e.g., etc., w/o.|- Other text in brackets: read as it is, on both sides.|- Gaps such as [...], arrows, fractions, formulas, units.|- "the" and "to" are added to a meaning when the other side shows it's a noun or a verb.||THE FORMAT|Each rule is one line: what to do, a colon, what is on the card. For the first three kinds, then " = " and the words to say.||Question: SIGN = WORDS|   Says the words when that side is the question. In the answer the sign is left out, but the text of * stays. For a sign around or beside a meaning.|Hint: SIGN = WORDS|   The same, but in the answer all of it is left out, the text of * too. For a note that isn't a meaning.|Both sides: SIGN = WORDS|   Says the words on both sides. For short forms.|Stress: SIGN|   Says what * stands for with more stress. Stress: (*) is special: it stresses a meaning in brackets in a list where others have none, as in "(big), large".|Skip: SIGN|   Leaves out the sign and what * stands for, on both sides.||- * in the sign stands for any text, at most once. * in the words puts that text there. Example: "Question: <*> = *, slang" reads "<dough>" as "dough, slang".|- Add "language decks" for a sign that only means something on vocabulary cards, as in "Question, language decks: ...". Use it for signs made only of punctuation.|- Brackets must be on the card exactly as in the sign. A sign with words, such as (rare), also matches (rare!!).|- The words are read by a voice for English, so write them in English. Keep them to a few words.|- Write no rule for a sign that only separates things, such as | or ; or a line between two forms. It is read as a pause already. Only write one if I ask for it.|- Write rules only for signs I made up, not for ordinary words or notes that read fine as they are. Fewer rules are better.|- There is no other syntax: no regular expressions, no comments.||The block starts and ends like this:||```|Hands-free Review settings||[Rules]|Question, language decks: SIGN = WORDS|Both sides: SIGN = WORDS||[Settings]|My language = English||End of settings|```||"My language" is the language my cards explain things in, by its English name. Leave out [Settings] if English is right. Don't add other settings.||MY RULES NOW|Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)||If one of these fits my cards, leave it out of your block. If one is wrong for my cards, put the right one in: a rule for the same sign replaces it.|
+      475   908   237 x 126  #FF445E91 tap Cancel
+      712   908   201 x 126  #FF445E91 tap Next
+  > then Cancel
+  > then Next
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 145  #FFE3E2E6 My rules
+   32   297   576 x 288  #FFC4C6D0 What the signs on your cards mean. The app starts with a few common ones: change them to suit your cards.
+   32   617   576 x 265  tap
+   64   637   376 x 62   #FFE3E2E6 ()
+   64   699   376 x 163  #FFC4C6D0 "dissimilar word" with the question, in language decks
+  472   717   104 x 64   tap [x] Use the rule for ()
+   32   886   576 x 317  tap
+   64   906   376 x 62   #FFE3E2E6 )word(
+   64   968   376 x 215  #FFC4C6D0 "word, not quite similar" with the question, in language decks
+  472  1012   104 x 64   tap [x] Use the rule for )*(
+   32  1207   576 x 317  tap
+   64  1227   376 x 62   #FFE3E2E6 (word(
+   64  1289   376 x 215  #FFC4C6D0 "word, different ending" with the question, in language decks
+  472  1333   104 x 64   tap [x] Use the rule for (*(
+   32  1528   576 x 317  tap
+   64  1548   376 x 62   #FFE3E2E6 )word)
+   64  1610   376 x 215  #FFC4C6D0 "word, different start" with the question, in language decks
+  472  1654   104 x 64   tap [x] Use the rule for )*)
+   32  1849   576 x 265  tap
+   64  1869   376 x 62   #FFE3E2E6 (careful)
+   64  1931   376 x 163  #FFC4C6D0 "be careful!" with the question, in language decks
+  472  1949   104 x 64   tap [x] Use the rule for (careful)
+   32  2118   576 x 265  tap
+   64  2138   376 x 62   #FFE3E2E6 (watch out)
+   64  2200   376 x 163  #FFC4C6D0 "watch out!" with the question, in language decks
+  472  2218   104 x 64   tap [x] Use the rule for (watch out)
+   32  2387   576 x 265  tap
+   64  2407   376 x 62   #FFE3E2E6 (word)
+   64  2469   376 x 163  #FFC4C6D0 Stressed, if other meanings aren't in brackets
+  472  2487   104 x 64   tap [x] Use the rule for (*)
+   32  2684   576 x 96   #FF102F60 tap Add a rule
+   32  2828   576 x 75   #FFADC6FF The whole list
+   32  2903   576 x 112  tap
+   64  2928   512 x 62   #FFE3E2E6 Turn all off
+   32  3019   576 x 215  tap
+   64  3039   512 x 116  #FFE3E2E6 Put the starting rules back
+   64  3155   512 x 59   #FFC4C6D0 Rules for other signs stay
+   32  3238   576 x 213  tap
+   64  3258   512 x 62   #FFE3E2E6 Copy my rules
+   64  3320   512 x 111  #FFC4C6D0 As text, to keep, share or change
+   32  3455   576 x 213  tap
+   64  3475   512 x 62   #FFE3E2E6 Paste rules
+   64  3537   512 x 111  #FFC4C6D0 From another phone or a chatbot
+   32  3716   576 x 75   #FFADC6FF Let a chatbot write them
+   32  3791   576 x 267  tap
+   64  3811   440 x 116  #FFE3E2E6 1. Save your cards as text
+   64  3927   440 x 111  #FFC4C6D0 To a file, for the decks you choose
+   32  4062   576 x 213  tap
+   64  4082   512 x 62   #FFE3E2E6 2. Copy the prompt
+   64  4144   512 x 111  #FFC4C6D0 Send it with the file to any chatbot
+   32  4279   576 x 213  tap
+   64  4299   512 x 62   #FFE3E2E6 3. Paste the answer
+   64  4361   512 x 111  #FFC4C6D0 You see what changes before it does
+   32  4516   576 x 288  #FFC4C6D0 Your cards go to the chatbot you use, and its maker may keep them. This app sends nothing itself.

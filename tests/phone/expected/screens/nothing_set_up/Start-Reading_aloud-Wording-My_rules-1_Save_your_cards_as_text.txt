@@ -1,0 +1,36 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F Cards as text
+   42   390   997 x 191  #FF44474F Text of your cards to give to a chatbot, with the prompt from My rules. The file has one card per line, and no pictures, sound or review history. The app sends it nowhere: you choose where it goes.
+   42   644   997 x 70   #FF445E91 Which cards
+   42   714   997 x 201  tap [x]
+  189   740   808 x 57   #FF141B2C The ones that help
+  189   797   808 x 92   #FF141B2C A few of each kind of sign, bracket and short form, and some plain ones
+   42   920   997 x 158  tap [ ]
+  189   946   808 x 57   #FF1B1B1F All cards
+  189  1003   808 x 49   #FF44474F Too much for many chatbots
+   42  1120   997 x 126  #FFFFFFFF tap Save as a text file
+   42  1278   997 x 49   #FF44474F First go back and allow access to AnkiDroid's cards.
+
+> tap Back
+  closes the screen
+
+> tap The ones that help
+
+> tap All cards
+
+> tap Save as a text file
+  note: Tick a deck first.
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 145  #FFE3E2E6 Cards as text
+   32   297   576 x 459  #FFC4C6D0 Text of your cards to give to a chatbot, with the prompt from My rules. The file has one card per line, and no pictures, sound or review history. The app sends it nowhere: you choose where it goes.
+   32   804   576 x 75   #FFADC6FF Which cards
+   32   879   576 x 317  tap [x]
+  144   899   432 x 62   #FFDBE2F9 The ones that help
+  144   961   432 x 215  #FFDBE2F9 A few of each kind of sign, bracket and short form, and some plain ones
+   32  1200   576 x 213  tap [ ]
+  144  1220   432 x 62   #FFE3E2E6 All cards
+  144  1282   432 x 111  #FFC4C6D0 Too much for many chatbots
+   32  1445   576 x 96   #FF102F60 tap Save as a text file
+   32  1565   576 x 174  #FFC4C6D0 First go back and allow access to AnkiDroid's cards.

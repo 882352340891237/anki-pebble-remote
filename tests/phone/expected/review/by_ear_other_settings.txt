@@ -1,0 +1,86 @@
+AnkiDroid: opens Spanish::Animals (finger)
+
+> the remote opens
+  answer: none
+  answer: ACK
+  watch: STATUS=0 VIBES=14 VIBE_LEVEL=1 DISPLAY=312 SCROLL=1 REVIEW_OPEN=0 labels=Good, Bury card, Undo, Red flag, Suspend card, Replay, -, Hard, Easy, Good, Again, -, Undo
+  watch: STATUS=0 VIBES=14 VIBE_LEVEL=1 DISPLAY=312 SCROLL=1 REVIEW_OPEN=0 labels=Good, Bury card, Undo, Red flag, Suspend card, Replay, -, Hard, Easy, Good, Again, -, Undo
+
+> the phone locks
+
+> the decks, from a locked phone
+  answer: ACK
+  watch: DECKS=0~Teapots~4|*1~Animals~4|g0~Japanese~1|
+
+> a deck by its line
+  AnkiDroid: opens Spanish::Animals (provider)
+  answer: ACK
+  voice: en-US: the hedgehog
+  watch: STATUS=0 REVIEW_OPEN=1 COUNTS=
+  watch card: CARD_TAG=Spanish::Animals CARD_Q=the hedgehog CARD_A=
+  watch card: CARD_TAG=Spanish::Animals CARD_Q=the hedgehog CARD_A=
+  watch counts: COUNTS=4,0,0
+  watch review: REVIEW_OPEN=1
+
+> Good shows the answer
+  answer: ACK
+  voice: es-us-x-sfb-local: el erizo
+  watch card: CARD_TAG=Spanish::Animals CARD_Q=the hedgehog CARD_A=el erizo
+
+> Good
+  answer: ACK
+  voice: en-US: Good.
+  voice: (200 ms pause)
+  voice: es-us-x-sfb-local: el pulpo
+  watch card: CARD_TAG=Spanish::Animals CARD_Q=el pulpo CARD_A=
+
+> Undo
+  answer: ACK
+  voice: en-US: Undone.
+  voice: (200 ms pause)
+  voice: en-US: the hedgehog
+  watch card: CARD_TAG=Spanish::Animals CARD_Q=the hedgehog CARD_A=
+
+> Undo with nothing left
+  answer: NACK
+  voice: en-US: Nothing to undo.
+  watch: STATUS=8
+
+> Replay
+  answer: ACK
+  voice: en-US: the hedgehog
+
+> Red flag
+  answer: NACK
+  voice: en-US: That needs the screen on.
+  watch: STATUS=7
+
+> Bury
+  AnkiDroid: card 21 buried (provider)
+  answer: ACK
+  voice: en-US: Buried.
+  voice: (200 ms pause)
+  voice: es-us-x-sfb-local: el pulpo
+  watch card: CARD_TAG=Spanish::Animals CARD_Q=el pulpo CARD_A=
+  watch counts: COUNTS=3,0,0
+
+> Suspend
+  AnkiDroid: card 22 reversed suspended (provider)
+  answer: ACK
+  voice: en-US: Suspended.
+  voice: (200 ms pause)
+  voice: en-US: the snail
+  watch card: CARD_TAG=Spanish::Animals CARD_Q=the snail CARD_A=
+  watch counts: COUNTS=2,0,0
+
+> Good shows the answer
+  answer: ACK
+  voice: es-us-x-sfb-local: el caracol
+  watch: STOP_APP
+  watch card: CARD_TAG=Spanish::Animals CARD_Q=the snail CARD_A=el caracol
+
+> Good after four minutes
+  answer: ACK
+  voice: es-us-x-sfb-local: el caracol
+  watch: STATUS=0 VIBES=14 VIBE_LEVEL=1 DISPLAY=312 SCROLL=1 REVIEW_OPEN=1 labels=Good, Bury card, Undo, Red flag, Suspend card, Replay, -, Hard, Easy, Good, Again, -, Undo
+  watch card: CARD_TAG=Spanish::Animals CARD_Q=the snail CARD_A=el caracol

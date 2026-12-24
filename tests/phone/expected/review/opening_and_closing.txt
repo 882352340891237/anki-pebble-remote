@@ -1,0 +1,42 @@
+> a review starts
+  voice: en-US: Where does a teapot sleep?
+  watch: START_APP
+
+> the remote opens
+  answer: none
+  watch: STATUS=0 VIBES=14 VIBE_LEVEL=1 DISPLAY=48 SCROLL=1 REVIEW_OPEN=1 labels=Good, Again, Undo, Easy, Hard, Voice, -, Hard, Easy, Good, Again, -, Undo
+  watch counts: COUNTS=4,0,0
+
+> another app
+  watch review: REVIEW_OPEN=0
+
+> back in time
+  watch review: REVIEW_OPEN=1
+
+> another app again
+  watch review: REVIEW_OPEN=0
+
+> for 40 seconds
+  watch: STOP_APP
+
+> a review again
+  voice: en-US: Where does a teapot sleep?
+  watch: START_APP
+
+> the remote opens
+  answer: none
+  watch: STATUS=0 VIBES=14 VIBE_LEVEL=1 DISPLAY=48 SCROLL=1 REVIEW_OPEN=1 labels=Good, Again, Undo, Easy, Hard, Voice, -, Hard, Easy, Good, Again, -, Undo
+
+> Back on the watch
+  answer: none
+
+> another card
+  voice: en-US: In a cosy
+
+> the remote opens from the watch, and nothing is pressed
+  answer: none
+  watch: STATUS=0 VIBES=14 VIBE_LEVEL=1 DISPLAY=48 SCROLL=1 REVIEW_OPEN=0 labels=Good, Again, Undo, Easy, Hard, Voice, -, Hard, Easy, Good, Again, -, Undo
+  watch: STOP_APP
+
+> always: a review
+  voice: en-US: Where does a teapot sleep?

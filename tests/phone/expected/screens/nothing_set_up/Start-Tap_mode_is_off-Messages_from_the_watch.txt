@@ -1,0 +1,25 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F Messages
+   42   390   997 x 97   #FF44474F The newest is at the top. Copy them if you want to report a problem.
+   42   529   997 x 160  #FF1B1B1F Nothing from the watch yet. Open Hands-free Review on the watch and press a button.
+   42   731   997 x 126  #FFFFFFFF tap Copy
+   42   899   997 x 126  #FF141B2C tap Refresh
+   42  1088   997 x 70   #FF445E91 Last time the phone's screen was off
+   42  1158   997 x 173  #FF1B1B1F The screen hasn't gone off since this app started.|No watch press since this app started.
+
+> tap Back
+  closes the screen
+
+> tap Copy
+
+> tap Refresh
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 145  #FFE3E2E6 Messages
+   32   297   576 x 174  #FFC4C6D0 The newest is at the top. Copy them if you want to report a problem.
+   32   503   576 x 249  #FFE3E2E6 Nothing from the watch yet. Open Hands-free Review on the watch and press a button.
+   32   784   576 x 96   #FF102F60 tap Copy
+   32   912   576 x 96   #FFDBE2F9 tap Refresh
+   32  1056   576 x 127  #FFADC6FF Last time the phone's screen was off
+   32  1183   576 x 296  #FFE3E2E6 The screen hasn't gone off since this app started.|No watch press since this app started.

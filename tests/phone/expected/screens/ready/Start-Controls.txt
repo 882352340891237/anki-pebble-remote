@@ -1,0 +1,1010 @@
+   11    21   126 x 126  tap Back
+   42   168   997 x 190  #FF1B1B1F Controls
+   42   358   997 x 70   #FF445E91 Buttons
+   42   428   997 x 158  tap
+   84   454   913 x 57   #FF1B1B1F Up button
+   84   511   913 x 49   #FF44474F Good
+   42   591   997 x 158  tap
+   84   617   913 x 57   #FF1B1B1F Select button
+   84   674   913 x 49   #FF44474F Again
+   42   754   997 x 158  tap
+   84   780   913 x 57   #FF1B1B1F Down button
+   84   837   913 x 49   #FF44474F Undo
+   42   917   997 x 158  tap
+   84   943   913 x 57   #FF1B1B1F Hold Up
+   84  1000   913 x 49   #FF44474F Easy
+   42  1080   997 x 158  tap
+   84  1106   913 x 57   #FF1B1B1F Hold Select
+   84  1163   913 x 49   #FF44474F Hard
+   42  1243   997 x 158  tap
+   84  1269   913 x 57   #FF1B1B1F Hold Down
+   84  1326   913 x 49   #FF44474F Voice on/off
+   42  1433   997 x 97   #FF44474F While the question shows, a grade first shows the answer. The next press grades the card.
+   42  1593   997 x 70   #FF445E91 Touch and wrist
+   42  1663   997 x 158  tap
+   84  1689   913 x 57   #FF1B1B1F Swipe up
+   84  1746   913 x 49   #FF44474F Good
+   42  1826   997 x 158  tap
+   84  1852   913 x 57   #FF1B1B1F Swipe down
+   84  1909   913 x 49   #FF44474F Again
+   42  1989   997 x 158  tap
+   84  2015   913 x 57   #FF1B1B1F Swipe left
+   84  2072   913 x 49   #FF44474F Hard
+   42  2152   997 x 158  tap
+   84  2178   913 x 57   #FF1B1B1F Swipe right
+   84  2235   913 x 49   #FF44474F Easy
+   42  2315   997 x 158  tap
+   84  2341   913 x 57   #FF1B1B1F Tap screen
+   84  2398   913 x 49   #FF44474F Nothing
+   42  2478   997 x 158  tap
+   84  2504   913 x 57   #FF1B1B1F Double tap
+   84  2561   913 x 49   #FF44474F Undo
+   42  2641   997 x 158  tap
+   84  2667   913 x 57   #FF1B1B1F Wrist flick
+   84  2724   913 x 49   #FF44474F Nothing
+   42  2862   997 x 70   #FF445E91 Scroll long cards
+   42  2932   997 x 201  tap [x]
+  189  2958   808 x 57   #FF141B2C Hold, then slide
+  189  3015   808 x 92   #FF141B2C Hold a finger on the watch until it buzzes, then slide up or down.
+   42  3138   997 x 158  tap [ ]
+  189  3164   808 x 57   #FF1B1B1F Swipe up or down
+  189  3221   808 x 49   #FF44474F Takes the place of what those swipes do above.
+   42  3301   997 x 158  tap [ ]
+  189  3327   808 x 57   #FF1B1B1F Off
+  189  3384   808 x 49   #FF44474F Or set any input above to Scroll up or Scroll down.
+   42  3522   997 x 70   #FF445E91 Reviewing by ear
+   42  3592   997 x 244  tap [x]
+   84  3618   734 x 57   #FF1B1B1F Undo reads the card again first
+   84  3675   734 x 135  #FF44474F A second Undo within 10 seconds goes back a card, and says "Back one card". Off: every Undo goes back.
+   42  3868   997 x 97   #FF44474F Any input can also be set to Voice on/off, to turn reading aloud off or on from the watch.
+
+> tap Back
+  closes the screen
+
+> tap Up button
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Up button
+       42    95   871 x 147  tap [ ]
+      189   140   682 x 57   #FF1B1B1F Nothing
+       42   247   871 x 147  tap [ ]
+      189   292   682 x 57   #FF1B1B1F Show answer
+       42   399   871 x 147  tap [ ]
+      189   444   682 x 57   #FF1B1B1F Again
+       42   551   871 x 147  tap [ ]
+      189   596   682 x 57   #FF1B1B1F Hard
+       42   703   871 x 147  tap [x]
+      189   748   682 x 57   #FF141B2C Good
+       42   855   871 x 147  tap [ ]
+      189   900   682 x 57   #FF1B1B1F Easy
+       42  1007   871 x 147  tap [ ]
+      189  1052   682 x 57   #FF1B1B1F Undo
+       42  1159   871 x 147  tap [ ]
+      189  1204   682 x 57   #FF1B1B1F Replay
+       42  1311   871 x 147  tap [ ]
+      189  1356   682 x 57   #FF1B1B1F Scroll up
+       42  1463   871 x 147  tap [ ]
+      189  1508   682 x 57   #FF1B1B1F Scroll down
+       42  1615   871 x 147  tap [ ]
+      189  1660   682 x 57   #FF1B1B1F Bury card
+       42  1767   871 x 147  tap [ ]
+      189  1812   682 x 57   #FF1B1B1F Bury note
+       42  1919   871 x 147  tap [ ]
+      189  1964   682 x 57   #FF1B1B1F Suspend card
+       42  2071   871 x 147  tap [ ]
+      189  2116   682 x 57   #FF1B1B1F Suspend note
+       42  2223   871 x 147  tap [ ]
+      189  2268   682 x 57   #FF1B1B1F Mark note
+       42  2375   871 x 147  tap [ ]
+      189  2420   682 x 57   #FF1B1B1F Red flag
+       42  2527   871 x 147  tap [ ]
+      189  2572   682 x 57   #FF1B1B1F Orange flag
+       42  2679   871 x 147  tap [ ]
+      189  2724   682 x 57   #FF1B1B1F Green flag
+       42  2831   871 x 147  tap [ ]
+      189  2876   682 x 57   #FF1B1B1F Blue flag
+       42  2983   871 x 147  tap [ ]
+      189  3028   682 x 57   #FF1B1B1F Show card
+       42  3135   871 x 147  tap [ ]
+      189  3180   682 x 57   #FF1B1B1F Voice on/off
+      676  1752   237 x 126  #FF445E91 tap Cancel
+  > then Nothing
+    setting mapping/in0: null -> 
+    now shows Nothing
+    no longer shows Good
+  > then Show answer
+    setting mapping/in0: null -> Show answer
+    now shows Show answer
+    no longer shows Good
+  > then Again
+    setting mapping/in0: null -> Again
+    now shows Again
+    no longer shows Good
+  > then Hard
+    setting mapping/in0: null -> Hard
+    now shows Hard
+    no longer shows Good
+  > then Voice on/off
+    setting mapping/in0: null -> Voice on/off
+    now shows Voice on/off
+    no longer shows Good
+  > then Cancel
+
+> tap Select button
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Select button
+       42   190   871 x 147  tap [ ]
+      189   235   682 x 57   #FF1B1B1F Nothing
+       42   342   871 x 147  tap [ ]
+      189   387   682 x 57   #FF1B1B1F Show answer
+       42   494   871 x 147  tap [x]
+      189   539   682 x 57   #FF141B2C Again
+       42   646   871 x 147  tap [ ]
+      189   691   682 x 57   #FF1B1B1F Hard
+       42   798   871 x 147  tap [ ]
+      189   843   682 x 57   #FF1B1B1F Good
+       42   950   871 x 147  tap [ ]
+      189   995   682 x 57   #FF1B1B1F Easy
+       42  1102   871 x 147  tap [ ]
+      189  1147   682 x 57   #FF1B1B1F Undo
+       42  1254   871 x 147  tap [ ]
+      189  1299   682 x 57   #FF1B1B1F Replay
+       42  1406   871 x 147  tap [ ]
+      189  1451   682 x 57   #FF1B1B1F Scroll up
+       42  1558   871 x 147  tap [ ]
+      189  1603   682 x 57   #FF1B1B1F Scroll down
+       42  1710   871 x 147  tap [ ]
+      189  1755   682 x 57   #FF1B1B1F Bury card
+       42  1862   871 x 147  tap [ ]
+      189  1907   682 x 57   #FF1B1B1F Bury note
+       42  2014   871 x 147  tap [ ]
+      189  2059   682 x 57   #FF1B1B1F Suspend card
+       42  2166   871 x 147  tap [ ]
+      189  2211   682 x 57   #FF1B1B1F Suspend note
+       42  2318   871 x 147  tap [ ]
+      189  2363   682 x 57   #FF1B1B1F Mark note
+       42  2470   871 x 147  tap [ ]
+      189  2515   682 x 57   #FF1B1B1F Red flag
+       42  2622   871 x 147  tap [ ]
+      189  2667   682 x 57   #FF1B1B1F Orange flag
+       42  2774   871 x 147  tap [ ]
+      189  2819   682 x 57   #FF1B1B1F Green flag
+       42  2926   871 x 147  tap [ ]
+      189  2971   682 x 57   #FF1B1B1F Blue flag
+       42  3078   871 x 147  tap [ ]
+      189  3123   682 x 57   #FF1B1B1F Show card
+       42  3230   871 x 147  tap [ ]
+      189  3275   682 x 57   #FF1B1B1F Voice on/off
+      676  1752   237 x 126  #FF445E91 tap Cancel
+  > then Nothing
+    setting mapping/in1: null -> 
+    now shows Nothing
+    no longer shows Again
+  > then Show answer
+    setting mapping/in1: null -> Show answer
+    now shows Show answer
+    no longer shows Again
+  > then Again
+    setting mapping/in1: null -> Again
+  > then Hard
+    setting mapping/in1: null -> Hard
+    now shows Hard
+    no longer shows Again
+  > then Voice on/off
+    setting mapping/in1: null -> Voice on/off
+    now shows Voice on/off
+    no longer shows Again
+  > then Cancel
+
+> tap Down button
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Down button
+       42  -209   871 x 147  tap [ ]
+      189  -164   682 x 57   #FF1B1B1F Nothing
+       42   -57   871 x 147  tap [ ]
+      189   -12   682 x 57   #FF1B1B1F Show answer
+       42    95   871 x 147  tap [ ]
+      189   140   682 x 57   #FF1B1B1F Again
+       42   247   871 x 147  tap [ ]
+      189   292   682 x 57   #FF1B1B1F Hard
+       42   399   871 x 147  tap [ ]
+      189   444   682 x 57   #FF1B1B1F Good
+       42   551   871 x 147  tap [ ]
+      189   596   682 x 57   #FF1B1B1F Easy
+       42   703   871 x 147  tap [x]
+      189   748   682 x 57   #FF141B2C Undo
+       42   855   871 x 147  tap [ ]
+      189   900   682 x 57   #FF1B1B1F Replay
+       42  1007   871 x 147  tap [ ]
+      189  1052   682 x 57   #FF1B1B1F Scroll up
+       42  1159   871 x 147  tap [ ]
+      189  1204   682 x 57   #FF1B1B1F Scroll down
+       42  1311   871 x 147  tap [ ]
+      189  1356   682 x 57   #FF1B1B1F Bury card
+       42  1463   871 x 147  tap [ ]
+      189  1508   682 x 57   #FF1B1B1F Bury note
+       42  1615   871 x 147  tap [ ]
+      189  1660   682 x 57   #FF1B1B1F Suspend card
+       42  1767   871 x 147  tap [ ]
+      189  1812   682 x 57   #FF1B1B1F Suspend note
+       42  1919   871 x 147  tap [ ]
+      189  1964   682 x 57   #FF1B1B1F Mark note
+       42  2071   871 x 147  tap [ ]
+      189  2116   682 x 57   #FF1B1B1F Red flag
+       42  2223   871 x 147  tap [ ]
+      189  2268   682 x 57   #FF1B1B1F Orange flag
+       42  2375   871 x 147  tap [ ]
+      189  2420   682 x 57   #FF1B1B1F Green flag
+       42  2527   871 x 147  tap [ ]
+      189  2572   682 x 57   #FF1B1B1F Blue flag
+       42  2679   871 x 147  tap [ ]
+      189  2724   682 x 57   #FF1B1B1F Show card
+       42  2831   871 x 147  tap [ ]
+      189  2876   682 x 57   #FF1B1B1F Voice on/off
+      676  1752   237 x 126  #FF445E91 tap Cancel
+  > then Nothing
+    setting mapping/in2: null -> 
+    now shows Nothing
+    no longer shows Undo
+  > then Show answer
+    setting mapping/in2: null -> Show answer
+    now shows Show answer
+    no longer shows Undo
+  > then Again
+    setting mapping/in2: null -> Again
+    now shows Again
+    no longer shows Undo
+  > then Hard
+    setting mapping/in2: null -> Hard
+    now shows Hard
+    no longer shows Undo
+  > then Voice on/off
+    setting mapping/in2: null -> Voice on/off
+    now shows Voice on/off
+    no longer shows Undo
+  > then Cancel
+
+> tap Hold Up
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Hold Up
+       42   -57   871 x 147  tap [ ]
+      189   -12   682 x 57   #FF1B1B1F Nothing
+       42    95   871 x 147  tap [ ]
+      189   140   682 x 57   #FF1B1B1F Show answer
+       42   247   871 x 147  tap [ ]
+      189   292   682 x 57   #FF1B1B1F Again
+       42   399   871 x 147  tap [ ]
+      189   444   682 x 57   #FF1B1B1F Hard
+       42   551   871 x 147  tap [ ]
+      189   596   682 x 57   #FF1B1B1F Good
+       42   703   871 x 147  tap [x]
+      189   748   682 x 57   #FF141B2C Easy
+       42   855   871 x 147  tap [ ]
+      189   900   682 x 57   #FF1B1B1F Undo
+       42  1007   871 x 147  tap [ ]
+      189  1052   682 x 57   #FF1B1B1F Replay
+       42  1159   871 x 147  tap [ ]
+      189  1204   682 x 57   #FF1B1B1F Scroll up
+       42  1311   871 x 147  tap [ ]
+      189  1356   682 x 57   #FF1B1B1F Scroll down
+       42  1463   871 x 147  tap [ ]
+      189  1508   682 x 57   #FF1B1B1F Bury card
+       42  1615   871 x 147  tap [ ]
+      189  1660   682 x 57   #FF1B1B1F Bury note
+       42  1767   871 x 147  tap [ ]
+      189  1812   682 x 57   #FF1B1B1F Suspend card
+       42  1919   871 x 147  tap [ ]
+      189  1964   682 x 57   #FF1B1B1F Suspend note
+       42  2071   871 x 147  tap [ ]
+      189  2116   682 x 57   #FF1B1B1F Mark note
+       42  2223   871 x 147  tap [ ]
+      189  2268   682 x 57   #FF1B1B1F Red flag
+       42  2375   871 x 147  tap [ ]
+      189  2420   682 x 57   #FF1B1B1F Orange flag
+       42  2527   871 x 147  tap [ ]
+      189  2572   682 x 57   #FF1B1B1F Green flag
+       42  2679   871 x 147  tap [ ]
+      189  2724   682 x 57   #FF1B1B1F Blue flag
+       42  2831   871 x 147  tap [ ]
+      189  2876   682 x 57   #FF1B1B1F Show card
+       42  2983   871 x 147  tap [ ]
+      189  3028   682 x 57   #FF1B1B1F Voice on/off
+      676  1752   237 x 126  #FF445E91 tap Cancel
+  > then Nothing
+    setting mapping/in3: null -> 
+    now shows Nothing
+    no longer shows Easy
+  > then Show answer
+    setting mapping/in3: null -> Show answer
+    now shows Show answer
+    no longer shows Easy
+  > then Again
+    setting mapping/in3: null -> Again
+    now shows Again
+    no longer shows Easy
+  > then Hard
+    setting mapping/in3: null -> Hard
+    now shows Hard
+    no longer shows Easy
+  > then Voice on/off
+    setting mapping/in3: null -> Voice on/off
+    now shows Voice on/off
+    no longer shows Easy
+  > then Cancel
+
+> tap Hold Select
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Hold Select
+       42   190   871 x 147  tap [ ]
+      189   235   682 x 57   #FF1B1B1F Nothing
+       42   342   871 x 147  tap [ ]
+      189   387   682 x 57   #FF1B1B1F Show answer
+       42   494   871 x 147  tap [ ]
+      189   539   682 x 57   #FF1B1B1F Again
+       42   646   871 x 147  tap [x]
+      189   691   682 x 57   #FF141B2C Hard
+       42   798   871 x 147  tap [ ]
+      189   843   682 x 57   #FF1B1B1F Good
+       42   950   871 x 147  tap [ ]
+      189   995   682 x 57   #FF1B1B1F Easy
+       42  1102   871 x 147  tap [ ]
+      189  1147   682 x 57   #FF1B1B1F Undo
+       42  1254   871 x 147  tap [ ]
+      189  1299   682 x 57   #FF1B1B1F Replay
+       42  1406   871 x 147  tap [ ]
+      189  1451   682 x 57   #FF1B1B1F Scroll up
+       42  1558   871 x 147  tap [ ]
+      189  1603   682 x 57   #FF1B1B1F Scroll down
+       42  1710   871 x 147  tap [ ]
+      189  1755   682 x 57   #FF1B1B1F Bury card
+       42  1862   871 x 147  tap [ ]
+      189  1907   682 x 57   #FF1B1B1F Bury note
+       42  2014   871 x 147  tap [ ]
+      189  2059   682 x 57   #FF1B1B1F Suspend card
+       42  2166   871 x 147  tap [ ]
+      189  2211   682 x 57   #FF1B1B1F Suspend note
+       42  2318   871 x 147  tap [ ]
+      189  2363   682 x 57   #FF1B1B1F Mark note
+       42  2470   871 x 147  tap [ ]
+      189  2515   682 x 57   #FF1B1B1F Red flag
+       42  2622   871 x 147  tap [ ]
+      189  2667   682 x 57   #FF1B1B1F Orange flag
+       42  2774   871 x 147  tap [ ]
+      189  2819   682 x 57   #FF1B1B1F Green flag
+       42  2926   871 x 147  tap [ ]
+      189  2971   682 x 57   #FF1B1B1F Blue flag
+       42  3078   871 x 147  tap [ ]
+      189  3123   682 x 57   #FF1B1B1F Show card
+       42  3230   871 x 147  tap [ ]
+      189  3275   682 x 57   #FF1B1B1F Voice on/off
+      676  1752   237 x 126  #FF445E91 tap Cancel
+  > then Nothing
+    setting mapping/in4: null -> 
+    now shows Nothing
+    no longer shows Hard
+  > then Show answer
+    setting mapping/in4: null -> Show answer
+    now shows Show answer
+    no longer shows Hard
+  > then Again
+    setting mapping/in4: null -> Again
+    now shows Again
+    no longer shows Hard
+  > then Hard
+    setting mapping/in4: null -> Hard
+  > then Voice on/off
+    setting mapping/in4: null -> Voice on/off
+    now shows Voice on/off
+    no longer shows Hard
+  > then Cancel
+
+> tap Hold Down
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Hold Down
+       42 -1456   871 x 147  tap [ ]
+      189 -1411   682 x 57   #FF1B1B1F Nothing
+       42 -1304   871 x 147  tap [ ]
+      189 -1259   682 x 57   #FF1B1B1F Show answer
+       42 -1152   871 x 147  tap [ ]
+      189 -1107   682 x 57   #FF1B1B1F Again
+       42 -1000   871 x 147  tap [ ]
+      189  -955   682 x 57   #FF1B1B1F Hard
+       42  -848   871 x 147  tap [ ]
+      189  -803   682 x 57   #FF1B1B1F Good
+       42  -696   871 x 147  tap [ ]
+      189  -651   682 x 57   #FF1B1B1F Easy
+       42  -544   871 x 147  tap [ ]
+      189  -499   682 x 57   #FF1B1B1F Undo
+       42  -392   871 x 147  tap [ ]
+      189  -347   682 x 57   #FF1B1B1F Replay
+       42  -240   871 x 147  tap [ ]
+      189  -195   682 x 57   #FF1B1B1F Scroll up
+       42   -88   871 x 147  tap [ ]
+      189   -43   682 x 57   #FF1B1B1F Scroll down
+       42    64   871 x 147  tap [ ]
+      189   109   682 x 57   #FF1B1B1F Bury card
+       42   216   871 x 147  tap [ ]
+      189   261   682 x 57   #FF1B1B1F Bury note
+       42   368   871 x 147  tap [ ]
+      189   413   682 x 57   #FF1B1B1F Suspend card
+       42   520   871 x 147  tap [ ]
+      189   565   682 x 57   #FF1B1B1F Suspend note
+       42   672   871 x 147  tap [ ]
+      189   717   682 x 57   #FF1B1B1F Mark note
+       42   824   871 x 147  tap [ ]
+      189   869   682 x 57   #FF1B1B1F Red flag
+       42   976   871 x 147  tap [ ]
+      189  1021   682 x 57   #FF1B1B1F Orange flag
+       42  1128   871 x 147  tap [ ]
+      189  1173   682 x 57   #FF1B1B1F Green flag
+       42  1280   871 x 147  tap [ ]
+      189  1325   682 x 57   #FF1B1B1F Blue flag
+       42  1432   871 x 147  tap [ ]
+      189  1477   682 x 57   #FF1B1B1F Show card
+       42  1584   871 x 147  tap [x]
+      189  1629   682 x 57   #FF141B2C Voice on/off
+      676  1752   237 x 126  #FF445E91 tap Cancel
+  > then Nothing
+    setting mapping/in5: null -> 
+    now shows Nothing
+    no longer shows Voice on/off
+  > then Show answer
+    setting mapping/in5: null -> Show answer
+    now shows Show answer
+    no longer shows Voice on/off
+  > then Again
+    setting mapping/in5: null -> Again
+    now shows Again
+    no longer shows Voice on/off
+  > then Hard
+    setting mapping/in5: null -> Hard
+    now shows Hard
+    no longer shows Voice on/off
+  > then Voice on/off
+    setting mapping/in5: null -> Voice on/off
+  > then Cancel
+
+> tap Swipe up
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Swipe up
+       42    95   871 x 147  tap [ ]
+      189   140   682 x 57   #FF1B1B1F Nothing
+       42   247   871 x 147  tap [ ]
+      189   292   682 x 57   #FF1B1B1F Show answer
+       42   399   871 x 147  tap [ ]
+      189   444   682 x 57   #FF1B1B1F Again
+       42   551   871 x 147  tap [ ]
+      189   596   682 x 57   #FF1B1B1F Hard
+       42   703   871 x 147  tap [x]
+      189   748   682 x 57   #FF141B2C Good
+       42   855   871 x 147  tap [ ]
+      189   900   682 x 57   #FF1B1B1F Easy
+       42  1007   871 x 147  tap [ ]
+      189  1052   682 x 57   #FF1B1B1F Undo
+       42  1159   871 x 147  tap [ ]
+      189  1204   682 x 57   #FF1B1B1F Replay
+       42  1311   871 x 147  tap [ ]
+      189  1356   682 x 57   #FF1B1B1F Scroll up
+       42  1463   871 x 147  tap [ ]
+      189  1508   682 x 57   #FF1B1B1F Scroll down
+       42  1615   871 x 147  tap [ ]
+      189  1660   682 x 57   #FF1B1B1F Bury card
+       42  1767   871 x 147  tap [ ]
+      189  1812   682 x 57   #FF1B1B1F Bury note
+       42  1919   871 x 147  tap [ ]
+      189  1964   682 x 57   #FF1B1B1F Suspend card
+       42  2071   871 x 147  tap [ ]
+      189  2116   682 x 57   #FF1B1B1F Suspend note
+       42  2223   871 x 147  tap [ ]
+      189  2268   682 x 57   #FF1B1B1F Mark note
+       42  2375   871 x 147  tap [ ]
+      189  2420   682 x 57   #FF1B1B1F Red flag
+       42  2527   871 x 147  tap [ ]
+      189  2572   682 x 57   #FF1B1B1F Orange flag
+       42  2679   871 x 147  tap [ ]
+      189  2724   682 x 57   #FF1B1B1F Green flag
+       42  2831   871 x 147  tap [ ]
+      189  2876   682 x 57   #FF1B1B1F Blue flag
+       42  2983   871 x 147  tap [ ]
+      189  3028   682 x 57   #FF1B1B1F Show card
+       42  3135   871 x 147  tap [ ]
+      189  3180   682 x 57   #FF1B1B1F Voice on/off
+      676  1752   237 x 126  #FF445E91 tap Cancel
+  > then Nothing
+    setting mapping/in9: null -> 
+    now shows Nothing
+    no longer shows Good
+  > then Show answer
+    setting mapping/in9: null -> Show answer
+    now shows Show answer
+    no longer shows Good
+  > then Again
+    setting mapping/in9: null -> Again
+    now shows Again
+    no longer shows Good
+  > then Hard
+    setting mapping/in9: null -> Hard
+    now shows Hard
+    no longer shows Good
+  > then Voice on/off
+    setting mapping/in9: null -> Voice on/off
+    now shows Voice on/off
+    no longer shows Good
+  > then Cancel
+
+> tap Swipe down
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Swipe down
+       42   190   871 x 147  tap [ ]
+      189   235   682 x 57   #FF1B1B1F Nothing
+       42   342   871 x 147  tap [ ]
+      189   387   682 x 57   #FF1B1B1F Show answer
+       42   494   871 x 147  tap [x]
+      189   539   682 x 57   #FF141B2C Again
+       42   646   871 x 147  tap [ ]
+      189   691   682 x 57   #FF1B1B1F Hard
+       42   798   871 x 147  tap [ ]
+      189   843   682 x 57   #FF1B1B1F Good
+       42   950   871 x 147  tap [ ]
+      189   995   682 x 57   #FF1B1B1F Easy
+       42  1102   871 x 147  tap [ ]
+      189  1147   682 x 57   #FF1B1B1F Undo
+       42  1254   871 x 147  tap [ ]
+      189  1299   682 x 57   #FF1B1B1F Replay
+       42  1406   871 x 147  tap [ ]
+      189  1451   682 x 57   #FF1B1B1F Scroll up
+       42  1558   871 x 147  tap [ ]
+      189  1603   682 x 57   #FF1B1B1F Scroll down
+       42  1710   871 x 147  tap [ ]
+      189  1755   682 x 57   #FF1B1B1F Bury card
+       42  1862   871 x 147  tap [ ]
+      189  1907   682 x 57   #FF1B1B1F Bury note
+       42  2014   871 x 147  tap [ ]
+      189  2059   682 x 57   #FF1B1B1F Suspend card
+       42  2166   871 x 147  tap [ ]
+      189  2211   682 x 57   #FF1B1B1F Suspend note
+       42  2318   871 x 147  tap [ ]
+      189  2363   682 x 57   #FF1B1B1F Mark note
+       42  2470   871 x 147  tap [ ]
+      189  2515   682 x 57   #FF1B1B1F Red flag
+       42  2622   871 x 147  tap [ ]
+      189  2667   682 x 57   #FF1B1B1F Orange flag
+       42  2774   871 x 147  tap [ ]
+      189  2819   682 x 57   #FF1B1B1F Green flag
+       42  2926   871 x 147  tap [ ]
+      189  2971   682 x 57   #FF1B1B1F Blue flag
+       42  3078   871 x 147  tap [ ]
+      189  3123   682 x 57   #FF1B1B1F Show card
+       42  3230   871 x 147  tap [ ]
+      189  3275   682 x 57   #FF1B1B1F Voice on/off
+      676  1752   237 x 126  #FF445E91 tap Cancel
+  > then Nothing
+    setting mapping/in10: null -> 
+    now shows Nothing
+    no longer shows Again
+  > then Show answer
+    setting mapping/in10: null -> Show answer
+    now shows Show answer
+    no longer shows Again
+  > then Again
+    setting mapping/in10: null -> Again
+  > then Hard
+    setting mapping/in10: null -> Hard
+    now shows Hard
+    no longer shows Again
+  > then Voice on/off
+    setting mapping/in10: null -> Voice on/off
+    now shows Voice on/off
+    no longer shows Again
+  > then Cancel
+
+> tap Swipe left
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Swipe left
+       42   190   871 x 147  tap [ ]
+      189   235   682 x 57   #FF1B1B1F Nothing
+       42   342   871 x 147  tap [ ]
+      189   387   682 x 57   #FF1B1B1F Show answer
+       42   494   871 x 147  tap [ ]
+      189   539   682 x 57   #FF1B1B1F Again
+       42   646   871 x 147  tap [x]
+      189   691   682 x 57   #FF141B2C Hard
+       42   798   871 x 147  tap [ ]
+      189   843   682 x 57   #FF1B1B1F Good
+       42   950   871 x 147  tap [ ]
+      189   995   682 x 57   #FF1B1B1F Easy
+       42  1102   871 x 147  tap [ ]
+      189  1147   682 x 57   #FF1B1B1F Undo
+       42  1254   871 x 147  tap [ ]
+      189  1299   682 x 57   #FF1B1B1F Replay
+       42  1406   871 x 147  tap [ ]
+      189  1451   682 x 57   #FF1B1B1F Scroll up
+       42  1558   871 x 147  tap [ ]
+      189  1603   682 x 57   #FF1B1B1F Scroll down
+       42  1710   871 x 147  tap [ ]
+      189  1755   682 x 57   #FF1B1B1F Bury card
+       42  1862   871 x 147  tap [ ]
+      189  1907   682 x 57   #FF1B1B1F Bury note
+       42  2014   871 x 147  tap [ ]
+      189  2059   682 x 57   #FF1B1B1F Suspend card
+       42  2166   871 x 147  tap [ ]
+      189  2211   682 x 57   #FF1B1B1F Suspend note
+       42  2318   871 x 147  tap [ ]
+      189  2363   682 x 57   #FF1B1B1F Mark note
+       42  2470   871 x 147  tap [ ]
+      189  2515   682 x 57   #FF1B1B1F Red flag
+       42  2622   871 x 147  tap [ ]
+      189  2667   682 x 57   #FF1B1B1F Orange flag
+       42  2774   871 x 147  tap [ ]
+      189  2819   682 x 57   #FF1B1B1F Green flag
+       42  2926   871 x 147  tap [ ]
+      189  2971   682 x 57   #FF1B1B1F Blue flag
+       42  3078   871 x 147  tap [ ]
+      189  3123   682 x 57   #FF1B1B1F Show card
+       42  3230   871 x 147  tap [ ]
+      189  3275   682 x 57   #FF1B1B1F Voice on/off
+      676  1752   237 x 126  #FF445E91 tap Cancel
+  > then Nothing
+    setting mapping/in7: null -> 
+    now shows Nothing
+    no longer shows Hard
+  > then Show answer
+    setting mapping/in7: null -> Show answer
+    now shows Show answer
+    no longer shows Hard
+  > then Again
+    setting mapping/in7: null -> Again
+    now shows Again
+    no longer shows Hard
+  > then Hard
+    setting mapping/in7: null -> Hard
+  > then Voice on/off
+    setting mapping/in7: null -> Voice on/off
+    now shows Voice on/off
+    no longer shows Hard
+  > then Cancel
+
+> tap Swipe right
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Swipe right
+       42   -57   871 x 147  tap [ ]
+      189   -12   682 x 57   #FF1B1B1F Nothing
+       42    95   871 x 147  tap [ ]
+      189   140   682 x 57   #FF1B1B1F Show answer
+       42   247   871 x 147  tap [ ]
+      189   292   682 x 57   #FF1B1B1F Again
+       42   399   871 x 147  tap [ ]
+      189   444   682 x 57   #FF1B1B1F Hard
+       42   551   871 x 147  tap [ ]
+      189   596   682 x 57   #FF1B1B1F Good
+       42   703   871 x 147  tap [x]
+      189   748   682 x 57   #FF141B2C Easy
+       42   855   871 x 147  tap [ ]
+      189   900   682 x 57   #FF1B1B1F Undo
+       42  1007   871 x 147  tap [ ]
+      189  1052   682 x 57   #FF1B1B1F Replay
+       42  1159   871 x 147  tap [ ]
+      189  1204   682 x 57   #FF1B1B1F Scroll up
+       42  1311   871 x 147  tap [ ]
+      189  1356   682 x 57   #FF1B1B1F Scroll down
+       42  1463   871 x 147  tap [ ]
+      189  1508   682 x 57   #FF1B1B1F Bury card
+       42  1615   871 x 147  tap [ ]
+      189  1660   682 x 57   #FF1B1B1F Bury note
+       42  1767   871 x 147  tap [ ]
+      189  1812   682 x 57   #FF1B1B1F Suspend card
+       42  1919   871 x 147  tap [ ]
+      189  1964   682 x 57   #FF1B1B1F Suspend note
+       42  2071   871 x 147  tap [ ]
+      189  2116   682 x 57   #FF1B1B1F Mark note
+       42  2223   871 x 147  tap [ ]
+      189  2268   682 x 57   #FF1B1B1F Red flag
+       42  2375   871 x 147  tap [ ]
+      189  2420   682 x 57   #FF1B1B1F Orange flag
+       42  2527   871 x 147  tap [ ]
+      189  2572   682 x 57   #FF1B1B1F Green flag
+       42  2679   871 x 147  tap [ ]
+      189  2724   682 x 57   #FF1B1B1F Blue flag
+       42  2831   871 x 147  tap [ ]
+      189  2876   682 x 57   #FF1B1B1F Show card
+       42  2983   871 x 147  tap [ ]
+      189  3028   682 x 57   #FF1B1B1F Voice on/off
+      676  1752   237 x 126  #FF445E91 tap Cancel
+  > then Nothing
+    setting mapping/in8: null -> 
+    now shows Nothing
+    no longer shows Easy
+  > then Show answer
+    setting mapping/in8: null -> Show answer
+    now shows Show answer
+    no longer shows Easy
+  > then Again
+    setting mapping/in8: null -> Again
+    now shows Again
+    no longer shows Easy
+  > then Hard
+    setting mapping/in8: null -> Hard
+    now shows Hard
+    no longer shows Easy
+  > then Voice on/off
+    setting mapping/in8: null -> Voice on/off
+    now shows Voice on/off
+    no longer shows Easy
+  > then Cancel
+
+> tap Tap screen
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Tap screen
+       42   190   871 x 147  tap [x]
+      189   235   682 x 57   #FF141B2C Nothing
+       42   342   871 x 147  tap [ ]
+      189   387   682 x 57   #FF1B1B1F Show answer
+       42   494   871 x 147  tap [ ]
+      189   539   682 x 57   #FF1B1B1F Again
+       42   646   871 x 147  tap [ ]
+      189   691   682 x 57   #FF1B1B1F Hard
+       42   798   871 x 147  tap [ ]
+      189   843   682 x 57   #FF1B1B1F Good
+       42   950   871 x 147  tap [ ]
+      189   995   682 x 57   #FF1B1B1F Easy
+       42  1102   871 x 147  tap [ ]
+      189  1147   682 x 57   #FF1B1B1F Undo
+       42  1254   871 x 147  tap [ ]
+      189  1299   682 x 57   #FF1B1B1F Replay
+       42  1406   871 x 147  tap [ ]
+      189  1451   682 x 57   #FF1B1B1F Scroll up
+       42  1558   871 x 147  tap [ ]
+      189  1603   682 x 57   #FF1B1B1F Scroll down
+       42  1710   871 x 147  tap [ ]
+      189  1755   682 x 57   #FF1B1B1F Bury card
+       42  1862   871 x 147  tap [ ]
+      189  1907   682 x 57   #FF1B1B1F Bury note
+       42  2014   871 x 147  tap [ ]
+      189  2059   682 x 57   #FF1B1B1F Suspend card
+       42  2166   871 x 147  tap [ ]
+      189  2211   682 x 57   #FF1B1B1F Suspend note
+       42  2318   871 x 147  tap [ ]
+      189  2363   682 x 57   #FF1B1B1F Mark note
+       42  2470   871 x 147  tap [ ]
+      189  2515   682 x 57   #FF1B1B1F Red flag
+       42  2622   871 x 147  tap [ ]
+      189  2667   682 x 57   #FF1B1B1F Orange flag
+       42  2774   871 x 147  tap [ ]
+      189  2819   682 x 57   #FF1B1B1F Green flag
+       42  2926   871 x 147  tap [ ]
+      189  2971   682 x 57   #FF1B1B1F Blue flag
+       42  3078   871 x 147  tap [ ]
+      189  3123   682 x 57   #FF1B1B1F Show card
+       42  3230   871 x 147  tap [ ]
+      189  3275   682 x 57   #FF1B1B1F Voice on/off
+      676  1752   237 x 126  #FF445E91 tap Cancel
+  > then Nothing
+    setting mapping/in6: null -> 
+  > then Show answer
+    setting mapping/in6: null -> Show answer
+    now shows Show answer
+    no longer shows Nothing
+  > then Again
+    setting mapping/in6: null -> Again
+    now shows Again
+    no longer shows Nothing
+  > then Hard
+    setting mapping/in6: null -> Hard
+    now shows Hard
+    no longer shows Nothing
+  > then Voice on/off
+    setting mapping/in6: null -> Voice on/off
+    now shows Voice on/off
+    no longer shows Nothing
+  > then Cancel
+
+> tap Double tap
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Double tap
+       42  -209   871 x 147  tap [ ]
+      189  -164   682 x 57   #FF1B1B1F Nothing
+       42   -57   871 x 147  tap [ ]
+      189   -12   682 x 57   #FF1B1B1F Show answer
+       42    95   871 x 147  tap [ ]
+      189   140   682 x 57   #FF1B1B1F Again
+       42   247   871 x 147  tap [ ]
+      189   292   682 x 57   #FF1B1B1F Hard
+       42   399   871 x 147  tap [ ]
+      189   444   682 x 57   #FF1B1B1F Good
+       42   551   871 x 147  tap [ ]
+      189   596   682 x 57   #FF1B1B1F Easy
+       42   703   871 x 147  tap [x]
+      189   748   682 x 57   #FF141B2C Undo
+       42   855   871 x 147  tap [ ]
+      189   900   682 x 57   #FF1B1B1F Replay
+       42  1007   871 x 147  tap [ ]
+      189  1052   682 x 57   #FF1B1B1F Scroll up
+       42  1159   871 x 147  tap [ ]
+      189  1204   682 x 57   #FF1B1B1F Scroll down
+       42  1311   871 x 147  tap [ ]
+      189  1356   682 x 57   #FF1B1B1F Bury card
+       42  1463   871 x 147  tap [ ]
+      189  1508   682 x 57   #FF1B1B1F Bury note
+       42  1615   871 x 147  tap [ ]
+      189  1660   682 x 57   #FF1B1B1F Suspend card
+       42  1767   871 x 147  tap [ ]
+      189  1812   682 x 57   #FF1B1B1F Suspend note
+       42  1919   871 x 147  tap [ ]
+      189  1964   682 x 57   #FF1B1B1F Mark note
+       42  2071   871 x 147  tap [ ]
+      189  2116   682 x 57   #FF1B1B1F Red flag
+       42  2223   871 x 147  tap [ ]
+      189  2268   682 x 57   #FF1B1B1F Orange flag
+       42  2375   871 x 147  tap [ ]
+      189  2420   682 x 57   #FF1B1B1F Green flag
+       42  2527   871 x 147  tap [ ]
+      189  2572   682 x 57   #FF1B1B1F Blue flag
+       42  2679   871 x 147  tap [ ]
+      189  2724   682 x 57   #FF1B1B1F Show card
+       42  2831   871 x 147  tap [ ]
+      189  2876   682 x 57   #FF1B1B1F Voice on/off
+      676  1752   237 x 126  #FF445E91 tap Cancel
+  > then Nothing
+    setting mapping/in12: null -> 
+    now shows Nothing
+    no longer shows Undo
+  > then Show answer
+    setting mapping/in12: null -> Show answer
+    now shows Show answer
+    no longer shows Undo
+  > then Again
+    setting mapping/in12: null -> Again
+    now shows Again
+    no longer shows Undo
+  > then Hard
+    setting mapping/in12: null -> Hard
+    now shows Hard
+    no longer shows Undo
+  > then Voice on/off
+    setting mapping/in12: null -> Voice on/off
+    now shows Voice on/off
+    no longer shows Undo
+  > then Cancel
+
+> tap Wrist flick
+  dialog:
+    0    63   955 x 127  #FF1B1B1F Wrist flick
+       42   190   871 x 147  tap [x]
+      189   235   682 x 57   #FF141B2C Nothing
+       42   342   871 x 147  tap [ ]
+      189   387   682 x 57   #FF1B1B1F Show answer
+       42   494   871 x 147  tap [ ]
+      189   539   682 x 57   #FF1B1B1F Again
+       42   646   871 x 147  tap [ ]
+      189   691   682 x 57   #FF1B1B1F Hard
+       42   798   871 x 147  tap [ ]
+      189   843   682 x 57   #FF1B1B1F Good
+       42   950   871 x 147  tap [ ]
+      189   995   682 x 57   #FF1B1B1F Easy
+       42  1102   871 x 147  tap [ ]
+      189  1147   682 x 57   #FF1B1B1F Undo
+       42  1254   871 x 147  tap [ ]
+      189  1299   682 x 57   #FF1B1B1F Replay
+       42  1406   871 x 147  tap [ ]
+      189  1451   682 x 57   #FF1B1B1F Scroll up
+       42  1558   871 x 147  tap [ ]
+      189  1603   682 x 57   #FF1B1B1F Scroll down
+       42  1710   871 x 147  tap [ ]
+      189  1755   682 x 57   #FF1B1B1F Bury card
+       42  1862   871 x 147  tap [ ]
+      189  1907   682 x 57   #FF1B1B1F Bury note
+       42  2014   871 x 147  tap [ ]
+      189  2059   682 x 57   #FF1B1B1F Suspend card
+       42  2166   871 x 147  tap [ ]
+      189  2211   682 x 57   #FF1B1B1F Suspend note
+       42  2318   871 x 147  tap [ ]
+      189  2363   682 x 57   #FF1B1B1F Mark note
+       42  2470   871 x 147  tap [ ]
+      189  2515   682 x 57   #FF1B1B1F Red flag
+       42  2622   871 x 147  tap [ ]
+      189  2667   682 x 57   #FF1B1B1F Orange flag
+       42  2774   871 x 147  tap [ ]
+      189  2819   682 x 57   #FF1B1B1F Green flag
+       42  2926   871 x 147  tap [ ]
+      189  2971   682 x 57   #FF1B1B1F Blue flag
+       42  3078   871 x 147  tap [ ]
+      189  3123   682 x 57   #FF1B1B1F Show card
+       42  3230   871 x 147  tap [ ]
+      189  3275   682 x 57   #FF1B1B1F Voice on/off
+      676  1752   237 x 126  #FF445E91 tap Cancel
+  > then Nothing
+    setting mapping/in11: null -> 
+  > then Show answer
+    setting mapping/in11: null -> Show answer
+    now shows Show answer
+    no longer shows Nothing
+  > then Again
+    setting mapping/in11: null -> Again
+    now shows Again
+    no longer shows Nothing
+  > then Hard
+    setting mapping/in11: null -> Hard
+    now shows Hard
+    no longer shows Nothing
+  > then Voice on/off
+    setting mapping/in11: null -> Voice on/off
+    now shows Voice on/off
+    no longer shows Nothing
+  > then Cancel
+
+> tap Hold, then slide
+
+> tap Swipe up or down
+  setting mapping/scroll_mode: null -> 2
+  now shows Scrolls the card (see below)
+  now shows Scrolls the card (see below)
+  no longer shows Good
+  no longer shows Again
+
+> tap Off
+  setting mapping/scroll_mode: null -> 0
+
+> tap Undo reads the card again first
+  setting mapping/undo_rereads: null -> false
+  now shows tap [ ]
+  no longer shows tap [x]
+
+==== On a small phone, dark, with large text
+    8    16    96 x 96   tap Back
+   32   128   576 x 145  #FFE3E2E6 Controls
+   32   273   576 x 75   #FFADC6FF Buttons
+   32   348   576 x 161  tap
+   64   368   512 x 62   #FFE3E2E6 Up button
+   64   430   512 x 59   #FFC4C6D0 Good
+   32   513   576 x 161  tap
+   64   533   512 x 62   #FFE3E2E6 Select button
+   64   595   512 x 59   #FFC4C6D0 Again
+   32   678   576 x 161  tap
+   64   698   512 x 62   #FFE3E2E6 Down button
+   64   760   512 x 59   #FFC4C6D0 Undo
+   32   843   576 x 161  tap
+   64   863   512 x 62   #FFE3E2E6 Hold Up
+   64   925   512 x 59   #FFC4C6D0 Easy
+   32  1008   576 x 161  tap
+   64  1028   512 x 62   #FFE3E2E6 Hold Select
+   64  1090   512 x 59   #FFC4C6D0 Hard
+   32  1173   576 x 161  tap
+   64  1193   512 x 62   #FFE3E2E6 Hold Down
+   64  1255   512 x 59   #FFC4C6D0 Voice on/off
+   32  1358   576 x 231  #FFC4C6D0 While the question shows, a grade first shows the answer. The next press grades the card.
+   32  1637   576 x 75   #FFADC6FF Touch and wrist
+   32  1712   576 x 161  tap
+   64  1732   512 x 62   #FFE3E2E6 Swipe up
+   64  1794   512 x 59   #FFC4C6D0 Good
+   32  1877   576 x 161  tap
+   64  1897   512 x 62   #FFE3E2E6 Swipe down
+   64  1959   512 x 59   #FFC4C6D0 Again
+   32  2042   576 x 161  tap
+   64  2062   512 x 62   #FFE3E2E6 Swipe left
+   64  2124   512 x 59   #FFC4C6D0 Hard
+   32  2207   576 x 161  tap
+   64  2227   512 x 62   #FFE3E2E6 Swipe right
+   64  2289   512 x 59   #FFC4C6D0 Easy
+   32  2372   576 x 161  tap
+   64  2392   512 x 62   #FFE3E2E6 Tap screen
+   64  2454   512 x 59   #FFC4C6D0 Nothing
+   32  2537   576 x 161  tap
+   64  2557   512 x 62   #FFE3E2E6 Double tap
+   64  2619   512 x 59   #FFC4C6D0 Undo
+   32  2702   576 x 161  tap
+   64  2722   512 x 62   #FFE3E2E6 Wrist flick
+   64  2784   512 x 59   #FFC4C6D0 Nothing
+   32  2911   576 x 75   #FFADC6FF Scroll long cards
+   32  2986   576 x 265  tap [x]
+  144  3006   432 x 62   #FFDBE2F9 Hold, then slide
+  144  3068   432 x 163  #FFDBE2F9 Hold a finger on the watch until it buzzes, then slide up or down.
+   32  3255   576 x 265  tap [ ]
+  144  3275   432 x 62   #FFE3E2E6 Swipe up or down
+  144  3337   432 x 163  #FFC4C6D0 Takes the place of what those swipes do above.
+   32  3524   576 x 265  tap [ ]
+  144  3544   432 x 62   #FFE3E2E6 Off
+  144  3606   432 x 163  #FFC4C6D0 Or set any input above to Scroll up or Scroll down.
+   32  3837   576 x 75   #FFADC6FF Reviewing by ear
+   32  3912   576 x 527  tap [x]
+   64  3932   376 x 116  #FFE3E2E6 Undo reads the card again first
+   64  4048   376 x 371  #FFC4C6D0 A second Undo within 10 seconds goes back a card, and says "Back one card". Off: every Undo goes back.
+   32  4463   576 x 231  #FFC4C6D0 Any input can also be set to Voice on/off, to turn reading aloud off or on from the watch.
