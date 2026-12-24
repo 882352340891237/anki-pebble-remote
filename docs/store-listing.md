@@ -13,7 +13,8 @@ The appstore hosts only the watch app. The phone app is downloaded from this rep
 
 ```
 IMPORTANT: this needs a free Android app and AnkiDroid. Without them the watch app does nothing.
-Get the Android app and the setup steps here: https://github.com/882352340891237/hands-free-review-for-ankidroid
+Android app and setup steps: https://github.com/882352340891237/hands-free-review-for-ankidroid
+AnkiDroid: https://github.com/ankidroid/Anki-Android
 It doesn't work with iPhones or with Anki on a computer.
 
 Review AnkiDroid cards hands-free with your Pebble. The author made it for reviewing on a treadmill, and on walks with the phone's screen off.
@@ -24,7 +25,7 @@ Review AnkiDroid cards hands-free with your Pebble. The author made it for revie
 - Pick a deck on the watch, or start in AnkiDroid and the watch app opens by itself
 - Read the card on the watch (text only, any alphabet)
 - Cards left, time spent and time to go
-- Cards read aloud by your phone's text-to-speech voices, with each language in its own voice
+- Cards read aloud by your phone's text-to-speech voices, with each language in its own voice. Plain text cards are enough: no audio or text-to-speech set up in them
 - Carry on with the phone's screen off, or while you use the phone for something else
 - Turn the voice off and on from the watch
 - Show the card in big text in Android Auto
@@ -45,6 +46,8 @@ What to know first
 - A card can mix your own language and one other. The voice is picked automatically and is sometimes wrong.
 
 Privacy: the Android app has no internet permission, and there are no accounts, ads or tracking. Card text goes to the watch, to your phone's text-to-speech engine and, if you turn it on, to Android Auto. An online text-to-speech engine may send it on.
+
+Thanks to the makers of AnkiDroid, the free, open source app this one depends on.
 
 Free and open source (GPLv3). Vibe coded with Claude. Not affiliated with Anki, AnkiDroid or Core Devices.
 ```

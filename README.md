@@ -3,7 +3,7 @@
 Review **AnkiDroid** cards hands-free with a Pebble watch. The author made it to review on a treadmill without their 8BitDo controller, and on walks with the phone screen off and multi-language TTS.
 
 - **Watch:** grade with buttons, swipes or taps. The card can show there too.
-- **Reading aloud:** cards are read in [any language](#languages), switching voice when the language changes.
+- **Reading aloud:** cards are read in [any language](#languages), switching voice when the language changes. Plain text cards are enough: no audio files or text-to-speech tags in them.
 - **Your own TTS:** uses whichever engine and voices your phone is set to.
 - **Screen off:** the phone reads, the watch grades.
 - **Phone in use:** review on the watch while the phone does something else.
@@ -193,6 +193,8 @@ The author suggests pointing an AI coding tool at this repo and having it build 
 - [CHANGELOG.md](CHANGELOG.md), [other docs](docs/), and an older version with real key presses on the [`shizuku-key-mode`](../../tree/shizuku-key-mode) branch.
 
 ## Credits
+
+Thanks to the makers of [AnkiDroid](https://github.com/ankidroid/Anki-Android), the free, open source app that this one depends on.
 
 Vibe coded by the author with Claude, which wrote the code and these docs.
 
