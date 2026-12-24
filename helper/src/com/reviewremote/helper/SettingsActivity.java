@@ -531,7 +531,7 @@ public class SettingsActivity extends Page {
                 + "their ids first, then by AnkiDroid's words in the phone's language, then in English.");
         card("Way 2: AnkiDroid's API", "This app asks AnkiDroid for the next card and sends the grade back, with no AnkiDroid "
                 + "screen. Used with the screen off, with the phone in use for something else, and when Accessibility is off. "
-                + "The API has no undo, so each grade is held back until the next card shows, and Undo drops it.");
+                + "The API has no undo, so each grade is held back until the next answer shows, and Undo drops it.");
         card("Reading aloud", "The card's text comes from the API. Each part gets a language, from the deck's name, word lists, "
                 + "spelling and alphabet, and goes to the phone's speech engine in that language. The same text goes to the "
                 + "watch; letters its fonts lack are drawn here and sent as a picture.");

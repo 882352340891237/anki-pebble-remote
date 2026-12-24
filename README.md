@@ -182,7 +182,7 @@ A Pebble can't act as a Bluetooth keyboard or game controller, so a phone app si
 1. The watch app sends each press to the Pebble app, which passes it to the phone app (PebbleKit Android 2). The phone app turns it into an action, such as Good, and tells the watch whether it worked.
 2. The phone app reaches AnkiDroid in one of two ways:
    - **Accessibility:** it presses AnkiDroid's own buttons, as a finger would. AnkiDroid stays open and keeps up, like a traditional Anki remote: the screen flips, and Undo, flags and menus work. Buttons are found by their ids first, then by AnkiDroid's own words in the phone's language, then in English.
-   - **AnkiDroid's API:** it asks AnkiDroid for the next card and sends the grade back, with no AnkiDroid screen. Used with the screen off, with the phone in use for something else, and when Accessibility is off. The API has no undo, so each grade is held back until the next card shows; Undo drops it.
+   - **AnkiDroid's API:** it asks AnkiDroid for the next card and sends the grade back, with no AnkiDroid screen. Used with the screen off, with the phone in use for something else, and when Accessibility is off. The API has no undo, so each grade is held back until the next answer shows; Undo drops it.
 3. For reading aloud and the watch's card view, the phone app gets the card's text from the API. Each part is given a language (see [Languages](#languages)) and sent to the phone's TTS engine. The text goes to the watch too; text the watch's fonts lack is drawn on the phone and sent as a picture.
 4. Android Auto sees the phone app as a music app. The card is drawn as the song's cover, and the reading plays as its sound.
 

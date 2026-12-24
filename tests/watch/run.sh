@@ -20,6 +20,15 @@ cc -std=gnu11 -Wall -Werror -fsyntax-only -I"$OUT" -I. -DPBL_DISPLAY_WIDTH=200 .
 rm "$OUT/demo_shot.h"
 
 FAILED=0
+# The UUID and the message keys: the phone app and what is installed already count on them.
+python3 -c '
+import json
+app = json.load(open("../../watchapp/package.json"))["pebble"]
+print("uuid", app["uuid"])
+for name, key in sorted(app["messageKeys"].items(), key=lambda item: item[1]): print(key, name)' > "$OUT/agreement.txt"
+[ "$ACCEPT" != --accept ] || cp "$OUT/agreement.txt" expected/agreement.txt
+diff expected/agreement.txt "$OUT/agreement.txt" && echo "ok   watch: agreement with the phone app" || FAILED=1
+
 run() {  # name, width, height, further compiler flags
   NAME=$1 SIZE="-DPBL_DISPLAY_WIDTH=$2 -DPBL_DISPLAY_HEIGHT=$3"
   shift 3

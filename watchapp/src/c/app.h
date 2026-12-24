@@ -19,7 +19,8 @@
 
 // ---- Agreed with the phone app. The two are updated separately, so a number never changes its meaning.
 
-// Inputs, as in WatchInputs.java. The first 13 do what is set for them on the phone.
+// Inputs, as in WatchInputs.java. The first 13 do what is set for them on the phone. There is no room for a 14th of those:
+// their labels take the message keys 10 to 22 and the places 0 to 12 on the watch, and the next input numbers are taken.
 enum {
   INPUT_UP, INPUT_SELECT, INPUT_DOWN, INPUT_HOLD_UP, INPUT_HOLD_SELECT, INPUT_HOLD_DOWN,
   INPUT_TAP, INPUT_SWIPE_LEFT, INPUT_SWIPE_RIGHT, INPUT_SWIPE_UP, INPUT_SWIPE_DOWN, INPUT_FLICK, INPUT_DOUBLE_TAP,

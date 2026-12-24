@@ -5,7 +5,7 @@
    42   762   997 x 70   #FF445E91 Way 1: Accessibility
    42   832   997 x 369  #FF1B1B1F This app presses AnkiDroid's own buttons, as a finger would. AnkiDroid stays open and keeps up, like a traditional Anki remote: the screen flips, and Undo, flags and menus work. Buttons are found by their ids first, then by AnkiDroid's words in the phone's language, then in English.
    42  1264   997 x 70   #FF445E91 Way 2: AnkiDroid's API
-   42  1334   997 x 369  #FF1B1B1F This app asks AnkiDroid for the next card and sends the grade back, with no AnkiDroid screen. Used with the screen off, with the phone in use for something else, and when Accessibility is off. The API has no undo, so each grade is held back until the next card shows, and Undo drops it.
+   42  1334   997 x 369  #FF1B1B1F This app asks AnkiDroid for the next card and sends the grade back, with no AnkiDroid screen. Used with the screen off, with the phone in use for something else, and when Accessibility is off. The API has no undo, so each grade is held back until the next answer shows, and Undo drops it.
    42  1766   997 x 70   #FF445E91 Reading aloud
    42  1836   997 x 320  #FF1B1B1F The card's text comes from the API. Each part gets a language, from the deck's name, word lists, spelling and alphabet, and goes to the phone's speech engine in that language. The same text goes to the watch; letters its fonts lack are drawn here and sent as a picture.
    42  2219   997 x 70   #FF445E91 Android Auto
@@ -22,7 +22,7 @@
    32   992   576 x 75   #FFADC6FF Way 1: Accessibility
    32  1067   576 x 776  #FFE3E2E6 This app presses AnkiDroid's own buttons, as a finger would. AnkiDroid stays open and keeps up, like a traditional Anki remote: the screen flips, and Undo, flags and menus work. Buttons are found by their ids first, then by AnkiDroid's words in the phone's language, then in English.
    32  1891   576 x 75   #FFADC6FF Way 2: AnkiDroid's API
-   32  1966   576 x 776  #FFE3E2E6 This app asks AnkiDroid for the next card and sends the grade back, with no AnkiDroid screen. Used with the screen off, with the phone in use for something else, and when Accessibility is off. The API has no undo, so each grade is held back until the next card shows, and Undo drops it.
+   32  1966   576 x 776  #FFE3E2E6 This app asks AnkiDroid for the next card and sends the grade back, with no AnkiDroid screen. Used with the screen off, with the phone in use for something else, and when Accessibility is off. The API has no undo, so each grade is held back until the next answer shows, and Undo drops it.
    32  2790   576 x 75   #FFADC6FF Reading aloud
    32  2865   576 x 776  #FFE3E2E6 The card's text comes from the API. Each part gets a language, from the deck's name, word lists, spelling and alphabet, and goes to the phone's speech engine in that language. The same text goes to the watch; letters its fonts lack are drawn here and sent as a picture.
    32  3689   576 x 75   #FFADC6FF Android Auto

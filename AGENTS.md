@@ -5,7 +5,7 @@ For AI coding tools and people. What the app does is in the [README](README.md),
 ## Where things stand
 
 - In the Pebble app store and in `release/`: watch app 0.28.0 and phone app 0.29.0. `main` is ahead of them by a clean-up of the code (see "Not released yet" in the CHANGELOG).
-- The next phone version needs `versionCode` 45 or higher in `helper/AndroidManifest.xml`.
+- The next versions: both apps have changed, so both get a number above 0.29.0, and the phone app `versionCode` 45 or higher. Steps: [docs/release-notes.md](docs/release-notes.md).
 - Not tried by anyone: AnkiDroid in a language other than English, and Pebbles other than the Time 2 outside the emulator.
 - Older idea, parked: real key presses through Shizuku, on the branch `shizuku-key-mode`.
 
@@ -17,7 +17,7 @@ For AI coding tools and people. What the app does is in the [README](README.md),
 | `make test` | All tests, about 2 minutes. No phone, watch or emulator needed |
 | `make test-watch`, `test-wording`, `test-phone` | One part. `sh tests/phone/run.sh ScreensTest` runs one phone test |
 
-Needed: the [Pebble SDK](https://developer.repebble.com/sdk/) (`pebble`) for `make watch` only; a JDK 17 to 21, Maven, a C compiler, Python 3 and the Ubuntu packages `aapt apksigner zipalign dalvik-exchange` for the rest. Libraries come from Maven Central on the first run. GitHub runs the tests on every push (`.github/workflows/tests.yml`).
+Needed: the [Pebble SDK](https://developer.repebble.com/sdk/) (`pebble`) for `make watch` only; a JDK 17 to 21, Maven, curl, zip, a C compiler, Python 3 and the Ubuntu packages `aapt apksigner zipalign dalvik-exchange` for the rest. Libraries come from Maven Central on the first run. GitHub runs the tests on every push (`.github/workflows/tests.yml`).
 
 Most tests write down what the app does (draws, says, sends, keeps) and compare it with the text files in `tests/*/expected`. After a change that is meant, accept the new result (`sh tests/watch/run.sh --accept`, `ACCEPT=1 sh tests/phone/run.sh`) and read the difference in git before committing.
 
@@ -43,12 +43,28 @@ watch screen <- receive.c <- Pebble phone app <- WatchLink <- WatchUpdates, Card
 
 **Made by a tool, so don't edit:** `helper/assets/words.bin` (`tools/make_words.py`), `helper/assets/letters.bin` (`tools/make_letters.py`), `helper/assets/scripts.tsv` and `testdeck/Pocket-Test.apkg` (`testdeck/make.py`), `docs/demos/*.gif` and `screenshots/emery-ready.png` (`docs/pictures/watch.sh`), `release/*`. `helper/src/io/rebble/` is copied from PebbleKit Android 2.
 
+## Adding things
+
+- **An action**, such as "Bury card": `Actions` (at most 12 letters, or bytes in other alphabets, fit on the watch), then `AnkiScreen` and `AnkiButtonNames` to do it on AnkiDroid's screen and `ReviewSession.act` to do it by ear. If it ends the card, also `count_grade` in `send.c`. The settings page and the watch need nothing.
+- **A setting**: `Settings`, a row in its activity, a line in `Backup`, and `UpgradeTest` and `CopyAndPasteTest`. If the watch needs it, a new key in `watchapp/package.json`, `WatchLink.greeting` and `receive.c`.
+- **An input**, such as another gesture: `app.h`, `buttons.c` or `touch.c`, and `ListenerService.handleMessage`. It can only have a fixed meaning: `app.h` says why.
+
+Then the README, `docs/store-listing.md` and the CHANGELOG.
+
+## Known weak spots
+
+Seen in a review of the code, not in use. None is easy to fix without a phone to try it on.
+
+- Some screens ask AnkiDroid for its decks on the main thread, and `ReviewSession` holds its lock during calls to AnkiDroid. If AnkiDroid is very slow, the app can freeze for that long.
+- The phone doesn't know how long a press waited in the Pebble app. If the watch gives up on a press that then still arrives, it says the press failed although it worked.
+- Any app that offers Pebble's service counts as the Pebble app (`WatchLink.pebbleApps`), as there is more than one. A harmful app on the phone could pose as one.
+
 ## Rules
 
 Things that break people's phones and watches if they change:
 
 - The two apps are updated separately. Input numbers, status codes, setting bits and message keys (`watchapp/package.json`, `WatchLink`) never change their meaning, and a retired number isn't used again.
-- The same goes for the names under which settings are kept (`Settings`, `WatchInputs`, `DeckChoices`; `KEEP_...` on the watch), the names of actions (`Actions`), and the lines in copied settings (`Backup`). `UpgradeTest` and the watch's `kept_settings` check it.
+- The same goes for the names under which settings are kept (`Settings`, `WatchInputs`, `DeckChoices`; `KEEP_...` on the watch), the names of actions (`Actions`), and the lines in copied settings (`Backup`). `UpgradeTest`, `CopyAndPasteTest` and the watch's `kept_settings` and `expected/agreement.txt` check most of it.
 - The package `com.reviewremote.helper`, the class names in the manifest, the watch app's UUID and the signing key stay. Android and Pebble would otherwise see another app, or switch its permissions off.
 
 Things that go wrong easily:

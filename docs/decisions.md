@@ -20,11 +20,11 @@ Why the apps are built the way they are, for whoever changes them next. The code
 - One press at a time, in order. Up to 0.20.0 only the newest waiting press was kept, so show answer, Again, show answer could grade the card Good.
 - A press that waited over 1.5 seconds is dropped, with everything behind it. You may have pressed again because nothing happened.
 - A failed press is reported, never tried again later.
-- After each press the phone waits until AnkiDroid shows the next side.
+- After each press the phone waits up to a second for AnkiDroid's next side. If the old one is still up then, or a picked deck is still opening, a press fails.
 - A deck is started by its line *and* its name, as the list on the watch can be old.
-- A grade through the API is only sent for the card that is on top at that moment.
+- A grade through the API names its card, and AnkiDroid only takes it for the card on top.
 
-**The last grade by ear is held back** until the next card shows, because the API can't undo. Undo drops it. It is sent early if the review ends or the app closes, so it isn't lost.
+**The last grade by ear is held back** until the next answer shows, because the API can't undo. Undo drops it. It is sent early if the review ends or the watch app closes, so it isn't lost.
 
 **The first Undo by ear only reads the card again.** Without a screen you may just have missed what was said. A second one goes back a card.
 
@@ -39,13 +39,13 @@ Why the apps are built the way they are, for whoever changes them next. The code
 - **The same session goes on after a break of up to 10 minutes**, because the phone closes and opens the watch app by itself.
 - **Letters that the watch's fonts lack are drawn by the phone.** Fonts for every alphabet wouldn't fit on a watch. The picture is black and white, sent in parts.
 - **The biggest font isn't used for every card.** Bitham lacks letters such as ê and ß, so those cards start one size smaller.
-- **A finger that is down while the screen changes does nothing when it lifts**, so that a swipe can't act on something you haven't seen.
+- **A finger that is down when the deck list or a single look at a card comes up does nothing when it lifts**, so that a swipe can't act on something you haven't seen.
 
 ## Reading aloud
 
 - **Rules, not AI.** The text is made on the phone when the card comes up. New cards work at once, nothing leaves the phone, and nothing has to be stored in the cards.
 - **The language comes from the deck's name** ("Swedish::Food"), then from word lists, spelling and alphabet for each part of a side. AnkiDroid doesn't know what language a card is in.
-- **Word lists for Spanish and English only.** That is the pair the app started with. For other languages there are only counts of typical groups of three letters, which take far less room. With another language than English as your own, those are used for all.
+- **Word lists for Spanish and English only.** They came first. For other languages there are only counts of typical groups of three letters, which take far less room. With another language than English as your own, those are used for all.
 - **People's own signs are rules in a list** ("My rules"), not in the code, as `()` means something else on everyone's cards. A chatbot can write the rules, by copy and paste, so the app needs no internet permission.
 - **A quiet moment before the first words**, because Bluetooth speakers and Android Auto cut off the start of a sound.
 - **Reading stops after 3 minutes without a press**, so that a forgotten review doesn't drain the battery.

@@ -456,6 +456,9 @@ Both apps, after a clean-up of the code. They do the same as before, but for:
 - Phone app: on a settings page, the choice you had before no longer keeps its colour until the page is opened again.
 - Phone app: reading that was still waiting for the voice to start is dropped when headphones are unplugged, the car stops playing or the phone rings.
 - Phone app: closing the watch app while a grade was held back for Undo no longer makes the phone wait for AnkiDroid.
+- Phone app: when a picked deck took more than 2 seconds to open, a second press could still grade the last deck's card. Presses now fail until the deck is up, for 5 seconds at most. They also fail while AnkiDroid is still busy with the grade before.
+- Phone app: a grade held back for Undo is sent as soon as you leave the watch app, not minutes later.
+- Phone app: Undo at the very moment that the last words end no longer stops the reading.
 - Watch app: a card or the deck list that comes up under a finger already on the screen is not affected when the finger lifts.
 
 For developers: tests for whole reviews, every phone screen and the watch app, which GitHub runs for each push; smaller files with one job each; `make` and `make test`; and [why things are the way they are](docs/decisions.md).

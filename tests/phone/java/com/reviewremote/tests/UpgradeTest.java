@@ -27,7 +27,7 @@ public class UpgradeTest {
         return phone.settings();
     }
 
-    /** All settings of phone 0.29.0, the first version in the Pebble store, set to something other than usual. */
+    /** All settings of phone 0.29.0, the first version in the Pebble store, most of them set to something other than usual. */
     @Test
     public void fromTheStoreVersion() {
         stored().putString("in0", "Again").putString("in1", "Good").putString("in2", "").putString("in3", "Voice on/off")

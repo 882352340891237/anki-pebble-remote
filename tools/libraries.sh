@@ -4,7 +4,6 @@
 # Android itself comes from Robolectric's copies, as Google's own SDK can't be downloaded from everywhere.
 CACHE=${HANDS_FREE_CACHE:-$HOME/.cache/hands-free-review}
 ANDROID_JARS=$CACHE/android
-TEST_LIBRARIES=$CACHE/libraries
 
 # Prints where the classes and resources of an Android version are.
 android_jar() {
@@ -22,5 +21,9 @@ android_jar() {
 }
 
 test_libraries() {
-  [ -d "$TEST_LIBRARIES" ] || mvn -q -f "$1" dependency:copy-dependencies -DoutputDirectory="$TEST_LIBRARIES"
+  TEST_LIBRARIES=$CACHE/libraries-$(cksum < "$1" | cut -d ' ' -f 1)  # anew when the list changes
+  [ -d "$TEST_LIBRARIES" ] && return
+  rm -rf "$TEST_LIBRARIES.part"
+  mvn -q -f "$1" dependency:copy-dependencies -DoutputDirectory="$TEST_LIBRARIES.part" || return 1
+  mv "$TEST_LIBRARIES.part" "$TEST_LIBRARIES"
 }
