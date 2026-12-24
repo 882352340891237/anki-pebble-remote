@@ -38,6 +38,7 @@ Made-up cards, run through the real code. The deck is "Swedish", or "Science" fo
 |---|---|---|
 | `heavy (adj)` | heavy · adjective | Word kinds are spelled out, with the question only |
 | `table`, with `la mesa` or `mesa (nf)` as the answer | the table | The other side has an article and this one doesn't. Not for days, months, languages, countries or sentences |
+| `walk`, with `caminar (v)` as the answer | to walk | The other side is marked as a verb |
 | `bread (no L)` | bread · no letter L | A hint |
 | `bread (doesn't start with L)` | bread · doesn't start with L | A hint, always in the English voice |
 | `(quick), fast, rapid` | **quick** · fast, rapid | One meaning of several is in brackets, so it's the main one |
@@ -78,7 +79,7 @@ They're only said with the question. On the answer side the signs are left out, 
 
 ## Settings
 
-- **"The" with nouns** can be switched off. It works when your own language is English and the deck teaches Spanish, French, Italian, Portuguese, Galician, Catalan, German or Dutch.
+- **"The" and "to"** can be switched off. It works when your own language is English and the deck teaches Spanish, French, Italian, Portuguese, Galician, Catalan, German or Dutch.
 - **A meaning in brackets** can be stressed (the usual), read like the others, or left out.
 - **Empty brackets** can be read as "dissimilar word" or skipped.
 

@@ -504,8 +504,8 @@ public class ReadingActivity extends Page {
         });
         note("My language is the one your decks explain things in. The language a deck teaches comes from its name, such as "
                 + "\"Swedish\".");
-        the = toggle("Say \"the\" with nouns", "When only the other side has it: \"window\" is read \"the window\" if the answer is "
-                + "\"la ventana\".", Inputs.sayThe(this), new Ticked() {
+        the = toggle("Add \"the\" and \"to\"", "\"window\" is read \"the window\" if the answer is \"la ventana\", and "
+                + "\"walk\" is read \"to walk\" if it's \"caminar (v)\".", Inputs.sayThe(this), new Ticked() {
             @Override
             public void ticked(boolean on) {
                 Scripts.sayThe(ReadingActivity.this, on);

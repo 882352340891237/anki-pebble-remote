@@ -232,7 +232,7 @@ public final class Inputs {
         prefs(c).edit().putBoolean("empty_brackets", on).apply();
     }
 
-    /** Whether the English side of a noun card gets "the" when the other side has an article. */
+    /** Whether "the" and "to" are added to English meanings that leave them out (see Wording.sayThe). */
     public static boolean sayThe(Context c) {
         return prefs(c).getBoolean("say_the", true);
     }

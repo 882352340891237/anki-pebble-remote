@@ -69,6 +69,10 @@ public class WordingTest {
         check(es, "the table", "la mesa", "en:the table", "es:la mesa");
         check(es, "Monday", "el lunes (nm)", "en:Monday", "es:el lunes");
         check(es, "umbrella", "paraguas (nm)", "en:the umbrella", "es:el paraguas");
+        check(es, "walk, stroll", "caminar (v)", "en:to walk, stroll", "es:caminar");
+        check(es, "walk", "caminar", "en:walk", "es:caminar");
+        check(es, "(verb) to walk", "caminar (v)", "en:verb|p:150|en:to walk", "es:caminar");
+        check(es, "can", "poder (v)", "en:can", "es:poder");
         check(es, "to walk", "caminar", "en:to walk", "es:caminar");
         check(es, "The house is green.", "La casa es verde.", "en:The house is green.", "es:La casa es verde.");
         check(es, "Houses are expensive.", "Las casas son caras.", "en:Houses are expensive.", "es:Las casas son caras.");

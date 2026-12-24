@@ -89,7 +89,7 @@ final class Scripts {
         recent.clear();
     }
 
-    /** Uses and keeps whether "the" is added to nouns. */
+    /** Uses and keeps whether "the" and "to" are added. */
     static synchronized void sayThe(Context c, boolean on) {
         Inputs.setSayThe(c, on);
         wording = null;

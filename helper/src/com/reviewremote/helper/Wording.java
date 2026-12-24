@@ -247,7 +247,10 @@ final class Wording {
         s.answerLang = la;
         // Elsewhere, an odd word is more likely to be slang or a name than Spanish.
         boolean mixed = languageDeck || lq == ES || la == ES;
-        if (sayThe && homeEnglish && languageDeck && lq == EN && la == ES && nounWithArticle(a)) withThe(q);
+        if (sayThe && homeEnglish && languageDeck && lq == EN && la == ES) {
+            if (nounWithArticle(a)) addToMeaning(q, "the ", NO_THE);
+            else if (verb(a)) addToMeaning(q, "to ", NO_TO);
+        }
         s.question = speak(q, lq, mi, mixed, true);
         s.answer = speak(a, la, mi, mixed, false);
         return s;
@@ -866,7 +869,7 @@ final class Wording {
         return in;
     }
 
-    /** Whether the English side of a noun card gets "the" when only the other side has an article. */
+    /** Whether "the" and "to" are added to the English side of noun and verb cards that leave them out. */
     boolean sayThe = true;
 
     /** The words for "the", by language. */
@@ -885,17 +888,36 @@ final class Wording {
         return first.split("\\s+").length <= 4 && the.matcher(first).matches();
     }
 
+    /** How a verb ends in the form that English says with "to", by language. */
+    private static final Map<String, Pattern> VERB_ENDING = new HashMap<>();
+    static {
+        String[] all = {"es=[aei\u00ed]r(se)?", "fr=(er|ir|re)", "it=(re|rsi)", "pt=[aeio\u00f4]r(-se)?", "gl=[aeio]r(se)?", "ca=(ar|er|ir|re)(-se)?", "de=n", "nl=n"};
+        for (String e : all) VERB_ENDING.put(e.substring(0, 2), Pattern.compile("(?iu)^(se |s'|sich |zich )?\\p{L}*" + e.substring(3) + "$"));
+    }
+    private static final Pattern MARKED = Pattern.compile("^([^()]+?)\\s*\\(([^()]+)\\)");
+
+    /** "correr (v)". Without the note it could be an adjective, such as "popular". */
+    private boolean verb(List<String> answer) {
+        Pattern ending = VERB_ENDING.get(other);
+        Matcher m = MARKED.matcher(answer.isEmpty() ? "" : answer.get(0));
+        return ending != null && m.find() && "verb".equals(KIND.get(m.group(2).toLowerCase(Locale.ROOT).replace(".", "").trim()))
+                && ending.matcher(spaces(m.group(1)).trim()).matches();
+    }
+
     /** A meaning, after any notes in brackets. A comma after brackets shows that they hold a meaning too. */
     private static final Pattern MEANING = Pattern.compile("^((?:[\\s\u0012\u0013]|\\([^()]*\\)(?![\\s\u0012\u0013]*[,;/]))*)([()\\[\u0012\u0013]*)(?=\\p{L})");
     private static final Pattern LONE_BRACKETS = Pattern.compile("^\\s*\\((?=\\p{L}[^()]*\\))");
+    private static final Pattern NO_TO = Pattern.compile("(?i)^(the|an?|i|you|he|she|it|we|they|not|can|could|may|might|must|shall|should|will|would|there|let's)\\b.*");
+    private static final Pattern SAYS_TO = Pattern.compile("(?i)\\bto\\b");
     private static final Pattern SAYS_THE = Pattern.compile("(?i)^\\W*the ");
     /** Meanings that already have such a word, or aren't nouns. */
     private static final Pattern NO_THE = Pattern.compile("(?i)^(the|an?|some|any|all|each|every|both|no|not|this|that|these|those|my|your|his|her|its|our|their"
             + "|i|you|he|she|it|we|they|who|what|which|where|when|how|why|to|in|on|at|of|for|from|with|by|is|are|there|one|two|three)\\b.*|.*\\bthe\\b.*|\\S+'s .*");
 
-    /** Adds "the" to the first meaning. It stays off sentences, questions, days, months, languages and countries. */
-    private void withThe(List<String> question) {
-        for (String l : question) if (l.indexOf('?') >= 0 || l.indexOf('\u0003') >= 0 || SAYS_THE.matcher(l).find()) return;
+    /** Adds a word to the first meaning, but not to sentences, questions, days, months, languages and countries. */
+    private void addToMeaning(List<String> question, String word, Pattern not) {
+        for (String l : question) if (l.indexOf('?') >= 0 || l.indexOf('\u0003') >= 0 || SAYS_THE.matcher(l).find()
+                || word.equals("to ") && SAYS_TO.matcher(l).find()) return;
         for (int i = 0; i < question.size(); i++) {
             String l = question.get(i);
             Matcher m = MEANING.matcher(l);
@@ -911,8 +933,8 @@ final class Wording {
             }
             String meaning = l.substring(at).split("\\s*[,;:/()|\u0012\u0013]")[0].trim();
             if (meaning.isEmpty() || meaning.split("\\s+").length > 5 || meaning.matches(".*[.!]")
-                    || NO_THE.matcher(meaning).matches() || names().contains(meaning)) return;
-            question.set(i, l.substring(0, at) + "the " + l.substring(at));
+                    || not.matcher(meaning).matches() || names().contains(meaning)) return;
+            question.set(i, l.substring(0, at) + word + l.substring(at));
             return;
         }
     }
