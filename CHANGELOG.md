@@ -417,3 +417,10 @@ Phone app only; the watch app stays 0.26.3. Reading aloud, after trying 20 popul
 - More formulas are read as words, including chemistry.
 - If your own language has another alphabet, English is no longer read in your language's voice.
 - Cards where you type the answer now read the answer, and show it on the watch.
+
+## 0.27.3 (24 December 2026)
+
+Phone app only; the watch app stays 0.26.3.
+
+- With the screen off, Undo that goes back a card now shows and reads that card's question, as AnkiDroid's own Undo does. The next press shows the answer.
+- How it works, in the app and the README, now explains how it's built: the two ways into AnkiDroid, reading aloud and Android Auto.

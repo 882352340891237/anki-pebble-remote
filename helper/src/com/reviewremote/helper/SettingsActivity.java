@@ -487,33 +487,20 @@ public class SettingsActivity extends Page {
 
     /** What the app does and how, in the README's words. Keep it in step with the settings. */
     private void how() {
-        card("What it does", "Grade AnkiDroid cards from a Pebble watch with buttons, swipes or taps. Cards can be read "
-                + "aloud, shown on the watch, and shown in the car with Android Auto.");
-        card("Why the phone app", "A Pebble can't act as a Bluetooth keyboard or game controller. The watch sends each "
-                + "press through the Pebble app to this app, which turns it into an AnkiDroid action (Up = Good, under "
-                + "Controls) and tells the watch whether it worked.");
-        card("Two ways into AnkiDroid", "Tap mode: this app presses AnkiDroid's own buttons, as a finger would. The phone "
-                + "screen follows, and Undo, flags and menus work. It needs the Accessibility setting in Setup and help.\n\n"
-                + "AnkiDroid's API: this app asks AnkiDroid for the next card and sends the grade back, with no screen. "
-                + "Used with the screen off, with the phone in use for something else, and without tap mode. Undo only "
-                + "goes back one card, and flags and marks don't work.");
-        card("Starting on the watch", "With no review open, the watch lists the decks with cards to do. With the phone "
-                + "locked, or unlocked but on another app, the deck is reviewed on the watch and the phone stays free. "
-                + "With AnkiDroid on the screen, it opens there. Opening AnkiDroid's review screen later moves the review "
-                + "to the phone. Both are settings under Opening and closing.\n\n"
-                + "Only decks that are read aloud or ticked under Watch screen > Decks for the watch can be reviewed on "
-                + "the watch. Others need AnkiDroid on the screen.");
-        card("Reading aloud", "The deck's name gives the language, such as \"Swedish::Food\". Each part of a card is read "
-                + "in the right voice, by the phone's own speech engine. Voices (under Reading aloud) shows which "
-                + "languages have one and where to get it.\n\n"
-                + "One switch turns all of it off, for music: on the first screen, as a quick settings tile, or on the "
-                + "watch (hold Select on the deck list).");
-        card("Screen off", "Turn the phone's screen off during a review and it carries on by ear: the phone reads, the "
-                + "watch grades. The first Undo reads the card again, and a second one within 10 seconds goes back a card.");
-        card("Opening and closing", "The watch opens the remote when a review starts in AnkiDroid, and goes back to the "
-                + "watchface when you leave AnkiDroid. Back on the watch goes to the deck list, then closes it.");
-        card("Android Auto", "The card shows in big text where a music app's cover would be, and is read aloud. Grading "
-                + "stays on the watch. It's a test, and needs Android Auto's Unknown sources setting.");
+        card("Why a phone app", "A Pebble can't act as a Bluetooth keyboard or game controller. The watch sends each press "
+                + "through the Pebble app to this app, which turns it into an action, such as Good, and tells the watch whether "
+                + "it worked.");
+        card("Way 1: Accessibility", "This app presses AnkiDroid's own buttons, as a finger would. AnkiDroid stays open and keeps "
+                + "up, like a traditional Anki remote: the screen flips, and Undo, flags and menus work. Buttons are found by "
+                + "their ids first, then by AnkiDroid's words in the phone's language, then in English.");
+        card("Way 2: AnkiDroid's API", "This app asks AnkiDroid for the next card and sends the grade back, with no AnkiDroid "
+                + "screen. Used with the screen off, with the phone in use for something else, and when Accessibility is off. "
+                + "The API has no undo, so each grade is held back until the next card shows, and Undo drops it.");
+        card("Reading aloud", "The card's text comes from the API. Each part gets a language, from the deck's name, word lists, "
+                + "spelling and alphabet, and goes to the phone's speech engine in that language. The same text goes to the "
+                + "watch; letters its fonts lack are drawn here and sent as a picture.");
+        card("Android Auto", "The car sees this app as a music app. The card is drawn as the song's cover, and the reading "
+                + "plays as its sound.");
     }
 
     private void about() {

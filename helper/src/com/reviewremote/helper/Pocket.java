@@ -516,10 +516,12 @@ final class Pocket {
                 say("en:Nothing to undo.", false);
                 return false;
             }
+            // Back to that card's question, as AnkiDroid's own Undo does: the next press shows the answer.
             card = heldCard;
             heldCard = null;
-            answerShown = true;
-            show(card, true);
+            answerShown = false;
+            shownAt = SystemClock.elapsedRealtime();
+            show(card, false);
             // After a first Undo that read the card again, say clearly that this one went back.
             speakSide(second ? "en:Back one card.|p:200|" : did("Undone"));
             return true;
