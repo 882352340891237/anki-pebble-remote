@@ -292,7 +292,7 @@ final class Wording {
     private static final String IPA_WIDE = IPA + "\u0259\u025b\u014b\u00f0\u00e6\u0153\u00f8\u03b2\u03c7\u0303";
     /** How a word is said, "/\u02c8w\u026and\u0259\u028a/" or "[\u02c8w\u026and\u0259\u028a]": the voice knows that. */
     private static final Pattern PHONETIC = Pattern.compile(
-            "/(?=[^/\\s]*[" + IPA_WIDE + "])[^/<>\\d]{1,40}/|\\[(?=[^\\]\\s]*[" + IPA_WIDE + "])[^\\]<>\\d]{1,40}\\]");
+            "/(?=[^/<>]*[" + IPA_WIDE + "])[^/<>\\d]{1,40}/|\\[(?=[^\\]<>]*[" + IPA_WIDE + "])[^\\]<>\\d]{1,40}\\]");
     /** The same without slashes, on a line of its own. */
     private static final Pattern PHONETIC_LINE = Pattern.compile("(?=.*[" + IPA + "])[\\p{L}\\p{M}\\p{Sk}\\p{Lm}\\s.()'-]{1,40}");
     /** Chinese in Latin letters with tones, or in bopomofo: "t\u00fa sh\u016b gu\u01cen", "tu2 shu1 guan3". */

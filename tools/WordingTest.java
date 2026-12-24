@@ -193,6 +193,7 @@ public class WordingTest {
         bad += DeckTreeTest.run();
         // As seen in shared decks
         check("German", "die Lampe<div>/ˈlampə/</div>", "lamp", "de:die Lampe", "en:lamp");
+        check("German", "alte Lampe<br>/altə ˈlampə/", "old lamp", "de:alte Lampe", "en:old lamp");
         check("German", "die Lampe<br>[ˈlampə]", "lamp", "de:die Lampe", "en:lamp");
         check("German", "die Lampe<br>ˈlampə", "lamp", "de:die Lampe", "en:lamp");
         check(en, "<div hidden>id 7</div><div class=\"a\" aria-hidden=\"true\">Iron</div>Symbol Fe", "Iron", "en:Symbol Fe", "en:Iron");
@@ -203,7 +204,7 @@ public class WordingTest {
         check(en, "How much O2 is there?", "SE", "en:How much O2 is there?", "en:SE");
         check(en, "\\(\\ce{2H2 + O2 -> 2H2O}\\)", "\\(\\cfrac{a}{b}\\)", "en:2H2 plus O2 gives 2H2O", "en:a over b");
         check(en, "\\(\\boldsymbol{\\vec{F}} \\propto x\\)", "\\(90^\\circ\\)", "en:F is proportional to x", "en:90 degrees");
-        check(en, "\\(\\ce{Cu^2+}\\)", "\\(Cl^{-} + x^2\\)", "en:Cu 2 plus", "en:Cl minus plus x squared");
+        check(en, "\\(\\ce{Cu^{2+}}\\)", "\\(Cl^{-} + x^2\\)", "en:Cu 2 plus", "en:Cl minus plus x squared");
         check("Mandarin", "measure word: 个[ge4]", "ok", "en:measure word|zh:个", "en:ok");
         String[] names = {"Land", "Capital"}, fields = {"Norway", "Oslo"};
         equal(Wording.typed("Norway<br>[[type:Capital]]<hr id=answer>", names, fields), "Norway<br><div>Oslo</div><hr id=answer>");

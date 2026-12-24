@@ -4,9 +4,9 @@ TTS reads exactly what it's given, so the phone app puts the text into words fir
 
 ## Steps
 
-1. Drop scripts, pictures, sound tags, hidden text and tiny print.
+1. Fill in an answer that is to be typed. Drop scripts, pictures, sound tags, hidden text and tiny print.
 2. Mark cloze gaps. Put formulas and powers into words.
-3. Drop template labels, the question repeated on the answer side, and anything below a line across the answer.
+3. Drop template labels, the question repeated on the answer side, and anything below a line across the answer. Drop phonetic spelling (`/ˈlampə/`), pinyin beside Chinese characters, and a numbered line that repeats one above it.
 4. Stress bold or underlined text, if it's one of several meanings.
 5. Apply My shorthand.
 6. Stress the meaning in brackets, if the others aren't in brackets.
@@ -17,6 +17,7 @@ TTS reads exactly what it's given, so the phone app puts the text into words fir
 ## Languages
 
 - The language comes from the deck's name, or that of a deck above it. Nearly every language works by its English name, and many by their own ("Deutsch", "Italiano").
+- If the name has no language, a `lang` attribute in the card's HTML counts (`<span lang="ja">`).
 - Japanese, Chinese, Korean, Cyrillic, Greek, Arabic, Hebrew, Hindi and Thai are recognised in any deck by their alphabet.
 - Other words are looked up in an English word list. In a Swedish deck, "bread" is in the list, so it's English. "Bröd" isn't, so it's Swedish.
 - Many words are in both languages. Then the spelling counts, and which side of the card looks more Swedish.
@@ -28,6 +29,8 @@ What goes wrong:
 
 - A word in both languages can get the wrong voice until a few cards of that type have been seen.
 - If your own language isn't English, single short words can get the wrong voice, mostly between similar languages such as Danish and Swedish.
+- A deck whose name has no language, such as a course code, gets the English voice for words in Latin letters. Put the language in the name.
+- Chinese meanings beside Japanese can get the Japanese voice, if every character is used in both.
 - Two languages with the same non-Latin alphabet, such as Russian and Ukrainian, get one voice.
 
 ## Examples
@@ -56,6 +59,7 @@ Made-up cards, run through the real code. The deck is "Swedish", or "Science" fo
 | `≈ 20 km` | about 20 km | |
 | `\(x^2 + 3\)` | x squared plus 3 | Simple formulas only |
 | `\(\frac{a}{b}\)` | a over b | |
+| `\(\ce{Cu^{2+}}\)` | Cu 2 plus | Chemistry |
 
 ## My shorthand
 
@@ -86,6 +90,7 @@ They're only said with the question. On the answer side the signs are left out, 
 ## Not handled well
 
 - Long or unusual formulas.
+- Long notes and conjugation tables on the answer side. They are read in full.
 - Abbreviations it doesn't know. Add them to My shorthand.
 
 To fix a rule, add the card to [WordingTest.java](../tools/WordingTest.java) and run `sh tools/test_wording.sh`.
