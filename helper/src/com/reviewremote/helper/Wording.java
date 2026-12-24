@@ -247,6 +247,7 @@ final class Wording {
         s.answerLang = la;
         // Elsewhere, an odd word is more likely to be slang or a name than Spanish.
         boolean mixed = languageDeck || lq == ES || la == ES;
+        if (sayThe && homeEnglish && languageDeck && lq == EN && la == ES && nounWithArticle(a)) withThe(q);
         s.question = speak(q, lq, mi, mixed, true);
         s.answer = speak(a, la, mi, mixed, false);
         return s;
@@ -865,9 +866,78 @@ final class Wording {
         return in;
     }
 
+    /** Whether the English side of a noun card gets "the" when only the other side has an article. */
+    boolean sayThe = true;
+
+    /** The words for "the", by language. */
+    private static final Map<String, Pattern> THE = new HashMap<>();
+    static {
+        String[] all = {"es=(el|la|los|las) ", "fr=(le |la |les |l')", "it=(il |lo |la |i |gli |le |l')", "pt=(o|a|os|as) ",
+                "gl=(o|a|os|as) ", "ca=(el |la |els |les |l')", "de=(der|die|das) ", "nl=(de|het) "};
+        for (String e : all) THE.put(e.substring(0, 2), Pattern.compile("(?iu)^" + e.substring(3) + "[^.!?]+$"));
+    }
+
+    /** "la mesa" or "mesa (nf)", but not a sentence that begins with "La". */
+    private boolean nounWithArticle(List<String> answer) {
+        Pattern the = THE.get(other);
+        if (the == null || answer.isEmpty()) return false;
+        String first = gender(answer.get(0)).replaceFirst("(?i)^el/la ", "el ").split("\\s*[,;/(|]")[0].trim().replace('\u2019', '\'');
+        return first.split("\\s+").length <= 4 && the.matcher(first).matches();
+    }
+
+    /** A meaning, after any notes in brackets. A comma after brackets shows that they hold a meaning too. */
+    private static final Pattern MEANING = Pattern.compile("^((?:[\\s\u0012\u0013]|\\([^()]*\\)(?![\\s\u0012\u0013]*[,;/]))*)([()\\[\u0012\u0013]*)(?=\\p{L})");
+    private static final Pattern LONE_BRACKETS = Pattern.compile("^\\s*\\((?=\\p{L}[^()]*\\))");
+    private static final Pattern SAYS_THE = Pattern.compile("(?i)^\\W*the ");
+    /** Meanings that already have such a word, or aren't nouns. */
+    private static final Pattern NO_THE = Pattern.compile("(?i)^(the|an?|some|any|all|each|every|both|no|not|this|that|these|those|my|your|his|her|its|our|their"
+            + "|i|you|he|she|it|we|they|who|what|which|where|when|how|why|to|in|on|at|of|for|from|with|by|is|are|there|one|two|three)\\b.*|.*\\bthe\\b.*|\\S+'s .*");
+
+    /** Adds "the" to the first meaning. It stays off sentences, questions, days, months, languages and countries. */
+    private void withThe(List<String> question) {
+        for (String l : question) if (l.indexOf('?') >= 0 || l.indexOf('\u0003') >= 0 || SAYS_THE.matcher(l).find()) return;
+        for (int i = 0; i < question.size(); i++) {
+            String l = question.get(i);
+            Matcher m = MEANING.matcher(l);
+            int at;
+            if (m.find() && (m.group(1).indexOf('(') < 0 || m.group(2).indexOf('(') < 0)) {
+                at = m.end();
+            } else {  // several in brackets: "(ladder) (longer)"
+                m = LONE_BRACKETS.matcher(l);
+                if (!m.find()) continue;
+                at = m.end();
+                String in = l.substring(at, l.indexOf(')', at)).trim();
+                if (!in.equals(bracket(in, true))) continue;  // only a note
+            }
+            String meaning = l.substring(at).split("\\s*[,;:/()|\u0012\u0013]")[0].trim();
+            if (meaning.isEmpty() || meaning.split("\\s+").length > 5 || meaning.matches(".*[.!]")
+                    || NO_THE.matcher(meaning).matches() || names().contains(meaning)) return;
+            question.set(i, l.substring(0, at) + "the " + l.substring(at));
+            return;
+        }
+    }
+
+    private static Set<String> names;
+
+    /** Days, months, languages and countries, which English says without "the". */
+    private static synchronized Set<String> names() {
+        if (names != null) return names;
+        Set<String> all = new HashSet<>();
+        java.text.DateFormatSymbols dates = new java.text.DateFormatSymbols(Locale.ENGLISH);
+        all.addAll(Arrays.asList(dates.getWeekdays()));
+        all.addAll(Arrays.asList(dates.getMonths()));
+        for (String code : Locale.getISOLanguages()) all.add(new Locale(code).getDisplayLanguage(Locale.ENGLISH));
+        for (String code : Locale.getISOCountries()) all.add(new Locale("", code).getDisplayCountry(Locale.ENGLISH));
+        return names = all;
+    }
+
     private static final Pattern NOUN = Pattern.compile(
             "^([\\p{L}]+(?: [\\p{L}]+)*)((?:, [\\p{L}]+)*) ?\\((nm|nf|nf el|nmf|nm/f|nc)\\)");
     private static final Pattern HAS_ARTICLE = Pattern.compile("(?i)^(el|la|los|las|un|una|unos|unas) .*");
+
+    /** Nouns that end in -s and aren't plural: "el lunes", "el paraguas". */
+    private static final Pattern ONE_S = Pattern.compile("(?i)lunes|martes|mi\u00e9rcoles|jueves|viernes|mes|gas|as|dios|caos|cosmos|ethos|pathos|atlas"
+            + "|cumplea\u00f1os|(para|saca|lava|abre|rasca|salva|porta|guarda|toca|corta|cuenta|quita|pisa|traba|micro|rompe|limpia)\\p{L}{3,}s");
 
     /** "mesa (nf)" is read "la mesa": the article says the gender the way Spanish does. */
     private String gender(String l) {
@@ -876,7 +946,7 @@ final class Wording {
         if (HAS_ARTICLE.matcher(l).matches()) return m.group(1) + m.group(2) + l.substring(m.end());
         String noun = m.group(1), kind = m.group(3), rest = m.group(2) + l.substring(m.end());
         if (score(noun) <= -1) return l;  // an English word with a note about its Spanish
-        boolean plural = noun.endsWith("s") && !contains(english, fnv(noun)) && noun.matches(".*[aeo]s");
+        boolean plural = noun.endsWith("s") && !contains(english, fnv(noun)) && noun.matches(".*[aeo]s") && !ONE_S.matcher(noun).matches();
         if (kind.equals("nm")) return (plural ? "los " : "el ") + noun + rest;
         if (kind.equals("nf")) return (plural ? "las " : "la ") + noun + rest;
         if (kind.equals("nf el")) return "el " + noun + rest + " (feminine)";

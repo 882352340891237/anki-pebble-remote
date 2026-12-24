@@ -62,7 +62,17 @@ public class WordingTest {
         String es = "Spanish::Test", en = "Science";
         check(es, "la ventana", "window", "es:la ventana", "en:window");
         check(es, "mesa (nf)", "table", "es:la mesa", "en:table");
-        check(es, "window (doesn't start with P)", "ventana (nf)", "en:window|p:150|en:doesn't start with P", "es:la ventana");
+        check(es, "window (doesn't start with P)", "ventana (nf)", "en:the window|p:150|en:doesn't start with P", "es:la ventana");
+        check(es, "table", "mesa (nf)", "en:the table", "es:la mesa");
+        check(es, "() ladder, steps", "la escalera", "en:dissimilar word|p:150|en:the ladder, steps", "es:la escalera");
+        check(es, "(ladder) (longer)", "escalera (nf)", "en:the ladder|p:150|en:longer", "es:la escalera");
+        check(es, "the table", "la mesa", "en:the table", "es:la mesa");
+        check(es, "Monday", "el lunes (nm)", "en:Monday", "es:el lunes");
+        check(es, "umbrella", "paraguas (nm)", "en:the umbrella", "es:el paraguas");
+        check(es, "to walk", "caminar", "en:to walk", "es:caminar");
+        check(es, "The house is green.", "La casa es verde.", "en:The house is green.", "es:La casa es verde.");
+        check(es, "Houses are expensive.", "Las casas son caras.", "en:Houses are expensive.", "es:Las casas son caras.");
+        check("German", "table", "der Tisch", "en:the table", "de:der Tisch");
         check(es, "heavy (adj)", "pesado (adj)", "en:heavy|p:150|en:adjective", "es:pesado");
         check(es, "tired", "cansado/a", "en:tired", "es:cansado, cansada");
         check(es, "sin", "without", "es:sin", "en:without");
@@ -75,8 +85,8 @@ public class WordingTest {
         check(en, "=", "equals", "null", "en:equals");
         check(en, "<span class=\"cloze\">[...]</span>", "x", "en:blank", "en:x");
         // Notes and hints in brackets are read in English, and only with the question.
-        check(es, "sofa (no S)", "diván (nm)", "en:sofa|p:150|en:no letter S", "es:el diván");
-        check(es, "sofa (not sofá)", "diván (nm)", "en:sofa|p:150|en:not|es:sofá", "es:el diván");
+        check(es, "sofa (no S)", "diván (nm)", "en:the sofa|p:150|en:no letter S", "es:el diván");
+        check(es, "sofa (not sofá)", "diván (nm)", "en:the sofa|p:150|en:not|es:sofá", "es:el diván");
         check(es, "diván (nm)", "sofa (not sofá) (no S)", "es:el diván", "en:sofa");
         check(es, "to jump (not a noun!)", "saltar", "en:to jump|p:150|en:not a noun!", "es:saltar");
         // Gaps
@@ -92,7 +102,7 @@ public class WordingTest {
         // Maths
         check(en, "\\(\\frac{a}{b} + x^2\\)", "10<sup>3</sup> m", "en:a over b plus x squared", "en:10 cubed m");
         // Other languages, from the deck's name or the alphabet
-        check("French::Food", "bread", "le pain", "en:bread", "fr:le pain");
+        check("French::Food", "bread", "le pain", "en:the bread", "fr:le pain");
         // Languages that only the phone's own list names
         check("Swahili", "book", "kitabu", "en:book", "sw:kitabu");
         check("Languages::Icelandic", "hús", "house", "is:hús", "en:house");
@@ -133,7 +143,7 @@ public class WordingTest {
         if (!"oops".equals(new Wording(new FileInputStream(args[0])).shorthand("oops"))) bad++;
         check(es, ")famous(, great () (adj)", "ilustre (adj)",
                 "en:famous|p:150|en:not quite alike|p:150|en:great|p:150|en:nothing similar|p:150|en:adjective", "es:ilustre");
-        check(es, "(noun) table (long) desk (x)", "mesa (nf)", "en:noun|p:150|en:table|p:150|en:long|p:150|en:desk|p:150|en:x", "es:la mesa");
+        check(es, "(noun) table (long) desk (x)", "mesa (nf)", "en:noun|p:150|en:the table|p:150|en:long|p:150|en:desk|p:150|en:x", "es:la mesa");
         check(es, "ilustre", ")famous(, great ()", "es:ilustre", "en:famous, great");
         check(en, "WOTD", "(remark(", "en:word of the day", "en:remark");
         // Vocabulary cards as shared decks have them

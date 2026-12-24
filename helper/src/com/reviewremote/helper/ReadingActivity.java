@@ -39,7 +39,7 @@ public class ReadingActivity extends Page {
 
     private String page;
     private Group top;
-    private Row access, decks, playing, home, empty;
+    private Row access, decks, playing, home, empty, the;
     private TextView deckNote, voiceText;
     private TextToSpeech testVoice;
     /** Decks that still play recordings of their own, for the explanation. */
@@ -504,6 +504,13 @@ public class ReadingActivity extends Page {
         });
         note("My language is the one your decks explain things in. The language a deck teaches comes from its name, such as "
                 + "\"Swedish\".");
+        the = toggle("Say \"the\" with nouns", "When only the other side has it: \"window\" is read \"the window\" if the answer is "
+                + "\"la ventana\".", Inputs.sayThe(this), new Ticked() {
+            @Override
+            public void ticked(boolean on) {
+                Scripts.sayThe(ReadingActivity.this, on);
+            }
+        });
         choices("One of several meanings in brackets", new String[] {"Stress it\n\"(regular), usual\" stresses \"regular\"",
                 "Read it like the others", "Leave it out"}, Inputs.brackets(this), new Picked() {
             @Override
@@ -534,7 +541,9 @@ public class ReadingActivity extends Page {
         String code = Inputs.home(this);
         home.below(new Locale(code).getDisplayLanguage(Locale.ENGLISH));
         empty.setVisibility(code.equals("en") ? View.VISIBLE : View.GONE);  // the words are English
+        the.setVisibility(code.equals("en") ? View.VISIBLE : View.GONE);
         ((Group) empty.getParent()).shape();
+        ((Group) the.getParent()).shape();
     }
 
     private void pickHome() {

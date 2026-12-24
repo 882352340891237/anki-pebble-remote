@@ -89,6 +89,13 @@ final class Scripts {
         recent.clear();
     }
 
+    /** Uses and keeps whether "the" is added to nouns. */
+    static synchronized void sayThe(Context c, boolean on) {
+        Inputs.setSayThe(c, on);
+        wording = null;
+        recent.clear();
+    }
+
     /** Uses and keeps whether empty brackets are put in words. */
     static synchronized void emptyBrackets(Context c, boolean on) {
         Inputs.setEmptyBrackets(c, on);
@@ -208,6 +215,7 @@ final class Scripts {
                 w.setHome(home, c.getAssets().open("letters.bin"));
                 w.shorthand(Inputs.shorthand(c));
                 w.brackets = Inputs.brackets(c);
+                w.sayThe = Inputs.sayThe(c);
                 w.emptyBrackets = Inputs.emptyBrackets(c) && home.equals("en") ? Wording.DISSIMILAR : "";
                 wording = w;
             }

@@ -232,6 +232,15 @@ public final class Inputs {
         prefs(c).edit().putBoolean("empty_brackets", on).apply();
     }
 
+    /** Whether the English side of a noun card gets "the" when the other side has an article. */
+    public static boolean sayThe(Context c) {
+        return prefs(c).getBoolean("say_the", true);
+    }
+
+    public static void setSayThe(Context c, boolean on) {
+        prefs(c).edit().putBoolean("say_the", on).apply();
+    }
+
     /** Whether and how the card is shown in Android Auto (CarDisplay.OFF and so on). */
     public static int car(Context c) {
         return prefs(c).getInt("car", CarDisplay.OFF);
