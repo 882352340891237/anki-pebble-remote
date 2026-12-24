@@ -3,6 +3,7 @@ package com.reviewremote.helper;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.Charset;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -54,6 +55,18 @@ final class Wording {
     private String taught(String deck) {
         String l = named(deck);
         return homeEnglish && "mi".equals(l) ? null : l;
+    }
+
+    private static final Pattern LANG = Pattern.compile("(?i)<[a-z0-9]+\\b[^>]*?\\slang=[\"']?([a-z]{2})\\b");
+
+    /** The language that the card's own HTML gives for a part of it (lang="ja"), or null. */
+    private String marked(String html) {
+        Matcher m = LANG.matcher(html);
+        while (m.find()) {
+            String code = m.group(1).toLowerCase(Locale.ROOT);
+            if (!code.equals(home) && !code.equals("en") && LANGUAGE_NAMES.containsValue(code)) return code;
+        }
+        return null;
     }
 
     private static String plainLetters(String s) {
@@ -200,6 +213,7 @@ final class Wording {
      */
     synchronized Spoken word(String questionHtml, String answerHtml, String deck, int usualQ, int usualA, Set<String> labels) {
         String taught = taught(deck);
+        if (taught == null && named(deck) == null) taught = marked(questionHtml + answerHtml);
         languageDeck = taught != null;
         other = languageDeck ? taught : "es";
         isSpanish = other.equals("es");
@@ -209,6 +223,11 @@ final class Wording {
         List<String> q = lines(questionHtml, true, homeEnglish), a = lines(answerHtml, true, homeEnglish);
         q = questionPart(q, labels);
         a = answerPart(a, q, labels);
+        boolean chinese = HAN.matcher(q + " " + a).find();
+        q = withoutSounds(q, chinese);
+        a = withoutSounds(withoutRepeats(a), chinese);
+        // The gap of a cloze card was filled with a picture: there's nothing to say.
+        if (s.answerPicture && onlyGaps(a)) a = new ArrayList<>();
 
         boolean mi = homeEnglish && "mi".equals(named(deck));
         // A meaning often has an example sentence under it, in the other language: the first lines count.
@@ -266,6 +285,57 @@ final class Wording {
         return best != ANY && seen[best] * 10 >= sum * 7 ? best : ANY;
     }
 
+    private static final Pattern HAN = Pattern.compile("[\\p{IsHan}]");
+    /** Letters that only phonetic spelling has. */
+    private static final String IPA = "\u02c8\u02cc\u02d0\u0250-\u0252\u0254\u0255\u0258\u025a-\u02af\u03b8\u0329\u032f";
+    /** The same with letters that some languages write too. */
+    private static final String IPA_WIDE = IPA + "\u0259\u025b\u014b\u00f0\u00e6\u0153\u00f8\u03b2\u03c7\u0303";
+    /** How a word is said, "/\u02c8w\u026and\u0259\u028a/" or "[\u02c8w\u026and\u0259\u028a]": the voice knows that. */
+    private static final Pattern PHONETIC = Pattern.compile(
+            "/(?=[^/\\s]*[" + IPA_WIDE + "])[^/<>\\d]{1,40}/|\\[(?=[^\\]\\s]*[" + IPA_WIDE + "])[^\\]<>\\d]{1,40}\\]");
+    /** The same without slashes, on a line of its own. */
+    private static final Pattern PHONETIC_LINE = Pattern.compile("(?=.*[" + IPA + "])[\\p{L}\\p{M}\\p{Sk}\\p{Lm}\\s.()'-]{1,40}");
+    /** Chinese in Latin letters with tones, or in bopomofo: "t\u00fa sh\u016b gu\u01cen", "tu2 shu1 guan3". */
+    private static final Pattern PINYIN = Pattern.compile(
+            "[\\s,;/()'\u00b7]*(?:[\\p{IsBopomofo}\u02c7\u02ca\u02cb\u02d9\\s]+"
+            + "|(?=.*(?:[\u0101\u00e1\u01ce\u00e0\u0113\u00e9\u011b\u00e8\u012b\u00ed\u01d0\u00ec\u014d\u00f3\u01d2\u00f2\u016b\u00fa\u01d4\u00f9\u01d6\u01d8\u01da\u01dc]|[a-z][1-5]))"
+            + "(?:(?:[bpmfdtnlgkhjqxrzcsyw]|zh|ch|sh)?[aeiou\u00fc\u0101\u00e1\u01ce\u00e0\u0113\u00e9\u011b\u00e8\u012b\u00ed\u01d0\u00ec\u014d\u00f3\u01d2\u00f2\u016b\u00fa\u01d4\u00f9\u01d6\u01d8\u01da\u01dc]{1,3}(?:ng|n|r)?[1-5]?[\\s,;/()'\u00b7]*)+)",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    /** The lines without phonetic spelling, unless there's nothing else. chinese: the card has Chinese characters. */
+    private static List<String> withoutSounds(List<String> lines, boolean chinese) {
+        List<String> out = new ArrayList<>();
+        for (String l : lines) {
+            String t = PHONETIC.matcher(l).replaceAll(" ");
+            String bare = t.replaceAll("[\u0012\u0013]", "").trim();
+            if (PHONETIC_LINE.matcher(bare).matches() || chinese && PINYIN.matcher(bare).matches()) continue;
+            if (t.equals(l)) out.add(l);
+            else if (SOUND.matcher(bare).find()) out.add(t.replaceAll("\\s+", " ").trim());
+        }
+        return out.isEmpty() ? lines : out;
+    }
+
+    private static final Pattern NUMBERED = Pattern.compile("\\s*\\d{1,2}[.:)]\\s+(.+)");
+
+    /** Without a numbered line that says what a line above it did: "pants", "1: pants". */
+    private static List<String> withoutRepeats(List<String> lines) {
+        Set<String> seen = new HashSet<>();
+        List<String> out = new ArrayList<>();
+        for (String l : lines) {
+            Matcher m = NUMBERED.matcher(l);
+            boolean numbered = m.matches();
+            String k = key(numbered ? m.group(1) : l);
+            if (!numbered || k.isEmpty() || !seen.contains(k)) out.add(l);
+            seen.add(k);
+        }
+        return out;
+    }
+
+    private static boolean onlyGaps(List<String> lines) {
+        for (String l : lines) if (!l.replaceAll("[^\\p{L}\\p{N}]", "").isEmpty()) return false;
+        return gap(lines);
+    }
+
     /** The first line that says something. */
     private List<String> first(List<String> lines) {
         for (String l : lines) if (score(Arrays.asList(l)) != 0) return Arrays.asList(l);
@@ -295,7 +365,8 @@ final class Wording {
     /** Opening tag of an element that is hidden or in tiny print (such as a rank number). */
     private static final Pattern HIDDEN = Pattern.compile(
             "(?i)<([a-z0-9]+)\\b(?=[^>]*?"
-            + "(?:display:\\s*none|visibility:\\s*hidden|font-size:\\s*(?:\\d|1[0-2])px))"
+            + "(?:display:\\s*none|visibility:\\s*hidden|font-size:\\s*(?:\\d|1[0-2])px|\\saria-hidden=[\"']?true)"
+            + "|(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\\shidden(?=[\\s=/>]))"
             + "(?:[\"'](?=\\s*>)|[^>\"']|\"[^\"]*\"|'[^']*')*+>");
     private static final Pattern BREAK = Pattern.compile(
             "(?i)</?(br|div|p|li|ul|ol|tr|table|h[1-6]|blockquote|section|center|pre|dd|dt)\\b(?:[\"'](?=\\s*>)|[^>\"']|\"[^\"]*\"|'[^']*')*+>");
@@ -333,6 +404,25 @@ final class Wording {
         return lines(html, true, true);
     }
 
+    private static final Pattern TYPED = Pattern.compile("\\[\\[type:(?:nc:)?([^\\]:]+)\\]\\]");
+
+    /**
+     * The answer with the field that is to be typed filled in. AnkiDroid only gives its name,
+     * "[[type:Capital]]", and on many cards that field is the whole answer.
+     */
+    static String typed(String answerHtml, String[] names, String[] fields) {
+        Matcher m = TYPED.matcher(answerHtml);
+        StringBuffer b = new StringBuffer();
+        while (m.find()) {
+            int i = Arrays.asList(names).indexOf(m.group(1).trim());
+            String value = i >= 0 && i < fields.length ? fields[i] : "";
+            // Often the template shows the same field again below.
+            boolean shown = value.trim().isEmpty() || answerHtml.contains(value) || b.indexOf(value) >= 0;
+            m.appendReplacement(b, Matcher.quoteReplacement(shown ? " " : "<div>" + value + "</div>"));
+        }
+        return m.appendTail(b).toString();
+    }
+
     /** Both sides as plain text to look at, without the repeated question or the template's labels. */
     static String[] plain(String questionHtml, String answerHtml, Set<String> labels) {
         List<String> q = lines(questionHtml, false, false), a = lines(answerHtml, false, false);
@@ -366,7 +456,7 @@ final class Wording {
         s = ANY_TAG.matcher(s).replaceAll("");
         s = entities(s);
         s = inWords ? maths(s) : signs(s);
-        if (spoken) s = READING.matcher(s).replaceAll("");
+        if (spoken) s = NUMBERED_PINYIN.matcher(READING.matcher(s).replaceAll("")).replaceAll("");
         List<String> out = new ArrayList<>();
         for (String l : s.split("\n")) {
             l = ANKI_TAG.matcher(l).replaceAll(" ");
@@ -386,6 +476,10 @@ final class Wording {
     /** How a Japanese word is said, in brackets after it: the voice knows that. "\u98df[\u305f]\u3079\u308b" */
     private static final Pattern READING = Pattern.compile(
             "(?<=[\\p{IsHan}\u3005])\\s?[\\[(\uff08]\\s*[\\p{IsHiragana}\\p{IsKatakana}\u30fc\\s]+[\\])\uff09]");
+
+    /** The same for Chinese, with the tones as numbers: "\u4e2a[ge4]" */
+    private static final Pattern NUMBERED_PINYIN = Pattern.compile(
+            "(?<=\\p{IsHan})\\s?[\\[(\uff08]\\s*(?:[a-zA-Z\u00fc:]{1,6}[1-5]\\s*)+[\\])\uff09]");
 
     /** The gap of a cloze card, as Anki writes it: a span with [...] or [hint] in it. */
     private static final Pattern BLANK = Pattern.compile(
@@ -416,6 +510,17 @@ final class Wording {
     private static final Pattern POWER = Pattern.compile("(?<=[\\p{L}\\p{N})])\\^\\{([-\u2212]?\\d+)\\}");
     private static final String[][] TEX = {
         {"\\\\(text|mathrm|mathbf|mathit|operatorname|left|right|displaystyle|quad)(?![a-z])", " "}, {"\\\\[,;:!]", " "},
+        {"\\\\(?:begin|end)\\s*\\{(?:array|tabular)\\*?\\}\\s*(?:\\{[^{}]*\\})?|\\\\(?:begin|end)\\s*\\{[a-z]*matrix\\}|\\\\(?:begin|end)\\s*\\{[a-zA-Z]+\\*?\\}", " "},
+        {"\\\\(?:ce|boldsymbol|bm|rm|bf|it|mathsf|mathcal|mathbb|displaylines|limits|nolimits|space|qquad|big|Big|bigg|Bigg|textbf|textit|label|phantom|hline|imath(?=x))(?![a-zA-Z])", " "},
+        {"\\\\c(?=frac)", "\\\\"}, {"\\\\\\\\", " , "}, {"&", " "},
+        {"\\\\(?:underset|overset|stackrel|xrightarrow)\\s*\\{[^{}]*\\}", " "},
+        {"\\\\(?:vec|overrightarrow|hat|widehat|bar|overline|tilde|dot|ddot|underline)(?![a-zA-Z])", " "},
+        {"\\^\\s*\\{?\\s*\\\\circ\\s*\\}?", " degrees "}, {"\\^\\s*\\{?\\s*\\\\prime\\s*\\}?|'", " prime "},
+        {"\\\\(?:ldots|cdots|dots|vdots)(?![a-zA-Z])", " and so on "}, {"\\\\var(?=[a-z])", "\\\\"},
+        {"\\\\(?:longrightarrow|xrightarrow|Rightarrow|rightleftharpoons|implies)(?![a-z])|->", " gives "},
+        {"\\\\propto(?![a-z])", " is proportional to "}, {"\\\\in(?![a-z])", " in "}, {"\\\\cup(?![a-z])", " union "}, {"\\\\cap(?![a-z])", " intersection "},
+        {"\\\\(?:oint)(?![a-z])", " the closed integral of "}, {"\\\\partial(?![a-z])", " partial d "}, {"\\\\equiv(?![a-z])", " is equivalent to "},
+        {"\\\\(?:mid|vert)(?![a-z])", " given "}, {"\\\\ln(?![a-z])", " natural log "},
         {"\\\\int\\s*_\\s*(\\{[^{}]*\\}|\\w)\\s*\\^\\s*(\\{[^{}]*\\}|\\w|\\\\infty)", " the integral from $1 to $2 of "},
         {"\\\\sum\\s*_\\s*(\\{[^{}]*\\}|\\w)\\s*\\^\\s*(\\{[^{}]*\\}|\\w|\\\\infty)", " the sum from $1 to $2 of "},
         {"\\\\lim\\s*_\\s*(\\{[^{}]*\\})", " the limit as $1 of "},
@@ -439,6 +544,13 @@ final class Wording {
         return f;
     }
 
+    /** Electric charges, which aren't powers: "Fe^{2+}" is "Fe 2 plus". */
+    private static String charges(String f) {
+        // Without braces, only chemistry is clear: "x^2+3" is a power.
+        String charge = f.contains("\\ce") ? "\\^\\s*\\{?\\s*(\\d*)\\s*([+-])\\s*\\}?" : "\\^\\s*\\{\\s*(\\d*)\\s*([+-])\\s*\\}";
+        return f.replaceAll(charge, " $1 $2 ");
+    }
+
     /** Formulas in words, as far as simple rules go: "x^2" is "x squared". */
     private static String maths(String s) {
         if (s.indexOf('\\') >= 0) {
@@ -446,7 +558,7 @@ final class Wording {
             StringBuffer b = new StringBuffer();
             while (m.find()) {
                 String f = m.group(1) != null ? m.group(1) : m.group(2);
-                f = replaced(f, TEX);
+                f = replaced(charges(f), TEX);
                 m.appendReplacement(b, Matcher.quoteReplacement("\u0010\u0002" + f.replace('\n', ' ') + "\u0010"));
             }
             s = m.appendTail(b).toString();
@@ -1071,8 +1183,9 @@ final class Wording {
         Matcher m = SCRIPT.matcher(text);
         while (m.find()) {
             words(text.substring(at, m.start()), lang, mi, mixed, voice, start && at == 0, out);
-            out.add(script(m.group(), text) + ":" + tidy(m.group()));
             at = m.end();
+            String mark = at < text.length() && "?!\uff1f\uff01\u061f".indexOf(text.charAt(at)) >= 0 ? text.substring(at, ++at) : "";
+            out.add(script(m.group(), text) + ":" + tidy(m.group()) + mark);
         }
         words(at == 0 ? text : text.substring(at), lang, mi, mixed, voice, start && at == 0, out);
         if (out.isEmpty()) out.add("p:0");  // a lone sign, such as "=": nothing to say
@@ -1091,6 +1204,7 @@ final class Wording {
         for (int i = 0; i < run.length() && !Character.isLetter(cp); i += Character.charCount(cp)) cp = run.codePointAt(i);
         switch (Character.UnicodeScript.of(cp)) {
             case HAN: case HIRAGANA: case KATAKANA:
+                if (other.equals("ja") && home.equals("zh") && !japanese(run)) return "zh";
                 return other.equals("ja") || home.equals("ja") && !other.equals("zh") || all.matches("(?s).*[\\p{IsHiragana}\\p{IsKatakana}].*") ? "ja" : "zh";
             case HANGUL: return "ko";
             case CYRILLIC: return sharing("ru");
@@ -1102,6 +1216,11 @@ final class Wording {
         }
     }
 
+    /** Whether a text could be Japanese: simplified Chinese characters and the Chinese comma aren't. */
+    private static boolean japanese(String run) {
+        return run.indexOf('\uff0c') < 0 && Charset.forName("Shift_JIS").newEncoder().canEncode(run);
+    }
+
     /** Which of the languages that share this one's alphabet it is. */
     private String sharing(String first) {
         for (List<String> a : ALPHABETS) {
@@ -1110,9 +1229,15 @@ final class Wording {
         return first;
     }
 
+    private static final Pattern LATIN = Pattern.compile("\\p{IsLatin}");
+
     /** Adds text in Latin letters. voice is the language it has to be read in, or null to find out. */
     private void words(String text, int lang, boolean mi, boolean mixed, String voice, boolean start, List<String> out) {
         if (!SOUND.matcher(text).find()) return;
+        if (otherAlphabet(home) && LATIN.matcher(text).find()) {
+            // Never the user's own language. Without a deck language it is most likely English.
+            voice = "en".equals(voice) || !languageDeck || otherAlphabet(other) ? "en" : other;
+        }
         boolean english = voice != null;  // or the user's own language, which has the same number
         if (english) lang = EN;
         // Sentences and "a: b" can each be in their own language.
@@ -1217,9 +1342,20 @@ final class Wording {
         double sum = 0;
         Matcher m = WORD.matcher(text);
         boolean formula = FORMULA_SIGN.matcher(text).find();
-        while (m.find()) if (!formula || m.group().length() > 1) sum += wordScore(m.group());
+        while (m.find()) {
+            if (formula && m.group().length() == 1 || !languageDeck && isSymbol(text, m)) continue;
+            sum += wordScore(m.group());
+        }
         if (text.indexOf('¿') >= 0 || text.indexOf('¡') >= 0) sum += 4;
         return sum;
+    }
+
+    /** The O of "O2" and "SE" for "standard error" aren't Spanish words. */
+    private static boolean isSymbol(String text, Matcher word) {
+        String w = word.group();
+        if (w.length() > 2 || !w.equals(w.toUpperCase(Locale.ROOT))) return false;
+        boolean digit = word.end() < text.length() && Character.isDigit(text.charAt(word.end()));
+        return digit || w.length() == 2;
     }
 
     private double wordScore(String word) {

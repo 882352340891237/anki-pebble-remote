@@ -132,6 +132,7 @@ final class Scripts {
         String home = home(f[2], f[3]), deck = Decks.name(c, home);
         if (deck == null || !Decks.isOn(c, deck) || Inputs.muted(c)) return null;
         String[] note = row(c, Uri.parse(ROOT + "notes/" + card.note), "mid", "flds");
+        f[1] = typed(c, f[1], note);
         Said s = word(c, card, f[0], f[1], deck, note == null ? "0" : note[0]);
         if (s.questionSound || s.answerSound) {
             if (!Decks.autoplay(c, home)) s.questionSound = s.answerSound = false;
@@ -140,6 +141,14 @@ final class Scripts {
                     && !f[0].contains("[sound:") && !f[1].contains("[sound:");
         }
         return s;
+    }
+
+    /** The answer with a field to be typed filled in. note is {note type, fields}, or null. */
+    private static String typed(Context c, String answer, String[] note) {
+        if (answer == null || note == null || note[1] == null || !answer.contains("[[type:")) return answer;
+        String[] names = row(c, Uri.parse(ROOT + "models/" + note[0]), "field_names");
+        if (names == null || names[0] == null) return answer;
+        return Wording.typed(answer, names[0].split("\u001f", -1), note[1].split("\u001f", -1));
     }
 
     /** Whether a card is gone through on the watch alone: its deck is ticked for that and not read aloud. */
@@ -157,7 +166,8 @@ final class Scripts {
                 "question_simple", "answer_pure", "deck_id", "original_deck_id");
         if (f == null) return null;
         String deck = Decks.name(c, home(f[2], f[3]));
-        String[] note = row(c, Uri.parse(ROOT + "notes/" + card.note), "mid");
+        String[] note = row(c, Uri.parse(ROOT + "notes/" + card.note), "mid", "flds");
+        f[1] = typed(c, f[1], note);
         String[] t = Wording.plain(f[0], f[1], labels(c, note == null ? "0" : note[0], card.ord));
         return new String[] {path(deck == null ? "" : deck), t[0], t[1]};
     }

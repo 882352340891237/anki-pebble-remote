@@ -17,6 +17,12 @@ public class WordingTest {
                 + "\n   want " + wantQ + "  >>  " + wantA);
     }
 
+    private static void equal(String got, String want) {
+        if (got.equals(want)) return;
+        bad++;
+        System.out.println("FAILED got " + got + "\n      want " + want);
+    }
+
     /** Decks for people whose own language isn't English. */
     private static void otherHomes(String letters) throws Exception {
         w.setHome("de", new FileInputStream(letters));
@@ -155,7 +161,9 @@ public class WordingTest {
         check("Italian", "Come stai?", "How are you?", "it:Come stai?", "en:How are you?");
         check("Russian", "соба\u0301ка", "dog", "ru:соба\u0301ка", "en:dog");
         check("Japanese", "食[た]べる", "to eat", "ja:食べる", "en:to eat");
-        check("Mandarin", "你好", "nǐ hǎo<br>hello", "zh:你好", "zh:nǐ hǎo|p:350|en:hello");
+        check("Mandarin", "你好", "nǐ hǎo<br>hello", "zh:你好", "en:hello");  // the voice knows the sounds
+        check("Mandarin", "hello", "你好<br>nǐ hǎo<br>ㄋㄧˇ ㄏㄠˇ", "en:hello", "zh:你好");
+        check("Mandarin", "nǐ hǎo", "hello", "zh:nǐ hǎo", "en:hello");  // nothing else to read
         // Signs and units
         check(en, "BP ≥ 140", "enoxaparin 1 mg/kg", "en:BP at least 140", "en:enoxaparin 1 mg per kg");
         check(en, "How tall?", "> 1000 m", "en:How tall?", "en:more than 1000 m");
@@ -183,6 +191,28 @@ public class WordingTest {
             System.out.println("FAILED plain: " + t[0] + " >> " + t[1]);
         }
         bad += DeckTreeTest.run();
+        // As seen in shared decks
+        check("German", "die Lampe<div>/ˈlampə/</div>", "lamp", "de:die Lampe", "en:lamp");
+        check("German", "die Lampe<br>[ˈlampə]", "lamp", "de:die Lampe", "en:lamp");
+        check("German", "die Lampe<br>ˈlampə", "lamp", "de:die Lampe", "en:lamp");
+        check(en, "<div hidden>id 7</div><div class=\"a\" aria-hidden=\"true\">Iron</div>Symbol Fe", "Iron", "en:Symbol Fe", "en:Iron");
+        check("Core 2k", "<span lang=\"ja\">窓</span>", "window", "ja:窓", "en:window");
+        check("Korean", "창문을 열까요?", "Shall I open the window?", "ko:창문을 열까요?", "en:Shall I open the window?");
+        check("Russian", "окно", "window<br>1: window<br>2: opening", "ru:окно", "en:window|p:350|en:2: opening");
+        check(en, "<span class=\"cloze\">[...]</span>", "<span class=\"cloze\">[...]</span><br><img src=\"x.png\">", "en:blank", "null");
+        check(en, "How much O2 is there?", "SE", "en:How much O2 is there?", "en:SE");
+        check(en, "\\(\\ce{2H2 + O2 -> 2H2O}\\)", "\\(\\cfrac{a}{b}\\)", "en:2H2 plus O2 gives 2H2O", "en:a over b");
+        check(en, "\\(\\boldsymbol{\\vec{F}} \\propto x\\)", "\\(90^\\circ\\)", "en:F is proportional to x", "en:90 degrees");
+        check(en, "\\(\\ce{Cu^2+}\\)", "\\(Cl^{-} + x^2\\)", "en:Cu 2 plus", "en:Cl minus plus x squared");
+        check("Mandarin", "measure word: 个[ge4]", "ok", "en:measure word|zh:个", "en:ok");
+        String[] names = {"Land", "Capital"}, fields = {"Norway", "Oslo"};
+        equal(Wording.typed("Norway<br>[[type:Capital]]<hr id=answer>", names, fields), "Norway<br><div>Oslo</div><hr id=answer>");
+        equal(Wording.typed("[[type:Capital]] Oslo", names, fields), "  Oslo");
+        w.setHome("ru", new FileInputStream(args[1]));
+        check("Oxford words", "window", "окно", "en:window", "ru:окно");
+        w.setHome("zh", new FileInputStream(args[1]));
+        check("Japanese", "窓", "这扇窗户", "ja:窓", "zh:这扇窗户");
+
         System.out.println(bad == 0 ? "All wording tests passed." : bad + " failed.");
         System.exit(bad);
     }
