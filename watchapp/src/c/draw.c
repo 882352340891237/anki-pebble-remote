@@ -480,7 +480,7 @@ static bool all_grey(void) {
 }
 
 static void draw_decks(GContext *ctx, int w, int h) {
-  draw_header(ctx, w - 16, "Choose a deck");
+  draw_header(ctx, w - 16, w < 180 ? "Decks" : "Choose a deck");
   draw_voice(ctx, w - 17, 6);
   graphics_context_set_stroke_color(ctx, LINE_COLOR);
   graphics_draw_line(ctx, GPoint(4, 22), GPoint(w - 5, 22));

@@ -390,3 +390,9 @@ Helper only; the watch app stays 0.26.0.
 ## Watch app 0.26.1 (24 December 2026)
 
 - Short cards with letters the biggest watch font lacks (such as ê, ß or Ü) were drawn with those letters tiny. Such cards now start at the next font size, which has them.
+
+## 0.26.2 (24 December 2026)
+
+Watch app only.
+
+- The deck list's title says "Decks" on the narrower watches, where "Choose a deck" was cut off.
