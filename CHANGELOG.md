@@ -441,7 +441,7 @@ Phone app only; the watch app stays 0.28.0. Reading aloud:
 
 - "My rules" replaces My shorthand and the two bracket settings. Old settings carry over by themselves.
 - A chatbot can write the rules: save your cards as text, copy a prompt, paste the answer.
-- Exact voices per language. The Spain switch is gone: Automatic does the same as having it on. If you had turned it off, pick a voice instead.
+- Exact voices per language. The regional accent switch is gone, pick the voice instead.
 - Copy and paste of all settings, under Setup and help.
 - The quiet moment before speech has a new quarter-second choice, and starts at half a second instead of 1. A choice made before stays.
 - Voices are numbered straight through within each country.
