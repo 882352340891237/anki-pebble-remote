@@ -69,6 +69,51 @@ final class Decks {
                 .putStringSet("watch", new HashSet<>(t.on)).putStringSet("watch_off", new HashSet<>(t.off)).apply();
     }
 
+    private static final String[] SETS = {"decks", "off", "watch", "watch_off"};
+
+    /** The four sets above, in that order, for a copy of the settings. */
+    static List<List<String>> chosen(Context c) {
+        List<List<String>> out = new ArrayList<>();
+        out.add(new ArrayList<>(on(c)));
+        out.add(new ArrayList<>(off(c)));
+        out.add(new ArrayList<>(onWatch(c)));
+        out.add(new ArrayList<>(offWatch(c)));
+        return out;
+    }
+
+    static void choose(Context c, int set, List<String> decks) {
+        c.getSharedPreferences("decks", Context.MODE_PRIVATE).edit().putStringSet(SETS[set], new HashSet<>(decks)).apply();
+        Scripts.forget();
+    }
+
+    /** The text of each note in the ticked decks: one list per note, one string per field. */
+    static List<List<String>> notes(Context c, DeckTree tree) {
+        List<List<String>> out = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (String deck : tree.on) {
+            StringBuilder search = new StringBuilder(named(deck));
+            for (String d : tree.off) if (d.startsWith(deck + "::")) search.append(" -").append(named(d));
+            Cursor q = c.getContentResolver().query(Uri.parse("content://com.ichi2.anki.flashcards/notes"),
+                    new String[] {"_id", "flds"}, search.toString(), null, null);
+            if (q == null) continue;
+            try {
+                while (q.moveToNext()) {
+                    if (!seen.add(q.getString(0))) continue;
+                    List<String> note = new ArrayList<>();
+                    for (String field : q.getString(1).split("\u001f")) note.add(Wording.plainField(field));
+                    out.add(note);
+                }
+            } finally {
+                q.close();
+            }
+        }
+        return out;
+    }
+
+    private static String named(String deck) {
+        return "deck:\"" + deck.replace("\"", "\\\"") + "\"";
+    }
+
     static boolean isWatch(Context c, String deck) {
         return DeckTree.isOn(deck, onWatch(c), offWatch(c));
     }
@@ -151,7 +196,7 @@ final class Decks {
     static int[] pictures(Context c, String deck) {
         List<String> notes = new ArrayList<>(), kinds = new ArrayList<>();
         Cursor q = c.getContentResolver().query(Uri.parse("content://com.ichi2.anki.flashcards/notes"),
-                new String[] {"_id", "mid"}, "deck:\"" + deck.replace("\"", "\\\"") + "\" -is:suspended", null, null);
+                new String[] {"_id", "mid"}, named(deck) + " -is:suspended", null, null);
         if (q != null) {
             try {
                 while (q.moveToNext()) {

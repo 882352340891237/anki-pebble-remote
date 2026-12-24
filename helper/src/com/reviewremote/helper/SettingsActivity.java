@@ -389,7 +389,24 @@ public class SettingsActivity extends Page {
             }
         });
         link("Messages from the watch", "What arrived here, and what happened to it", SettingsActivity.class, MESSAGES);
-        row("Reset all settings", "Keeps your chosen decks and My shorthand").tap(new Runnable() {
+        row("Copy all settings", "With your rules, voices and chosen decks, for another phone").tap(new Runnable() {
+            @Override
+            public void run() {
+                Copying.copy(SettingsActivity.this, Backup.copy(SettingsActivity.this), "All settings copied.");
+            }
+        });
+        row("Paste settings", "You see what changes before it does").tap(new Runnable() {
+            @Override
+            public void run() {
+                Copying.paste(SettingsActivity.this, new Runnable() {
+                    @Override
+                    public void run() {
+                        refresh();
+                    }
+                });
+            }
+        });
+        row("Reset all settings", "Keeps your chosen decks and My rules").tap(new Runnable() {
             @Override
             public void run() {
                 confirmReset();
@@ -455,7 +472,7 @@ public class SettingsActivity extends Page {
     }
 
     private void confirmReset() {
-        ask("Reset all settings?", "Every setting goes back to how it started. Your chosen decks and \"My shorthand\" are kept.",
+        ask("Reset all settings?", "Every setting goes back to how it started. Your chosen decks and \"My rules\" are kept.",
                 null, "Cancel", "Reset", false, new Runnable() {
             @Override
             public void run() {

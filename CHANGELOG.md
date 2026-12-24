@@ -434,3 +434,17 @@ Watch app and phone app.
   - New choice, open whenever AnkiDroid's review screen shows: also when you come back to it, and after Back on the watch (not again while the same review screen stays up).
   - Going back to the watchface once the review screen has gone now waits 30 seconds by default (2 s, 30 s, 1 min, 5 min or never). It only applies if the phone opened the remote: a review started on the watch, or going on with the screen off, stays open. Settings from before carry over.
   - Also going back to the watchface when nothing happens: no press or touch, no review screen on the phone, nothing being read. A minute by default (30 s, 1, 2 or 5 min, or never). A grade waiting for Undo is sent first.
+
+## 0.29.0 (24 December 2026)
+
+Phone app only; the watch app stays 0.28.0. Reading aloud:
+
+- "My rules" replaces My shorthand and the two bracket settings. Old settings carry over by themselves.
+- A chatbot can write the rules: save your cards as text, copy a prompt, paste the answer.
+- Exact voices per language. The Spain switch is gone: Automatic does the same as having it on. If you had turned it off, pick a voice instead.
+- Copy and paste of all settings, under Setup and help.
+- The quiet moment before speech has a new quarter-second choice, and starts at half a second instead of 1. A choice made before stays.
+- Voices are numbered straight through within each country.
+- The chatbot prompt asks for no rules for plain separators.
+- "(not cake)" is only read with the question, "(not 100)" says "not the number", and mistyped brackets are mended.
+- Several hints in one pair of brackets, short forms for grammar such as (obj pl), [also ...] beside a word, and endings such as (s) are read properly.

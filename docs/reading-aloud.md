@@ -8,11 +8,10 @@ TTS reads exactly what it's given, so the phone app puts the text into words fir
 2. Mark cloze gaps. Put formulas and powers into words.
 3. Drop template labels, the question repeated on the answer side, and anything below a line across the answer. Drop phonetic spelling (`/ˈlampə/`), pinyin beside Chinese characters, and a numbered line that repeats one above it.
 4. Stress bold or underlined text, if it's one of several meanings.
-5. Apply My shorthand.
-6. Stress the meaning in brackets, if the others aren't in brackets.
-7. Decide what each other pair of brackets is: a word kind, a hint, a gap, empty, or plain text.
-8. Put abbreviations and symbols into words. Drop emoji.
-9. Give each piece a language and pass it to the phone's TTS, with short pauses between.
+5. Apply My rules. The one for `(*)` stresses the meaning in brackets, if the others aren't in brackets.
+6. Decide what each other pair of brackets is: a word kind, a hint, a gap, empty, or plain text.
+7. Put abbreviations and symbols into words. Drop emoji.
+8. Give each piece a language and pass it to the phone's TTS, with short pauses between.
 
 ## Languages
 
@@ -44,9 +43,21 @@ Made-up cards, run through the real code. The deck is "Swedish", or "Science" fo
 | `walk`, with `marcher (v)` as the answer | to walk | The other side is marked as a verb |
 | `bread (no L)` | bread · no letter L | A hint |
 | `bread (doesn't start with L)` | bread · doesn't start with L | A hint, always in the English voice |
+| `bread (longer, no L)` | bread · longer, no letter L | Several hints together. On a one-line answer, all hints about spelling and length are skipped |
+| `bread (careful!)` | bread · be careful! | A warning, with the question only. `(careful), cautious` is still a meaning |
+| `bread (not cake)` | bread · not cake | With the question only |
+| `sixty (not 60)` | sixty · not the number | With the question only |
+| `bread (it's a noun)` | bread · it's a noun | A reminder, with the question only |
+| `sixty-two (62)` | sixty-two | The same number twice |
+| `them (obj pl)` | them · object plural | Short forms for grammar |
+| `smör [also margarin]` | smör · also margarin | "Also" is in the English voice, the rest in the Swedish one |
+| `word(s)` | words | An ending in brackets is part of the word |
 | `(quick), fast, rapid` | **quick** · fast, rapid | One meaning of several is in brackets, so it's the main one |
 | `run (fast)` | run · fast | One meaning with a remark, so nothing is stressed |
 | `window ()` | window · dissimilar word | Empty brackets after the word |
+| `)bread(, loaf` | bread · not quite similar · loaf | Brackets the wrong way round, on both sides of a word |
+| `(bread(, loaf` | bread · different ending · loaf | The bracket after the word is the wrong way round |
+| `)bread), loaf` | bread · different start · loaf | The bracket before the word is the wrong way round |
 | `Jag äter () varje dag.` | Jag äter · blank · varje dag. | Empty brackets inside a sentence are a gap. "Blank" is in the English voice, the rest in the Swedish one |
 | `to give sth to sb` | to give something to somebody | Abbreviations |
 | `for a drink, e.g. tea` | for a drink, for example tea | |
@@ -61,36 +72,65 @@ Made-up cards, run through the real code. The deck is "Swedish", or "Science" fo
 | `\(\frac{a}{b}\)` | a over b | |
 | `\(\ce{Cu^{2+}}\)` | Cu 2 plus | Chemistry |
 
-## My shorthand
+## My rules
 
-For your own signs. Under **Reading aloud > Wording > My shorthand**, write one per line: what's on the card, ` = `, then what to say. `*` stands for any text.
+What the signs on your own cards mean: **Reading aloud > Wording > My rules**. `*` stands for any text.
+
+| What to do | With the question | In the answer |
+|---|---|---|
+| Say something with the question | The words are said | The sign is left out, the text of `*` stays |
+| Give a hint with the question | The words are said | All of it is left out |
+| Say something on both sides | The words are said | The words are said |
+| Stress it | The text of `*` is stressed | The same |
+| Leave it out | Nothing | Nothing |
+
+A new install has these rules, which can be changed, turned off or deleted:
 
 ```
-WOTD = word of the day
-() = nothing similar
-)*( = *, not quite similar
-irr = irregular verb
+Question, language decks: () = dissimilar word
+Question, language decks: )*( = *, not quite similar
+Question, language decks: (*( = *, different ending
+Question, language decks: )*) = *, different start
+Question, language decks: (careful) = be careful!
+Question, language decks: (watch out) = watch out!
+Stress: (*)
 ```
 
-| On the card | What is said |
-|---|---|
-| `WOTD: bröd` | word of the day · bröd |
-| `window ()` | window · nothing similar |
-| `bread, )loaf(` | bread, loaf · not quite similar |
-| `to go irr` | to go · irregular verb |
+That is also how rules are copied and pasted. "Language decks" are those with a language in their name. If your own language isn't English, the rules with English words start turned off.
 
-They're only said with the question. On the answer side the signs are left out, so `bread, )loaf(` is "bread, loaf". Your rules go before the built-in ones.
+More examples:
+
+| Rule | On the card | Question | Answer |
+|---|---|---|---|
+| `Both sides: WOTD = word of the day` | `WOTD: bröd` | word of the day · bröd | the same |
+| `Question: irr = irregular` | `to go irr` | to go · irregular | to go |
+| `Hint: ^*^ = a kind of *` | `cheese ^food^` | cheese · a kind of · food | cheese |
+| `Skip: {{*}}` | `bread {{note to self}}` | bread | bread |
+
+Your rules go before the built-in ones. A sign with a wrong or missing bracket, such as `(no L{`, is read as if it were right.
+
+### Rules from a chatbot
+
+At the bottom of My rules:
+
+1. **Save your cards as text.** Choose decks. The file has one card per line, without pictures, sound or review history. It takes a few cards of each kind of sign and some plain ones, so that it's small enough to send. **All cards** is there too.
+2. **Copy the prompt.** It explains the rules above and what the app already does. Send it with the file to any chatbot.
+3. **Paste the answer.** Text around the rules doesn't matter. You see what will change, and any line that couldn't be read, before you save. **Undo the last change** puts the old rules back.
+
+The app sends nothing itself. Your cards go to the chatbot you use.
+
+## Voices
+
+**Automatic** picks a voice for each language. To choose one yourself, open a language: the phone's voices are listed by country, with a button to hear each. Voices that need the internet are marked. If a picked voice is no longer on the phone, Automatic is used and the page says so.
 
 ## Settings
 
-- **"The" and "to"** can be switched off. It works when your own language is English and the deck teaches Spanish, French, Italian, Portuguese, Galician, Catalan, German or Dutch.
-- **A meaning in brackets** can be stressed (the usual), read like the others, or left out.
-- **Empty brackets** can be read as "dissimilar word" or skipped.
+**"The" and "to"** can be switched off. It works when your own language is English and the deck teaches Spanish, French, Italian, Portuguese, Galician, Catalan, German or Dutch.
 
 ## Not handled well
 
 - Long or unusual formulas.
 - Long notes and conjugation tables on the answer side. They are read in full.
-- Abbreviations it doesn't know. Add them to My shorthand.
+- Abbreviations it doesn't know. Add them to My rules.
 
 To fix a rule, add the card to [WordingTest.java](../tools/WordingTest.java) and run `sh tools/test_wording.sh`.

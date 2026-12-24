@@ -124,13 +124,18 @@ final class Row extends LinearLayout {
         return this;
     }
 
-    /** The arrow of a row that shows or hides the rows inside it. It has its own tap. */
-    Row expander(boolean open, String name, final Runnable run) {
+    /** The arrow of a row that shows or hides the rows inside it. */
+    Row expander(boolean open, String name, Runnable run) {
+        return action(open ? R.drawable.ic_up : R.drawable.ic_down, (open ? "Hide the decks in " : "Show the decks in ") + name, run);
+    }
+
+    /** A picture at the end of the row with a tap of its own. */
+    Row action(int drawable, String description, final Runnable run) {
         ImageView v = new ImageView(getContext());
-        v.setImageResource(open ? R.drawable.ic_up : R.drawable.ic_down);
+        v.setImageResource(drawable);
         v.setImageTintList(ColorStateList.valueOf(getContext().getColor(R.color.quiet)));
         v.setScaleType(ImageView.ScaleType.CENTER);
-        v.setContentDescription((open ? "Hide the decks in " : "Show the decks in ") + name);
+        v.setContentDescription(description);
         v.setBackground(new RippleDrawable(ColorStateList.valueOf(getContext().getColor(R.color.text) & 0xffffff | 0x1a000000), null, null));
         v.setOnClickListener(new OnClickListener() {
             @Override
@@ -149,6 +154,31 @@ final class Row extends LinearLayout {
         LayoutParams p = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
         p.setMarginStart(dp(16));
         addView(toggle, p);
+        return this;
+    }
+
+    /** A switch with a tap of its own, on a row that does something else. */
+    Row ownSwitch(boolean now, String description, final Page.Ticked ticked) {
+        toggle(now);
+        kind = null;
+        toggle.setContentDescription(description);
+        toggle.setMinimumHeight(dp(48));
+        toggle.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                set(!on);
+                ticked.ticked(on);
+            }
+        });
+        toggle.setAccessibilityDelegate(new AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(Switch.class.getName());
+                info.setCheckable(true);
+                info.setChecked(on);
+            }
+        });
         return this;
     }
 
