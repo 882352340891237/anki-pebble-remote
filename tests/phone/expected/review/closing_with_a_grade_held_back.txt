@@ -1,0 +1,28 @@
+> the remote opens
+  answer: none
+  watch: STATUS=0 VIBES=14 VIBE_LEVEL=1 DISPLAY=48 SCROLL=1 REVIEW_OPEN=0 labels=Good, Again, Undo, Easy, Hard, Voice, -, Hard, Easy, Good, Again, -, Undo
+
+> the decks
+  answer: ACK
+  watch: DECKS=*0~Teapots~4|1~Animals~4|0~Japanese~1|
+
+> a deck
+  AnkiDroid: opens Teapots (provider)
+  answer: ACK
+  voice: en-US: Where does a teapot sleep?
+  watch: STATUS=0 REVIEW_OPEN=1 COUNTS=
+  watch counts: COUNTS=4,0,0
+
+> Good shows the answer
+  answer: ACK
+  voice: en-US: In a cosy
+
+> Good, held back for Undo
+  answer: ACK
+  voice: en-US: Good.
+  voice: (200 ms pause)
+  voice: en-US: How many lids has a teapot?
+
+> Back on the watch
+  AnkiDroid: card 1 Good (provider)
+  answer: none

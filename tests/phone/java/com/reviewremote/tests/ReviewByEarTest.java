@@ -103,4 +103,17 @@ public class ReviewByEarTest extends ReviewTest {
         press(p, "Good", GOOD);
         p.compareWith("review/without_accessibility.txt");
     }
+
+    /** A grade held back for Undo isn't lost when the watch app is closed. */
+    @Test
+    public void closingWithAGradeHeldBack() {
+        Phone p = phone().start(true);
+        p.step("the remote opens", p.watch::open);
+        press(p, "the decks", DECKS);
+        p.startDeck("a deck", 0, "Teapots");
+        press(p, "Good shows the answer", GOOD);
+        press(p, "Good, held back for Undo", GOOD);
+        p.step("Back on the watch", p.watch::close);
+        p.compareWith("review/closing_with_a_grade_held_back.txt");
+    }
 }

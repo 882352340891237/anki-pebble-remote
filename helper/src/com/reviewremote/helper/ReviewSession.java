@@ -290,6 +290,7 @@ final class ReviewSession {
             case AudioManager.ACTION_AUDIO_BECOMING_NOISY:
                 // Headphones came out: don't finish the card through the phone's speaker.
                 synchronized (this) {
+                    afterRecording = null;
                     speaker.hush();
                 }
                 break;

@@ -46,7 +46,10 @@ public class ListenerService extends Service {
         return binder;
     }
 
-    /** The package of the Pebble app that is calling, or null if some other app is: that must not grade cards. */
+    /**
+     * The package of the Pebble app that is calling, or null if some other app is: that must not grade cards. There is
+     * more than one Pebble app, so any app that offers Pebble's service counts as one.
+     */
     private String callingPebbleApp() {
         String[] packages = getPackageManager().getPackagesForUid(Binder.getCallingUid());
         if (packages != null) for (String name : packages) if (WatchLink.pebbleApps(this).contains(name)) return name;
@@ -102,6 +105,13 @@ public class ListenerService extends Service {
                 EventLog.add(this, "Watch closed Hands-free Review");
                 RemoteState.closed();
                 TapService.watchForLeaving();
+                // Nobody can press Undo now, and Android may end this app before the review ends by itself.
+                afterAnswer("Couldn't send the last grade", new Runnable() {
+                    @Override
+                    public void run() {
+                        ReviewSession.sendHeldGradeNow();
+                    }
+                });
                 return new Bundle();
             case "ACTION_RECEIVE_DATA_FROM_WATCH":
                 Bundle message = request.getBundle("DATA_DICTIONARY");

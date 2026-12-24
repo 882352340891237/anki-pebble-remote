@@ -258,10 +258,13 @@ final class Speaker {
         new Thread(new Runnable() {
             @Override
             public void run() {
+                boolean isNewest;
                 synchronized (lock) {
-                    if (engine != null && id.endsWith("#" + textNumber)) textEnded();
+                    isNewest = id.endsWith("#" + textNumber);
+                    if (engine != null && isNewest) textEnded();
                 }
-                if (id.startsWith(LAST_PART_OF_ALL)) listener.onLastSaid();
+                // Not if something newer is to be said, such as the card again after an Undo.
+                if (isNewest && id.startsWith(LAST_PART_OF_ALL)) listener.onLastSaid();
             }
         }).start();
     }
