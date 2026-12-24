@@ -1,6 +1,6 @@
 # Makes a GitHub release from what's already in the repo. It only runs when someone presses
 # "Run workflow" on the Actions tab (never on push or on a schedule).
-# Version: watchapp/package.json. Notes: that version's section of CHANGELOG.md.
+# Tag, title and notes: tools/release_notes.py, from both apps' versions and CHANGELOG.md.
 # Files: release/hands-free-review-helper.apk and release/hands-free-review.pbw.
 name: Make a release
 
@@ -16,28 +16,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Read the version and notes
+      - name: Read the versions and notes
         id: info
         run: |
-          version=$(jq -r .version watchapp/package.json)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          {
-            echo "**Download both files below on your Android phone.** The \`.apk\` is the phone app and the \`.pbw\` is the watch app. Setup steps are in the [README](../../#download)."
-            echo
-            # The CHANGELOG section that starts with "## <version>" (up to the next "## ").
-            awk -v v="## $version" 'index($0, v) == 1 {on=1; next} /^## / && on {exit} on' CHANGELOG.md
-          } > notes.md
-          if [ "$(grep -c . notes.md)" -le 1 ]; then
-            echo "CHANGELOG.md has no section for $version"; exit 1
-          fi
+          python3 tools/release_notes.py notes.md >> "$GITHUB_OUTPUT"
           cat notes.md
 
       - name: Make the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v${{ steps.info.outputs.version }}" \
+          gh release create "${{ steps.info.outputs.tag }}" \
             release/hands-free-review-helper.apk release/hands-free-review.pbw \
             --target "$GITHUB_SHA" \
-            --title "Hands-free Review for AnkiDroid ${{ steps.info.outputs.version }}" \
+            --title "${{ steps.info.outputs.title }}" \
             --notes-file notes.md --latest
