@@ -4,7 +4,7 @@ import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 
 /**
- * A quick settings tile for the one switch for all reading aloud (see Inputs.muted), so that it can
+ * A quick settings tile for the one switch for all reading aloud (see {@link VoiceSwitch}), so that it can
  * be reached from inside AnkiDroid, for example to listen to music during a review on the phone.
  */
 public class AloudTile extends TileService {
@@ -15,7 +15,7 @@ public class AloudTile extends TileService {
 
     @Override
     public void onClick() {
-        Inputs.setMuted(this, !Inputs.muted(this));
+        VoiceSwitch.setMuted(this, !Settings.isMuted(this));
         show();
     }
 
@@ -31,7 +31,7 @@ public class AloudTile extends TileService {
     private void show() {
         Tile t = getQsTile();
         if (t == null) return;
-        boolean on = !Inputs.muted(this);
+        boolean on = !Settings.isMuted(this);
         t.setState(on ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         t.setLabel("Read cards aloud");
         if (android.os.Build.VERSION.SDK_INT >= 29) t.setSubtitle(on ? "On" : "Off");

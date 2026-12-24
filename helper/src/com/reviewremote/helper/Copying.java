@@ -61,7 +61,7 @@ final class Copying {
 
     /** Says what would change, and does it once agreed. */
     private static void show(final Page p, final PastedText t, final Runnable after) {
-        final List<Rule> now = Inputs.rules(p);
+        final List<Rule> now = Settings.rules(p);
         final List<Backup.Change> changes = Backup.changes(p, t);
         final boolean rules = t.rules != null && !t.rules.isEmpty();
         // A copy of everything is meant to take the place of what is here.

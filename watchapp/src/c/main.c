@@ -5,7 +5,7 @@
 // back a label for every input ("Again", "Good"...), its status, the cards left and the decks.
 #include "app.h"
 
-// Defaults match Inputs.java in the helper.
+// Defaults match WatchInputs.java on the phone.
 static const char *DEFAULT_LABELS[N_INPUTS] = {
   "Good", "Again", "Undo", "Easy", "Hard", "Voice",
   "", "Hard", "Easy", "Good", "Again", "", "Undo",

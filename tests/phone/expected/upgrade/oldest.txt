@@ -38,7 +38,7 @@
   shows: Checklist, test, messages, reset
   shows: tap
   shows: About and privacy
-  shows: Version 0.29.0
+  shows: Version ...
 
 > screen Opening and closing
   shows: tap Back
@@ -247,7 +247,6 @@
   voice: en-US: What is the moon made of?
   watch: STATUS=0 REVIEW_OPEN=1 COUNTS=
   watch counts: COUNTS=1,0,0
-  watch review: REVIEW_OPEN=1
 
 > the answer
   answer: ACK

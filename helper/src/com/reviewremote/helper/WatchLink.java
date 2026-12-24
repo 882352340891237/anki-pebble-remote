@@ -8,6 +8,7 @@ import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.os.IBinder;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -18,197 +19,204 @@ import io.rebble.pebblekit2.common.SendDataCallback;
 import io.rebble.pebblekit2.common.UniversalRequestResponse;
 
 /**
- * Talks to the watchapp through the Pebble phone app, using the PebbleKit Android 2 protocol
- * (bundles over the UniversalRequestResponse binder). Written by hand to keep the helper small and
- * free of Kotlin; the bundle layout matches io.rebble.pebblekit2 1.3.2.
+ * Talks to the watchapp through the Pebble phone app, using the PebbleKit Android 2 protocol (bundles over the
+ * UniversalRequestResponse binder). Written by hand to keep the app small and free of Kotlin; the bundle layout matches
+ * io.rebble.pebblekit2 1.3.2.
  */
-public final class WatchLink {
+final class WatchLink {
     private WatchLink() {}
 
     /** Watchapp UUID, same as watchapp/package.json. */
-    public static final String APP_UUID = "ecb6aecc-cfc9-40e4-b5a6-d8c991f3bce1";
+    static final String APP_UUID = "ecb6aecc-cfc9-40e4-b5a6-d8c991f3bce1";
+    private static final String SEND_DATA = "io.rebble.pebblekit2.SEND_DATA_TO_WATCH";
 
-    static final String SEND_DATA = "io.rebble.pebblekit2.SEND_DATA_TO_WATCH";
-
-    // Message keys, same numbers as watchapp/package.json "messageKeys".
-    public static final int KEY_INPUT = 0;
-    public static final int KEY_STATUS = 1;
-    public static final int KEY_VIBES = 3;
-    public static final int KEY_VIBE_LEVEL = 4;
-    public static final int KEY_DISPLAY = 5;
-    public static final int KEY_SCROLL = 6;
-    /** The card for a glance: a heading, the question, and the answer ("" while it isn't shown). */
-    public static final int KEY_CARD_TAG = 7;
-    public static final int KEY_CARD_Q = 8;
-    public static final int KEY_CARD_A = 9;
-    public static final int KEY_LABEL0 = 10;
-    /** Starting a review from the watch (see Start). */
-    public static final int KEY_REVIEW_OPEN = 28;
-    public static final int KEY_START_DECK = 29;
-    public static final int KEY_DECKS = 30;
+    // Message keys, same numbers as "messageKeys" in watchapp/package.json. 2 and 27 are no longer used.
+    static final int KEY_INPUT = 0, KEY_STATUS = 1;
+    private static final int KEY_BUZZES = 3, KEY_BUZZ_STRENGTH = 4, KEY_DISPLAY = 5, KEY_SCROLL_MODE = 6;
+    /** A card: a heading, the question, and the answer ("" while it isn't shown). */
+    private static final int KEY_CARD_HEADING = 7, KEY_CARD_QUESTION = 8, KEY_CARD_ANSWER = 9;
+    /** What the first input does. The other inputs follow. */
+    private static final int KEY_FIRST_LABEL = 10;
+    /** Starting a review from the watch (see {@link DeckStarter}). */
+    static final int KEY_REVIEW_OPEN = 28, KEY_START_DECK = 29, KEY_DECKS = 30;
     /** Cards left in the open deck, "new,learning,review", or "" if not known. */
-    public static final int KEY_COUNTS = 31;
-    /** The card as a picture, in parts (see WatchText). */
-    public static final int KEY_CARD_PICTURE = 32;
-    /** How much of a picture goes in one message. */
-    private static final int PART = 850;
-    /** Room on the watch for the deck's name above a card, in bytes. */
-    private static final int TAG_TEXT = 90;
-    /** The watch keeps this much of each text, in bytes. */
-    private static final int CARD_TEXT = 1000;
+    static final int KEY_COUNTS = 31;
+    /** The card as a picture, in parts (see {@link WatchCardText}). */
+    private static final int KEY_CARD_PICTURE = 32;
 
-    /** Packages of the installed Pebble phone apps (the official app, microPebble...). */
-    public static List<String> pebbleApps(Context c) {
-        List<String> out = new ArrayList<>();
-        for (ResolveInfo ri : c.getPackageManager().queryIntentServices(new Intent(SEND_DATA), 0)) {
-            String p = ri.serviceInfo.packageName;
-            if (!out.contains(p)) out.add(p);
-        }
-        return out;
-    }
-
-    /** Puts an int into a PebbleKit 2 dictionary bundle. */
-    static void putInt(Bundle dict, int key, int value) {
-        dict.putString(key + "_TYPE", "Int32");
-        dict.putLong(key + "_VALUE", value);
-    }
-
-    static void putText(Bundle dict, int key, String value) {
-        dict.putString(key + "_TYPE", "String");
-        dict.putString(key + "_VALUE", value);
-    }
-
-    /** Cuts a text to what the watch has room for, without cutting a character in two. */
-    static String fit(String s) {
-        return fit(s, CARD_TEXT);
-    }
-
-    static String fit(String s, int max) {
-        int bytes = 0;
-        for (int i = 0; i < s.length(); ) {
-            int cp = s.codePointAt(i), n = cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
-            if (bytes + n > max - 3) {
-                // Room for "…" is only needed if the rest doesn't fit.
-                int all = bytes + s.substring(i).getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
-                return all <= max ? s : s.substring(0, i).trim() + "\u2026";
-            }
-            bytes += n;
-            i += Character.charCount(cp);
-        }
-        return s;
-    }
+    /** How much of a picture goes in one message, in bytes. */
+    private static final int PICTURE_PART = 850;
+    /** What the watch has room for, in bytes: the heading above a card, and each side of the card. */
+    private static final int HEADING_BYTES = 90, SIDE_BYTES = 1000;
+    private static final int PICTURE_PART_SECONDS = 5;
 
     /** Counts the cards sent, so that the parts of a picture stop when there is a newer card. */
     private static final AtomicInteger cardsSent = new AtomicInteger();
 
+    /** Packages of the installed Pebble phone apps (the official app, microPebble...). */
+    static List<String> pebbleApps(Context c) {
+        List<String> packages = new ArrayList<>();
+        for (ResolveInfo service : c.getPackageManager().queryIntentServices(new Intent(SEND_DATA), 0)) {
+            String name = service.serviceInfo.packageName;
+            if (!packages.contains(name)) packages.add(name);
+        }
+        return packages;
+    }
+
+    // ------------------------------------------------------------------ messages (PebbleKit 2 calls them dictionaries)
+
+    static void putInt(Bundle message, int key, int value) {
+        message.putString(key + "_TYPE", "Int32");
+        message.putLong(key + "_VALUE", value);
+    }
+
+    static void putText(Bundle message, int key, String value) {
+        message.putString(key + "_TYPE", "String");
+        message.putString(key + "_VALUE", value);
+    }
+
+    private static void putBytes(Bundle message, int key, byte[] value) {
+        message.putString(key + "_TYPE", "ByteArray");
+        message.putByteArray(key + "_VALUE", value);
+    }
+
+    /** -1 if the message has no such number. */
+    static int getInt(Bundle message, int key) {
+        String type = message.getString(key + "_TYPE");
+        if (type == null || type.equals("String") || type.equals("ByteArray")) return -1;
+        return (int) message.getLong(key + "_VALUE", -1);
+    }
+
+    /** "" if the message has no such text. */
+    static String getText(Bundle message, int key) {
+        String text = "String".equals(message.getString(key + "_TYPE")) ? message.getString(key + "_VALUE") : null;
+        return text == null ? "" : text;
+    }
+
+    /** Cuts a text to this many bytes, with "\u2026" at the end, without cutting a character in two. */
+    static String fit(String text, int mostBytes) {
+        int bytes = 0;
+        for (int i = 0; i < text.length(); ) {
+            int letter = text.codePointAt(i), size = letter < 0x80 ? 1 : letter < 0x800 ? 2 : letter < 0x10000 ? 3 : 4;
+            if (bytes + size > mostBytes - 3) {
+                // Room for "\u2026" is only needed if the rest doesn't fit.
+                int all = bytes + text.substring(i).getBytes(StandardCharsets.UTF_8).length;
+                return all <= mostBytes ? text : text.substring(0, i).trim() + "\u2026";
+            }
+            bytes += size;
+            i += Character.charCount(letter);
+        }
+        return text;
+    }
+
+    // ------------------------------------------------------------------ what the watch is told
+
     /** Sends a card: as text, or as a picture if the watch has no letters for it. Not for the main thread. */
-    static void sendCard(Context c, String pebblePackage, String watchId, String tag, String question, String answer) {
-        int id = cardsSent.incrementAndGet();
-        Bundle dict = new Bundle();
-        putText(dict, KEY_CARD_TAG, fit(WatchText.name(tag), TAG_TEXT));
-        int room = Remote.cardRoom(c);
-        String q = WatchText.plain(question), a = WatchText.plain(answer);
-        if (room == 0 || !WatchText.needed(q + a)) {
-            putText(dict, KEY_CARD_Q, fit(q));
-            putText(dict, KEY_CARD_A, fit(a));
-            send(c, pebblePackage, watchId, dict);
+    static void sendCard(Context c, String pebbleApp, String watchId, String heading, String question, String answer) {
+        int number = cardsSent.incrementAndGet();
+        Bundle message = new Bundle();
+        putText(message, KEY_CARD_HEADING, fit(WatchCardText.name(heading), HEADING_BYTES));
+        String plainQuestion = WatchCardText.plain(question), plainAnswer = WatchCardText.plain(answer);
+        if (!WatchInfo.showsPictures(c) || !WatchCardText.needsPicture(plainQuestion + plainAnswer)) {
+            putText(message, KEY_CARD_QUESTION, fit(plainQuestion, SIDE_BYTES));
+            putText(message, KEY_CARD_ANSWER, fit(plainAnswer, SIDE_BYTES));
+            send(c, pebbleApp, watchId, message);
             return;
         }
-        WatchText t = WatchText.draw(question, answer, room / 1000, room % 1000, Scripts.language(c, tag));
+        WatchCardText picture = WatchCardText.draw(question, answer, WatchInfo.cardWidth(c), WatchInfo.cardHeight(c),
+                SpokenCards.languageOfDeck(c, heading));
         // The texts only say which sides there are.
-        putText(dict, KEY_CARD_Q, "?");
-        putText(dict, KEY_CARD_A, answer.isEmpty() ? "" : "!");
-        for (int at = 0; at < t.dots.length && id == cardsSent.get(); at += PART) {
-            dict.putString(KEY_CARD_PICTURE + "_TYPE", "ByteArray");
-            dict.putByteArray(KEY_CARD_PICTURE + "_VALUE", t.part(id & 255, at, PART));
-            if (!sendAndWait(c, pebblePackage, watchId, dict)) return;
-            dict = new Bundle();
+        putText(message, KEY_CARD_QUESTION, "?");
+        putText(message, KEY_CARD_ANSWER, answer.isEmpty() ? "" : "!");
+        for (int start = 0; start < picture.size() && number == cardsSent.get(); start += PICTURE_PART) {
+            putBytes(message, KEY_CARD_PICTURE, picture.part(number & 255, start, PICTURE_PART));
+            if (!sendAndWait(c, pebbleApp, watchId, message)) return;
+            message = new Bundle();
         }
     }
 
+    /** Everything a remote that has just opened shows, apart from the card: status, settings, the review, and what each input does. */
+    static Bundle greeting(Context c) {
+        Bundle message = new Bundle();
+        putInt(message, KEY_STATUS, Status.now(c));
+        putInt(message, KEY_BUZZES, Settings.buzzes(c));
+        putInt(message, KEY_BUZZ_STRENGTH, Settings.buzzStrength(c));
+        putInt(message, KEY_DISPLAY, Settings.displayForWatch(c));
+        putInt(message, KEY_SCROLL_MODE, Settings.scrollMode(c));
+        WatchUpdates.putReviewOpen(message, TapService.isReviewOpen());
+        for (int input = 0; input < WatchInputs.COUNT; input++) {
+            String action = WatchInputs.action(c, input);
+            putText(message, KEY_FIRST_LABEL + input, action.equals(Actions.VOICE) ? "Voice" : action);  // short enough for the watch
+        }
+        return message;
+    }
+
+    /** Sends the watch its screen settings again, if the remote is open: reading aloud went off or on. */
+    static void sendDisplay(Context c) {
+        if (!RemoteState.isOpen()) return;
+        Bundle message = new Bundle();
+        putInt(message, KEY_DISPLAY, Settings.displayForWatch(c));
+        sendToAll(c, message);
+    }
+
+    static void sendStatus(Context c, String pebbleApp, String watchId, int status) {
+        Bundle message = new Bundle();
+        putInt(message, KEY_STATUS, status);
+        send(c, pebbleApp, watchId, message);
+    }
+
+    // ------------------------------------------------------------------ sending
+
+    /** Sends a message to every watch, through every Pebble app. Doesn't wait, and doesn't tell if it fails. */
+    static void sendToAll(Context c, Bundle message) {
+        for (String pebbleApp : pebbleApps(c)) send(c, pebbleApp, null, message);
+    }
+
+    /** The same for one watch, or all of them if watchId is null. */
+    static void send(Context c, String pebbleApp, String watchId, Bundle message) {
+        send(c, pebbleApp, watchId, message, null);
+    }
+
+    private static void send(Context c, String pebbleApp, String watchId, Bundle message, CountDownLatch done) {
+        Bundle request = request("SEND_DATA_TO_WATCH");
+        request.putBundle("DATA_DICTIONARY", message);
+        if (watchId != null) request.putStringArray("WATCHES_ID", new String[] {watchId});
+        request(c, pebbleApp, request, done);
+    }
+
     /** Waits until the watch has the message: parts of a picture must arrive in order. */
-    private static boolean sendAndWait(Context c, String pebblePackage, String watchId, Bundle dict) {
+    private static boolean sendAndWait(Context c, String pebbleApp, String watchId, Bundle message) {
         CountDownLatch done = new CountDownLatch(1);
-        send(c, pebblePackage, watchId, dict, done);
+        send(c, pebbleApp, watchId, message, done);
         try {
-            return done.await(5, TimeUnit.SECONDS);
+            return done.await(PICTURE_PART_SECONDS, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             return false;
         }
     }
 
-    /** Reads an int from a received dictionary bundle, or -1. */
-    static int getInt(Bundle dict, int key) {
-        String type = dict.getString(key + "_TYPE");
-        if (type == null || type.equals("String") || type.equals("ByteArray")) return -1;
-        return (int) dict.getLong(key + "_VALUE", -1);
+    /** Opens the remote on the watch. Does nothing if it is already open. */
+    static void openRemote(Context c) {
+        RemoteState.askedToOpen();
+        startOrStop(c, "START_APP");
     }
 
-    /** Reads a text from a received dictionary bundle, or "". */
-    static String getText(Bundle dict, int key) {
-        String s = "String".equals(dict.getString(key + "_TYPE")) ? dict.getString(key + "_VALUE") : null;
-        return s == null ? "" : s;
+    /** Closes the remote, so that the watch goes back to its watchface. */
+    static void closeRemote(Context c) {
+        RemoteState.closing();
+        startOrStop(c, "STOP_APP");
     }
 
-    /** Builds the message that tells the watch the helper status, settings and every input's label. */
-    /** Sends the watch its screen settings again, if the remote is open: reading aloud went off or on. */
-    static void sendDisplay(Context c) {
-        if (!ListenerService.remoteOpen) return;
-        Bundle dict = new Bundle();
-        putInt(dict, KEY_DISPLAY, Inputs.displayForWatch(c));
-        for (String p : pebbleApps(c)) send(c, p, null, dict);
+    private static void startOrStop(Context c, String action) {
+        List<String> pebbleApps = pebbleApps(c);
+        if (!pebbleApps.isEmpty()) request(c, pebbleApps.get(0), request(action), null);  // the first Pebble app is enough
     }
 
-    static Bundle statusAndLabels(Context c) {
-        Bundle dict = new Bundle();
-        putInt(dict, KEY_STATUS, Remote.status(c));
-        putInt(dict, KEY_VIBES, Inputs.vibes(c));
-        putInt(dict, KEY_VIBE_LEVEL, Inputs.vibeLevel(c));
-        putInt(dict, KEY_DISPLAY, Inputs.displayForWatch(c));
-        putInt(dict, KEY_SCROLL, Inputs.scrollMode(c));
-        Start.describe(c, dict);
-        for (int i = 0; i < Inputs.COUNT; i++) {
-            String action = Inputs.get(c, i);
-            putText(dict, KEY_LABEL0 + i, action.equals(Inputs.VOICE) ? "Voice" : action);  // short enough for the watch
-        }
-        return dict;
-    }
-
-    /**
-     * Sends a dictionary to the watchapp on one watch (or all watches if watchId is null).
-     * Fire and forget: the result only matters for logging.
-     */
-    public static void send(Context context, String pebblePackage, String watchId, Bundle dict) {
-        send(context, pebblePackage, watchId, dict, null);
-    }
-
-    private static void send(Context context, String pebblePackage, String watchId, Bundle dict, CountDownLatch done) {
-        Bundle request = new Bundle();
-        request.putString("ACTION", "SEND_DATA_TO_WATCH");
-        request.putString("WATCHAPP_UUID", APP_UUID);
-        request.putBundle("DATA_DICTIONARY", dict);
-        if (watchId != null) request.putStringArray("WATCHES_ID", new String[] {watchId});
-        request(context, pebblePackage, request, done);
-    }
-
-    /** Asks the Pebble app to open the remote on the watch (does nothing if it is already open). */
-    public static void startApp(Context context) {
-        ListenerService.phoneOpening = android.os.SystemClock.elapsedRealtime();
-        ask(context, "START_APP");
-    }
-
-    /** Asks the Pebble app to close the remote, so the watch goes back to its watchface. */
-    public static void stopApp(Context context) {
-        ask(context, "STOP_APP");
-    }
-
-    private static void ask(Context context, String action) {
-        List<String> apps = pebbleApps(context);
-        if (apps.isEmpty()) return;
+    private static Bundle request(String action) {
         Bundle request = new Bundle();
         request.putString("ACTION", action);
         request.putString("WATCHAPP_UUID", APP_UUID);
-        request(context, apps.get(0), request, null);  // the first Pebble app is enough
+        return request;
     }
 
     private static void request(Context context, String pebblePackage, final Bundle request, final CountDownLatch done) {

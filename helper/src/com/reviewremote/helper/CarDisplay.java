@@ -59,31 +59,27 @@ public class CarDisplay extends MediaBrowserService {
     private static BroadcastReceiver watcher;
     /** What is on the display. */
     private static String deck = "", question = "", answer = "";
-    private static boolean reading;
-
-    private static boolean serving;
+    private static boolean isReading;
+    /** Android Auto is using the service. */
+    private static boolean isServing;
 
     // ------------------------------------------------------------------ setting
 
-    static int mode(Context c) {
-        return Inputs.car(c);
-    }
-
-    static void setWide(Context c, boolean wide) {
-        Inputs.setCarWide(c, wide);
+    static void setWide(Context c, boolean isWide) {
+        Settings.saveCarWide(c, isWide);
         apply(c);
     }
 
     static void setMode(Context c, int mode) {
-        Inputs.setCar(c, mode);
+        Settings.saveCarMode(c, mode);
         apply(c);
-        if (mode != OFF) Pocket.showInCar();
+        if (mode != OFF) ReviewSession.showInCarAgain();
     }
 
     /** Makes the app appear in or disappear from Android Auto, as set. */
     static void apply(Context c) {
         final Context app = c.getApplicationContext();
-        final boolean on = mode(app) != OFF;
+        final boolean on = Settings.carMode(app) != OFF;
         app.getPackageManager().setComponentEnabledSetting(new ComponentName(app, CarDisplay.class),
                 on ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DEFAULT,
                 PackageManager.DONT_KILL_APP);
@@ -96,18 +92,18 @@ public class CarDisplay extends MediaBrowserService {
         });
     }
 
-    // ------------------------------------------------------------------ called by Pocket
+    // ------------------------------------------------------------------ called during a review
 
     /** A side of a card is up. The answer is "" until it shows. */
-    static void show(Context c, final String deckName, final String q, final String a) {
+    static void show(Context c, final String newDeck, final String newQuestion, final String newAnswer) {
         final Context app = c.getApplicationContext();
         run(app, new Runnable() {
             @Override
             public void run() {
-                deck = deckName;
-                question = q;
-                answer = a;
-                reading = true;
+                deck = newDeck;
+                question = newQuestion;
+                answer = newAnswer;
+                isReading = true;
                 refresh(app);
             }
         });
@@ -115,12 +111,12 @@ public class CarDisplay extends MediaBrowserService {
 
     /** The reading goes on (after a pause, or for another time) or has stopped. */
     static void reading(Context c, final boolean on) {
-        if (mode(c) == OFF) return;
+        if (Settings.carMode(c) == OFF) return;
         run(c, new Runnable() {
             @Override
             public void run() {
-                if (reading == on) return;
-                reading = on;
+                if (isReading == on) return;
+                isReading = on;
                 if (session != null) session.setPlaybackState(state());
             }
         });
@@ -135,7 +131,7 @@ public class CarDisplay extends MediaBrowserService {
                 try {
                     r.run();
                 } catch (RuntimeException e) {
-                    Remote.log(c, "Android Auto: " + e);
+                    EventLog.add(c, "Android Auto: " + e);
                 }
             }
         });
@@ -143,7 +139,7 @@ public class CarDisplay extends MediaBrowserService {
 
     /** Opens or closes the session as needed, and puts the latest card on it. */
     private static void refresh(Context app) {
-        if (mode(app) == OFF || !serving && !connected(app)) {
+        if (Settings.carMode(app) == OFF || !isServing && !isConnected(app)) {
             close(app);
             return;
         }
@@ -152,15 +148,11 @@ public class CarDisplay extends MediaBrowserService {
         session.setPlaybackState(state());
     }
 
-    private static boolean connected(Context app) {
-        Cursor q = null;
-        try {
-            q = app.getContentResolver().query(CONNECTION, new String[] {CONNECTION_STATE}, null, null, null);
-            return q != null && q.moveToNext() && q.getInt(0) != 0;
+    private static boolean isConnected(Context app) {
+        try (Cursor cursor = app.getContentResolver().query(CONNECTION, new String[] {CONNECTION_STATE}, null, null, null)) {
+            return cursor != null && cursor.moveToNext() && cursor.getInt(0) != 0;
         } catch (RuntimeException e) {
             return false;  // no Android Auto on this phone
-        } finally {
-            if (q != null) q.close();
         }
     }
 
@@ -174,7 +166,7 @@ public class CarDisplay extends MediaBrowserService {
                 CarDisplay.run(app, new Runnable() {
                     @Override
                     public void run() {
-                        if (!serving && !connected(app)) close(app);
+                        if (!isServing && !isConnected(app)) close(app);
                     }
                 });
             }
@@ -182,7 +174,7 @@ public class CarDisplay extends MediaBrowserService {
         IntentFilter f = new IntentFilter(CONNECTION_CHANGED);
         if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(watcher, f, Context.RECEIVER_EXPORTED);
         else app.registerReceiver(watcher, f);
-        Remote.log(app, "Android Auto: showing the cards");
+        EventLog.add(app, "Android Auto: showing the cards");
     }
 
     private static void close(Context app) {
@@ -191,12 +183,12 @@ public class CarDisplay extends MediaBrowserService {
         session = null;
         app.unregisterReceiver(watcher);
         watcher = null;
-        Remote.log(app, "Android Auto: stopped showing the cards");
+        EventLog.add(app, "Android Auto: stopped showing the cards");
     }
 
     private static PlaybackState state() {
         int now = question.isEmpty() ? PlaybackState.STATE_STOPPED
-                : reading ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED;
+                : isReading ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED;
         // Only what Android Auto asks of every music app, so that there are no other buttons.
         return new PlaybackState.Builder()
                 .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
@@ -208,28 +200,40 @@ public class CarDisplay extends MediaBrowserService {
 
     private static MediaMetadata card(Context app) {
         String title, below;
-        MediaMetadata.Builder m = new MediaMetadata.Builder();
+        CarPicture.Shape shape = null;
+        String side = answer.isEmpty() ? question : answer;
         if (question.isEmpty()) {
             title = "No card yet";
             below = "Start a review in AnkiDroid";
-        } else if (mode(app) == BIG_ONLY) {
-            title = "";
-            below = "";
-            m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CardPicture.draw(question, answer, true, Inputs.carWide(app)));
-        } else if (mode(app) == PICTURE) {
-            title = deck.isEmpty() ? "All done" : answer.isEmpty() ? "Question" : "Answer";
-            below = deck;
-            m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CardPicture.draw(question, answer, false, Inputs.carWide(app)));
-        } else if (mode(app) == BOTH) {
-            // The picture has it all: the title only needs to be short and clear.
-            title = shortTitle(answer.isEmpty() ? question : answer);
-            below = answer.isEmpty() ? deck : shortTitle(question);
-            m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CardPicture.draw(question, answer, false, Inputs.carWide(app)));
         } else {
-            title = oneLine(answer.isEmpty() ? question : answer);
-            below = answer.isEmpty() ? deck : oneLine(question);
+            switch (Settings.carMode(app)) {
+                case BIG_ONLY:
+                    title = "";
+                    below = "";
+                    shape = CarPicture.Shape.ABOVE_BUTTON;
+                    break;
+                case PICTURE:
+                    title = deck.isEmpty() ? "All done" : answer.isEmpty() ? "Question" : "Answer";
+                    below = deck;
+                    shape = CarPicture.Shape.ABOVE_TITLE;
+                    break;
+                case BOTH:
+                    // The picture has it all: the title only needs to be short and clear.
+                    title = shortTitle(side);
+                    below = answer.isEmpty() ? deck : shortTitle(question);
+                    shape = CarPicture.Shape.ABOVE_TITLE;
+                    break;
+                default:
+                    title = oneLine(side);
+                    below = answer.isEmpty() ? deck : oneLine(question);
+            }
         }
-        return m.putString(MediaMetadata.METADATA_KEY_MEDIA_ID, REVIEW)
+        MediaMetadata.Builder song = new MediaMetadata.Builder();
+        if (shape != null) {
+            if (Settings.isCarWide(app)) shape = CarPicture.Shape.WIDE;
+            song.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CarPicture.draw(question, answer, shape));
+        }
+        return song.putString(MediaMetadata.METADATA_KEY_MEDIA_ID, REVIEW)
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, below)
                 .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, title)
@@ -241,19 +245,19 @@ public class CarDisplay extends MediaBrowserService {
      * A title short enough to show whole: notes in brackets go first, as long as something is left,
      * then words from the end.
      */
-    static String shortTitle(String s) {
-        s = oneLine(s);
-        String bare = s.replaceAll("\\s*[(\\[][^)\\]]*[)\\]]\\s*", " ").trim();
-        if (!bare.isEmpty()) s = bare;
-        if (s.length() <= SHORT_TITLE) return s;
-        int cut = s.lastIndexOf(' ', SHORT_TITLE - 1);
+    static String shortTitle(String text) {
+        text = oneLine(text);
+        String bare = text.replaceAll("\\s*[(\\[][^)\\]]*[)\\]]\\s*", " ").trim();
+        if (!bare.isEmpty()) text = bare;
+        if (text.length() <= SHORT_TITLE) return text;
+        int cut = text.lastIndexOf(' ', SHORT_TITLE - 1);
         if (cut < SHORT_TITLE / 2) cut = SHORT_TITLE - 1;
-        return s.substring(0, cut).replaceAll("[\\s,;:]+$", "") + "\u2026";
+        return text.substring(0, cut).replaceAll("[\\s,;:]+$", "") + "\u2026";
     }
 
-    static String oneLine(String s) {
-        s = s.trim().replaceAll("\\s*\n\\s*", ", ");
-        return s.length() <= TITLE_LENGTH ? s : s.substring(0, TITLE_LENGTH - 1).trim() + "\u2026";
+    static String oneLine(String text) {
+        text = text.trim().replaceAll("\\s*\n\\s*", ", ");
+        return text.length() <= TITLE_LENGTH ? text : text.substring(0, TITLE_LENGTH - 1).trim() + "\u2026";
     }
 
     /** Play and pause, from the car's screen, the steering wheel or the Assistant. */
@@ -271,9 +275,9 @@ public class CarDisplay extends MediaBrowserService {
                 public void run() {
                     boolean on = false;
                     try {
-                        on = Pocket.carryOn();
+                        on = ReviewSession.carryOn();
                     } catch (RuntimeException e) {
-                        Remote.log(app, "Android Auto: couldn't carry on: " + e);
+                        EventLog.add(app, "Android Auto: couldn't carry on: " + e);
                     }
                     if (!on) reading(app, false);
                 }
@@ -295,7 +299,7 @@ public class CarDisplay extends MediaBrowserService {
             new Thread(new Runnable() {
                 @Override
                 public void run() {
-                    Pocket.hush();
+                    ReviewSession.hush();
                     reading(app, false);
                 }
             }).start();
@@ -316,7 +320,7 @@ public class CarDisplay extends MediaBrowserService {
         run(app, new Runnable() {
             @Override
             public void run() {
-                serving = true;
+                isServing = true;
                 refresh(app);
                 final MediaSession now = session;
                 if (now == null) return;
@@ -328,7 +332,7 @@ public class CarDisplay extends MediaBrowserService {
                 });
             }
         });
-        Pocket.showInCar();
+        ReviewSession.showInCarAgain();
     }
 
     @Override
@@ -337,8 +341,8 @@ public class CarDisplay extends MediaBrowserService {
         run(app, new Runnable() {
             @Override
             public void run() {
-                serving = false;
-                if (!connected(app)) close(app);
+                isServing = false;
+                if (!isConnected(app)) close(app);
             }
         });
         super.onDestroy();

@@ -34,14 +34,14 @@ final class Setup {
         out.add(!WatchLink.pebbleApps(c).isEmpty() ? new Step(true, "The Pebble app is installed", null, NOTHING)
                 : new Step(false, "The Pebble app isn't installed", "Install it and pair your watch first.", NOTHING));
         out.add(TapService.isOn() ? new Step(true, "Tap mode is on", null, NOTHING)
-                : Pocket.allowed(c) ? new Step(true, "Reviews on the watch only", "Tap mode is off, so the watch goes "
+                : AnkiApi.isAllowed(c) ? new Step(true, "Reviews on the watch only", "Tap mode is off, so the watch goes "
                 + "through AnkiDroid's cards directly and the phone screen doesn't follow. Turn it on to have AnkiDroid's "
                 + "own buttons pressed: the phone flips and grades as you watch, undo goes back more than one card, and "
                 + "Replay, flags and marks work. Tap here to turn it on.", ACCESSIBILITY)
                 : new Step(false, "Tap mode is off", "Tap here, choose Hands-free Review taps (sometimes under Installed apps or "
                 + "Downloaded apps) and turn it on. If Android says it's restricted: Settings > Apps > Hands-free Review "
                 + "> \u22ee > Allow restricted settings.", ACCESSIBILITY));
-        long heard = Remote.lastHeard(c);
+        long heard = WatchInfo.lastHeard(c);
         out.add(heard != 0 ? new Step(true, "The watch is connected", "Last heard: " + ago(heard), NOTHING)
                 : new Step(false, "No word from the watch yet", "Install Hands-free Review on the watch and open it once.", NOTHING));
         if (!Locale.getDefault().getLanguage().equals("en")) {

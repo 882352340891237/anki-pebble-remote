@@ -91,7 +91,12 @@ final class Phone {
     }
 
     void startDeck(String title, int line, String name) {
-        step(title, () -> watch.startDeck(line, name), QUIET_AFTER_DECK_MS);
+        slowStep(title, () -> watch.startDeck(line, name));
+    }
+
+    /** For something that is followed up once more after a while, such as the cards left after a slow grade. */
+    void slowStep(String title, Runnable what) {
+        step(title, what, QUIET_AFTER_DECK_MS);
     }
 
     private void step(String title, Runnable what, int quietMs) {

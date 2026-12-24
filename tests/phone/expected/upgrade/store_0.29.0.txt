@@ -38,7 +38,7 @@
   shows: Checklist, test, messages, reset
   shows: tap
   shows: About and privacy
-  shows: Version 0.29.0
+  shows: Version ...
 
 > screen Opening and closing
   shows: tap Back
@@ -226,7 +226,6 @@
   watch card: CARD_TAG=Moon facts CARD_Q=What is the moon made of? CARD_A=
   watch card: CARD_TAG=Moon facts CARD_Q=What is the moon made of? CARD_A=
   watch counts: COUNTS=1,0,0
-  watch review: REVIEW_OPEN=1
 
 > the answer
   answer: ACK

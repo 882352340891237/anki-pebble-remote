@@ -77,7 +77,9 @@ public class UpgradeTest {
         for (String[] taps : new String[][] {{}, {"Opening and closing"}, {"Android Auto"}, {"Reading aloud"},
                 {"Reading aloud", "Wording"}, {"Reading aloud", "Wording", "My rules"}}) {
             phone.transcript.begin("screen " + String.join(" > ", taps));
-            for (String line : ScreensTest.text(ScreensTest.open(phone.app, taps)).split("\n")) phone.transcript.add("shows", line);
+            for (String line : ScreensTest.text(ScreensTest.open(phone.app, taps)).split("\n")) {
+                phone.transcript.add("shows", line.replaceAll("Version [0-9.]+", "Version ..."));
+            }
         }
         phone.step("the phone locks", phone::lock);
         phone.startDeck("moon", 0, "");

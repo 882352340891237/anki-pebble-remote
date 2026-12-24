@@ -467,7 +467,7 @@ abstract class Page extends Activity {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                for (String p : WatchLink.pebbleApps(app)) WatchLink.send(app, p, null, WatchLink.statusAndLabels(app));
+                WatchLink.sendToAll(app, WatchLink.greeting(app));
             }
         }).start();
     }

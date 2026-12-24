@@ -10,7 +10,7 @@
 #pragma once
 #include <pebble.h>
 
-// Inputs, numbered as in Inputs.java in the helper. The first 13 can be set to an action there.
+// Inputs, numbered as in WatchInputs.java on the phone. The first 13 can be set to an action there.
 enum { IN_UP, IN_SELECT, IN_DOWN, IN_HOLD_UP, IN_HOLD_SELECT, IN_HOLD_DOWN,
        IN_TAP, IN_SWIPE_LEFT, IN_SWIPE_RIGHT, IN_SWIPE_UP, IN_SWIPE_DOWN, IN_FLICK, IN_DOUBLE_TAP,
        N_INPUTS,

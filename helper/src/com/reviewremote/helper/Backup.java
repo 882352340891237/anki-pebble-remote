@@ -35,11 +35,11 @@ final class Backup {
 
     // The names in the text. Don't change one: people have copies with it.
     private static final String[] BUZZ = {"Buzz for presses", "Buzz for holds", "Buzz for taps and swipes", "Buzz when something fails"};
-    private static final int[] BUZZ_BITS = {Inputs.VIBE_CLICK, Inputs.VIBE_HOLD, Inputs.VIBE_TOUCH, Inputs.VIBE_FAIL};
+    private static final int[] BUZZ_BITS = {Settings.BUZZ_PRESS, Settings.BUZZ_HOLD, Settings.BUZZ_TOUCH, Settings.BUZZ_FAIL};
     private static final String[] SCREEN = {"Light up with each press", "Show seconds in the session time", "Always show the card",
             "Hold to keep the card showing", "Show the card after starting on the watch", "Scroll long cards by themselves"};
-    private static final int[] SCREEN_BITS = {Inputs.DISP_LIGHT, Inputs.DISP_LIVE, Inputs.DISP_CARDS,
-            Inputs.DISP_HOLD_CARD, Inputs.DISP_START_CARD, Inputs.DISP_AUTOSCROLL};
+    private static final int[] SCREEN_BITS = {Settings.DISPLAY_LIGHT, Settings.DISPLAY_SECONDS, Settings.DISPLAY_CARDS,
+            Settings.DISPLAY_HOLD_FOR_CARD, Settings.DISPLAY_CARD_AFTER_START, Settings.DISPLAY_AUTOSCROLL};
     private static final String[] DECKS = {"Read aloud", "Read aloud, left out", "On the watch", "On the watch, left out"};
 
     /** Settings that are one of a few numbers, with a word for each. */
@@ -67,19 +67,19 @@ final class Backup {
         all.put(Section.SETTINGS, settings(c));
         all.put(Section.VOICES, voices(c));
         all.put(Section.DECKS, decks(c));
-        return PastedText.format(Inputs.rules(c), all);
+        return PastedText.format(Settings.rules(c), all);
     }
 
     static String copyRules(Context c) {
-        return PastedText.format(Inputs.rules(c), new EnumMap<Section, List<String[]>>(Section.class));
+        return PastedText.format(Settings.rules(c), new EnumMap<Section, List<String[]>>(Section.class));
     }
 
     private static List<String[]> settings(Context c) {
         List<String[]> out = new ArrayList<>();
-        for (int i = 0; i < Inputs.COUNT; i++) out.add(new String[] {Inputs.NAMES[i], Inputs.get(c, i).isEmpty() ? "nothing" : Inputs.get(c, i)});
-        out.add(new String[] {LANGUAGE, language(Inputs.home(c))});
-        for (int i = 0; i < BUZZ.length; i++) out.add(new String[] {BUZZ[i], onOff((Inputs.vibes(c) & BUZZ_BITS[i]) != 0)});
-        for (int i = 0; i < SCREEN.length; i++) out.add(new String[] {SCREEN[i], onOff((Inputs.display(c) & SCREEN_BITS[i]) != 0)});
+        for (int i = 0; i < WatchInputs.COUNT; i++) out.add(new String[] {WatchInputs.NAMES[i], WatchInputs.action(c, i).isEmpty() ? "nothing" : WatchInputs.action(c, i)});
+        out.add(new String[] {LANGUAGE, language(Settings.homeLanguage(c))});
+        for (int i = 0; i < BUZZ.length; i++) out.add(new String[] {BUZZ[i], onOff(Settings.buzzesFor(c, BUZZ_BITS[i]))});
+        for (int i = 0; i < SCREEN.length; i++) out.add(new String[] {SCREEN[i], onOff(Settings.displays(c, SCREEN_BITS[i]))});
         for (int i = 0; i < CHOICES.length; i++) {
             for (int k = 1; k < CHOICES[i].length; k++) {
                 String[] choice = CHOICES[i][k].split("=");
@@ -92,13 +92,13 @@ final class Backup {
 
     private static List<String[]> voices(Context c) {
         List<String[]> out = new ArrayList<>();
-        for (Map.Entry<String, String> v : Inputs.voices(c).entrySet()) out.add(new String[] {language(v.getKey()), v.getValue()});
+        for (Map.Entry<String, String> v : Settings.voices(c).entrySet()) out.add(new String[] {language(v.getKey()), v.getValue()});
         return out;
     }
 
     private static List<String[]> decks(Context c) {
         List<String[]> out = new ArrayList<>();
-        List<List<String>> sets = Decks.chosen(c);
+        List<List<String>> sets = DeckChoices.all(c);
         for (int i = 0; i < DECKS.length; i++) for (String d : sets.get(i)) out.add(new String[] {DECKS[i], d});
         return out;
     }
@@ -119,55 +119,55 @@ final class Backup {
 
     private static int number(Context c, int i) {
         switch (i) {
-            case 0: return Inputs.vibeLevel(c);
-            case 1: return Inputs.textSize(c);
-            case 2: return Inputs.scrollMode(c);
-            case 3: return Inputs.startWhere(c);
-            case 4: return Inputs.openWhen(c);
-            case 5: return Inputs.closeAfter(c);
-            case 6: return Inputs.idleClose(c);
-            case 7: return Inputs.lead(c);
-            default: return Inputs.car(c);
+            case 0: return Settings.buzzStrength(c);
+            case 1: return Settings.textSize(c);
+            case 2: return Settings.scrollMode(c);
+            case 3: return Settings.startWhere(c);
+            case 4: return Settings.openWhen(c);
+            case 5: return Settings.closeAfterSeconds(c);
+            case 6: return Settings.idleCloseSeconds(c);
+            case 7: return Settings.leadTime(c);
+            default: return Settings.carMode(c);
         }
     }
 
     private static void setNumber(Context c, int i, int v) {
         switch (i) {
-            case 0: Inputs.setVibeLevel(c, v); break;
-            case 1: Inputs.setTextSize(c, v); break;
-            case 2: Inputs.setScrollMode(c, v); break;
-            case 3: Inputs.setStartWhere(c, v); break;
-            case 4: Inputs.setOpenWhen(c, v); break;
-            case 5: Inputs.setCloseAfter(c, v); break;
-            case 6: Inputs.setIdleClose(c, v); break;
-            case 7: Inputs.setLead(c, v); break;
-            default: Inputs.setCar(c, v);
+            case 0: Settings.setBuzzStrength(c, v); break;
+            case 1: Settings.setTextSize(c, v); break;
+            case 2: Settings.setScrollMode(c, v); break;
+            case 3: Settings.setStartWhere(c, v); break;
+            case 4: Settings.setOpenWhen(c, v); break;
+            case 5: Settings.setCloseAfterSeconds(c, v); break;
+            case 6: Settings.setIdleCloseSeconds(c, v); break;
+            case 7: Settings.setLeadTime(c, v); break;
+            default: Settings.saveCarMode(c, v);
         }
     }
 
     private static boolean isOn(Context c, int i) {
         switch (i) {
-            case 0: return Inputs.unlockKeeps(c);
-            case 1: return Inputs.undoRereads(c);
-            case 2: return Inputs.sayActions(c);
-            case 3: return Inputs.ownVoice(c);
-            case 4: return Inputs.sayThe(c);
-            case 5: return Inputs.carWide(c);
-            case 6: return Inputs.pocket(c);
-            default: return Inputs.aloud(c);
+            case 0: return Settings.unlockKeepsWatch(c);
+            case 1: return Settings.undoRereads(c);
+            case 2: return Settings.saysActions(c);
+            case 3: return Settings.usesOwnVoice(c);
+            case 4: return Settings.addsArticles(c);
+            case 5: return Settings.isCarWide(c);
+            case 6: return Settings.carriesOnLocked(c);
+            default: return Settings.readsOnScreen(c);
         }
     }
 
     private static void setOn(Context c, int i, boolean on) {
         switch (i) {
-            case 0: Inputs.setUnlockKeeps(c, on); break;
-            case 1: Inputs.setUndoRereads(c, on); break;
-            case 2: Inputs.setSayActions(c, on); break;
-            case 3: Inputs.setOwnVoice(c, on); break;
-            case 4: Inputs.setSayThe(c, on); break;
-            case 5: Inputs.setCarWide(c, on); break;
-            case 6: Inputs.setPocket(c, on); break;
-            default: Inputs.setAloud(c, on);
+            case 0: Settings.setUnlockKeepsWatch(c, on); break;
+            case 1: Settings.setUndoRereads(c, on); break;
+            case 2: Settings.setSaysActions(c, on); break;
+            case 3: Settings.setUsesOwnVoice(c, on); break;
+            case 4: Settings.saveAddsArticles(c, on); break;
+            case 5: Settings.saveCarWide(c, on); break;
+            case 6: Settings.setCarriesOnLocked(c, on); break;
+            default: Settings.setReadsOnScreen(c, on);
         }
     }
 
@@ -197,7 +197,7 @@ final class Backup {
         if (given != null) {
             for (String[] v : given) if (!Arrays.asList(DECKS).contains(v[0])) t.wrong.add(v[0] + " = " + v[1]);
             for (int i = 0; i < DECKS.length; i++) {
-                String from = join(Decks.chosen(c).get(i)), to = join(named(given, DECKS[i]));
+                String from = join(DeckChoices.all(c).get(i)), to = join(named(given, DECKS[i]));
                 if (!from.equals(to)) out.add(new Change(Section.DECKS, DECKS[i], from, to));
             }
         }
@@ -207,7 +207,7 @@ final class Backup {
     private static final String AUTOMATIC = "automatic";
 
     private static String voice(Context c, String code) {
-        String v = Inputs.voices(c).get(code);
+        String v = Settings.voices(c).get(code);
         return v == null ? AUTOMATIC : v;
     }
 
@@ -222,8 +222,8 @@ final class Backup {
             String code = code(value);
             return code != null && Languages.HOMES.contains(code) ? language(code) : null;
         }
-        if (Arrays.asList(Inputs.NAMES).contains(name)) {
-            for (String a : Inputs.ACTIONS) if (a.equalsIgnoreCase(value)) return a;
+        if (Arrays.asList(WatchInputs.NAMES).contains(name)) {
+            for (String a : Actions.ALL) if (a.equalsIgnoreCase(value)) return a;
             return value.equalsIgnoreCase("nothing") ? "nothing" : null;
         }
         for (String[] choice : CHOICES) {
@@ -258,28 +258,28 @@ final class Backup {
             before.get(x.section).add(new String[] {x.name, x.from});
         }
         if (decks) before.put(Section.DECKS, decks(c));
-        String undo = PastedText.format(rules == null ? null : Inputs.rules(c), before);
+        String undo = PastedText.format(rules == null ? null : Settings.rules(c), before);
 
         for (Change x : changes) set(c, x);
-        if (rules != null) Inputs.setRules(c, rules);
-        Inputs.setUndo(c, undo);
-        Scripts.changed();
+        if (rules != null) Settings.saveRules(c, rules);
+        Settings.saveUndo(c, undo);
+        SpokenCards.settingsChanged();
         CarDisplay.apply(c);
     }
 
     private static void set(Context c, Change x) {
         if (x.section == Section.VOICES) {
-            Inputs.setVoice(c, code(x.name), x.to.equals(AUTOMATIC) ? null : x.to);
+            Voices.pick(c, code(x.name), x.to.equals(AUTOMATIC) ? null : x.to);
         } else if (x.section == Section.DECKS) {
-            Decks.choose(c, Arrays.asList(DECKS).indexOf(x.name), x.to.isEmpty() ? new ArrayList<String>() : Arrays.asList(x.to.split("\n")));
+            DeckChoices.replace(c, Arrays.asList(DECKS).indexOf(x.name), x.to.isEmpty() ? new ArrayList<String>() : Arrays.asList(x.to.split("\n")));
         } else if (x.name.equals(LANGUAGE)) {
-            Scripts.home(c, code(x.to));
-        } else if (Arrays.asList(Inputs.NAMES).contains(x.name)) {
-            Inputs.set(c, Arrays.asList(Inputs.NAMES).indexOf(x.name), x.to.equals("nothing") ? Inputs.NONE : x.to);
+            SpokenCards.setHomeLanguage(c, code(x.to));
+        } else if (Arrays.asList(WatchInputs.NAMES).contains(x.name)) {
+            WatchInputs.setAction(c, Arrays.asList(WatchInputs.NAMES).indexOf(x.name), x.to.equals("nothing") ? Actions.NONE : x.to);
         } else {
             boolean on = x.to.equals(ON);
-            for (int i = 0; i < BUZZ.length; i++) if (BUZZ[i].equals(x.name)) Inputs.setVibe(c, BUZZ_BITS[i], on);
-            for (int i = 0; i < SCREEN.length; i++) if (SCREEN[i].equals(x.name)) Inputs.setDisplay(c, SCREEN_BITS[i], on);
+            for (int i = 0; i < BUZZ.length; i++) if (BUZZ[i].equals(x.name)) Settings.setBuzzesFor(c, BUZZ_BITS[i], on);
+            for (int i = 0; i < SCREEN.length; i++) if (SCREEN[i].equals(x.name)) Settings.setDisplays(c, SCREEN_BITS[i], on);
             for (int i = 0; i < SWITCHES.length; i++) if (SWITCHES[i].equals(x.name)) setOn(c, i, on);
             for (int i = 0; i < CHOICES.length; i++) {
                 if (!CHOICES[i][0].equals(x.name)) continue;
@@ -293,8 +293,8 @@ final class Backup {
 
     /** Takes back the last change to the rules, or the last paste. */
     static void undo(Context c) {
-        PastedText t = new PastedText(Inputs.undo(c));
+        PastedText t = new PastedText(Settings.undo(c));
         apply(c, t.rules, changes(c, t));
-        Inputs.setUndo(c, "");
+        Settings.saveUndo(c, "");
     }
 }

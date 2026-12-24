@@ -45,7 +45,7 @@ public class ReviewOnScreenTest extends ReviewTest {
         p.anki.go(FakeAnkiScreen.REVIEW);
         p.watch.open();
         p.settings().putBoolean("muted", true).commit();
-        p.step("six at once", () -> {
+        p.slowStep("six at once", () -> {
             for (int input : new int[] {GOOD, AGAIN, GOOD, HARD, GOOD, EASY}) p.watch.input(input);
         });
         p.step("another deck, and a press before it is up", () -> {

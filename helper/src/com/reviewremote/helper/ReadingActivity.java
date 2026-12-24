@@ -6,7 +6,6 @@ import android.content.pm.PackageManager;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
 import android.util.TypedValue;
@@ -86,11 +85,11 @@ public class ReadingActivity extends Page {
     @Override
     void refresh() {
         if (!page.equals(ALOUD)) return;
-        boolean allowed = Pocket.allowed(this);
+        boolean allowed = AnkiApi.isAllowed(this);
         access.setVisibility(allowed ? View.GONE : View.VISIBLE);
         StringBuilder b = new StringBuilder();
-        for (String d : Decks.on(this)) b.append(b.length() == 0 ? "" : ", ").append(DeckTree.shortName(d));
-        int except = Decks.off(this).size();
+        for (String d : DeckChoices.ticked(this, DeckChoices.Use.ALOUD)) b.append(b.length() == 0 ? "" : ", ").append(DeckTree.shortName(d));
+        int except = DeckChoices.leftOut(this, DeckChoices.Use.ALOUD).size();
         decks.below(b.length() == 0 ? "None yet" : except == 0 ? b : b + ", with " + except + " left out");
         top.shape();
         checkAudio();
@@ -104,7 +103,7 @@ public class ReadingActivity extends Page {
         access = row("Access needed", "Tap to let this app use AnkiDroid's cards.").tap(new Runnable() {
             @Override
             public void run() {
-                requestPermissions(new String[] {Pocket.PERMISSION}, 1);
+                requestPermissions(new String[] {AnkiApi.PERMISSION}, 1);
             }
         });
         access.icon(R.drawable.ic_problem, R.color.on_bad).back.color(getColor(R.color.bad));
@@ -116,31 +115,31 @@ public class ReadingActivity extends Page {
         deckNote.setVisibility(View.GONE);
 
         group("Read cards aloud");
-        toggle("While the screen is on", null, Inputs.aloud(this), new Ticked() {
+        toggle("While the screen is on", null, Settings.readsOnScreen(this), new Ticked() {
             @Override
             public void ticked(boolean on) {
-                Inputs.setAloud(ReadingActivity.this, on);
+                Settings.setReadsOnScreen(ReadingActivity.this, on);
             }
         });
-        toggle(SCREEN_OFF, "Turn the screen off during a review and carry on with the watch.", Inputs.pocket(this), new Ticked() {
+        toggle(SCREEN_OFF, "Turn the screen off during a review and carry on with the watch.", Settings.carriesOnLocked(this), new Ticked() {
             @Override
             public void ticked(boolean on) {
-                Inputs.setPocket(ReadingActivity.this, on);
+                Settings.setCarriesOnLocked(ReadingActivity.this, on);
             }
         });
-        toggle("Say what each press did", "Such as \"Good\" or \"Undone\"", Inputs.sayActions(this), new Ticked() {
+        toggle("Say what each press did", "Such as \"Good\" or \"Undone\"", Settings.saysActions(this), new Ticked() {
             @Override
             public void ticked(boolean on) {
-                Inputs.setSayActions(ReadingActivity.this, on);
+                Settings.setSaysActions(ReadingActivity.this, on);
             }
         });
 
         final Group sound = group("Sound");
         toggle("Replace AnkiDroid's voice", "Off: AnkiDroid plays its own audio first, and this app reads the rest.",
-                Inputs.ownVoice(this), new Ticked() {
+                Settings.usesOwnVoice(this), new Ticked() {
             @Override
             public void ticked(boolean on) {
-                Inputs.setOwnVoice(ReadingActivity.this, on);
+                Settings.setUsesOwnVoice(ReadingActivity.this, on);
                 checkAudio();
             }
         });
@@ -160,10 +159,10 @@ public class ReadingActivity extends Page {
         });
         sound.shape();
 
-        buttons("Quiet moment before the first words", new String[] {"None", "\u00bc s", "\u00bd s", "1 s", "2 s"}, Inputs.lead(this), new Picked() {
+        buttons("Quiet moment before the first words", new String[] {"None", "\u00bc s", "\u00bd s", "1 s", "2 s"}, Settings.leadTime(this), new Picked() {
             @Override
             public void picked(int index) {
-                Inputs.setLead(ReadingActivity.this, index);
+                Settings.setLeadTime(ReadingActivity.this, index);
             }
         });
         note("Stops a car or Bluetooth speaker from cutting them off. Only used after 30 seconds without speech.");
@@ -172,17 +171,17 @@ public class ReadingActivity extends Page {
     @Override
     public void onRequestPermissionsResult(int request, String[] names, int[] results) {
         super.onRequestPermissionsResult(request, names, results);
-        if (results.length > 0 && results[0] != PackageManager.PERMISSION_GRANTED && !shouldShowRequestPermissionRationale(Pocket.PERMISSION)) {
+        if (results.length > 0 && results[0] != PackageManager.PERMISSION_GRANTED && !shouldShowRequestPermissionRationale(AnkiApi.PERMISSION)) {
             // Android doesn't ask a third time, so that leaves the phone's settings.
             toast("Choose Permissions and allow it there.");
-            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+            startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
         }
         refresh();
     }
 
     /** Says for how many decks AnkiDroid still plays recordings by itself, which only AnkiDroid can stop. */
     private void checkAudio() {
-        if (!Inputs.ownVoice(this) || !Pocket.allowed(this)) {
+        if (!Settings.usesOwnVoice(this) || !AnkiApi.isAllowed(this)) {
             showPlaying(new ArrayList<String>());
             return;
         }
@@ -191,15 +190,15 @@ public class ReadingActivity extends Page {
             public void run() {
                 List<String> found = new ArrayList<>();
                 try {
-                    found = Decks.playing(ReadingActivity.this);
+                    found = DeckNames.readAloudWithAutoplay(ReadingActivity.this);
                 } catch (RuntimeException e) {
-                    Remote.log(ReadingActivity.this, "Couldn't get the deck options: " + e);
+                    EventLog.add(ReadingActivity.this, "Couldn't get the deck options: " + e);
                 }
                 final List<String> now = found;
                 main.post(new Runnable() {
                     @Override
                     public void run() {
-                        if (Inputs.ownVoice(ReadingActivity.this)) showPlaying(now);
+                        if (Settings.usesOwnVoice(ReadingActivity.this)) showPlaying(now);
                     }
                 });
             }
@@ -244,7 +243,7 @@ public class ReadingActivity extends Page {
                 for (String deck : added) {
                     String line;
                     try {
-                        line = Decks.check(ReadingActivity.this, deck);
+                        line = pictureProblem(deck);
                     } catch (RuntimeException e) {
                         line = "\u2717 " + deck + ": couldn't be checked (" + e + ").";
                     }
@@ -261,6 +260,13 @@ public class ReadingActivity extends Page {
                 }
             }
         }).start();
+    }
+
+    /** What is wrong with a deck for reading aloud, going by a sample of its cards, or null. */
+    private String pictureProblem(String deck) {
+        DeckCards.Sample sample = DeckCards.sample(this, deck);
+        return sample.needPicture == 0 ? null : "\u2717 " + deck + ": " + sample.percentNeedingPicture()
+                + "% of the cards can't be read without their picture. Better left off.";
     }
 
     private void say(String s) {
@@ -375,7 +381,7 @@ public class ReadingActivity extends Page {
     /** The voice picked for a language, or whether there is one at all. */
     private String voiceState(String code) {
         List<Voice> all = Voices.of(testVoice, code);
-        String name = Inputs.voices(this).get(code);
+        String name = Settings.voices(this).get(code);
         Voice picked = Voices.picked(this, testVoice, code);
         if (picked != null) return title(picked, all);
         String gone = name == null ? "" : "\u2717 The voice you picked isn't on this phone. ";
@@ -434,7 +440,7 @@ public class ReadingActivity extends Page {
         }
         List<Voice> all = Voices.of(testVoice, code);
         Map<String, String> titles = Voices.titles(all);
-        String wanted = Inputs.voices(this).get(code);
+        String wanted = Settings.voices(this).get(code);
         Voice picked = Voices.picked(this, testVoice, code);
         voiceNote.setText(wanted != null && picked == null
                 ? "The voice you picked isn't on this phone any more, so the automatic one is used."
@@ -482,7 +488,7 @@ public class ReadingActivity extends Page {
                     getVoice();
                     return;
                 }
-                Inputs.setVoice(ReadingActivity.this, code, v == null ? null : v.getName());
+                Voices.pick(ReadingActivity.this, code, v == null ? null : v.getName());
                 listVoices(TextToSpeech.SUCCESS);
                 hear(code, v);
             }
@@ -519,7 +525,7 @@ public class ReadingActivity extends Page {
     }
 
     private void ttsSettings() {
-        if (!tryOpen(new Intent("com.android.settings.TTS_SETTINGS"))) tryOpen(new Intent(Settings.ACTION_SETTINGS));
+        if (!tryOpen(new Intent("com.android.settings.TTS_SETTINGS"))) tryOpen(new Intent(android.provider.Settings.ACTION_SETTINGS));
     }
 
     /** An app's page in the phone's app store, or on the web if there is none. */
@@ -551,10 +557,10 @@ public class ReadingActivity extends Page {
     private void testVoice() {
         StringBuilder b = new StringBuilder();
         b.append(TapService.isOn() ? "\u2713 Tap mode is on.\n" : "\u2717 Tap mode is off (see Setup and help).\n");
-        b.append(Inputs.pocket(this) ? "" : "\u2717 \"" + SCREEN_OFF + "\" is off.\n");
-        b.append(ListenerService.remoteOpen ? "\u2713 The remote is open on the watch.\n"
+        b.append(Settings.carriesOnLocked(this) ? "" : "\u2717 \"" + SCREEN_OFF + "\" is off.\n");
+        b.append(RemoteState.isOpen() ? "\u2713 The remote is open on the watch.\n"
                 : "\u2717 The remote isn't open on the watch. Open it before you turn the screen off.\n");
-        String deck = Pocket.allowed(this) ? Pocket.deckProblem(this)
+        String deck = AnkiApi.isAllowed(this) ? ReviewSession.deckProblem(this)
                 : "this app isn't allowed to use AnkiDroid's cards yet";
         b.append(deck == null ? "\u2713 The deck open in AnkiDroid can be read aloud.\n" : "\u2717 Problem: " + deck + ".\n");
         AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
@@ -597,7 +603,7 @@ public class ReadingActivity extends Page {
             }
             // Each voice says the name of its own language.
             testVoice.speak(l.getDisplayLanguage(l), TextToSpeech.QUEUE_ADD, null, code);
-            boolean gone = Inputs.voices(this).containsKey(code) && Voices.picked(this, testVoice, code) == null;
+            boolean gone = Settings.voices(this).containsKey(code) && Voices.picked(this, testVoice, code) == null;
             out.append(gone ? "\u2717 The " + name + " voice you picked is gone, so another one is used.\n"
                     : "\u2713 " + name + " voice found.\n");
         }
@@ -606,16 +612,16 @@ public class ReadingActivity extends Page {
 
     /** The user's own language, and those of the decks that are read aloud, going by their names. */
     private Set<String> deckLanguages() {
-        List<String> names = new ArrayList<>(Decks.on(this));
+        List<String> names = new ArrayList<>(DeckChoices.ticked(this, DeckChoices.Use.ALOUD));
         try {
-            if (Pocket.allowed(this)) for (String d : Decks.all(this)) if (Decks.isOn(this, d)) names.add(d);
+            if (AnkiApi.isAllowed(this)) for (String d : DeckNames.all(this)) if (DeckChoices.includes(this, DeckChoices.Use.ALOUD, d)) names.add(d);
         } catch (RuntimeException e) {
-            Remote.log(this, "Couldn't get the deck names: " + e);
+            EventLog.add(this, "Couldn't get the deck names: " + e);
         }
         Set<String> out = new LinkedHashSet<>();
-        out.add(Inputs.home(this));
+        out.add(Settings.homeLanguage(this));
         for (String d : names) {
-            String code = Scripts.language(this, d);
+            String code = SpokenCards.languageOfDeck(this, d);
             if (code != null) out.add(code);
         }
         return out;
@@ -667,12 +673,12 @@ public class ReadingActivity extends Page {
             public void run() {
                 List<String> lines = new ArrayList<>();
                 try {
-                    for (List<String> note : Decks.notes(ReadingActivity.this, from)) {
+                    for (List<String> note : DeckCards.notes(ReadingActivity.this, from)) {
                         String line = CardSample.line(note);
                         if (!line.isEmpty()) lines.add(line);
                     }
                 } catch (RuntimeException e) {
-                    Remote.log(ReadingActivity.this, "Couldn't get the cards: " + e);
+                    EventLog.add(ReadingActivity.this, "Couldn't get the cards: " + e);
                 }
                 final int count = lines.size();
                 final List<String> kept = all ? lines : CardSample.pick(lines);
@@ -738,18 +744,18 @@ public class ReadingActivity extends Page {
     }
 
     private void decks() {
-        final TextView note = note(Pocket.allowed(this) ? "Getting your decks\u2026"
+        final TextView note = note(AnkiApi.isAllowed(this) ? "Getting your decks\u2026"
                 : "First go back and allow access to AnkiDroid's cards.");
         final Group list = group(null);
-        if (!Pocket.allowed(this)) return;
+        if (!AnkiApi.isAllowed(this)) return;
         new Thread(new Runnable() {
             @Override
             public void run() {
                 List<String> found = null;
                 try {
-                    found = Decks.all(ReadingActivity.this);
+                    found = DeckNames.all(ReadingActivity.this);
                 } catch (RuntimeException e) {
-                    Remote.log(ReadingActivity.this, "Couldn't get the deck names: " + e);
+                    EventLog.add(ReadingActivity.this, "Couldn't get the deck names: " + e);
                 }
                 final List<String> all = found;
                 main.post(new Runnable() {
@@ -765,8 +771,8 @@ public class ReadingActivity extends Page {
                                 + "decks whose cards need their picture. A deck covers all the decks inside it."
                                 : "Your phone's own voices read the cards, in your language or the one the deck is named "
                                 + "after, such as French. A deck covers all the decks inside it. Nothing changes on your cards.");
-                        tree = forWatch ? new DeckTree(all, Decks.onWatch(ReadingActivity.this), Decks.offWatch(ReadingActivity.this))
-                                : new DeckTree(all, Decks.on(ReadingActivity.this), Decks.off(ReadingActivity.this));
+                        tree = forWatch ? new DeckTree(all, DeckChoices.ticked(ReadingActivity.this, DeckChoices.Use.WATCH), DeckChoices.leftOut(ReadingActivity.this, DeckChoices.Use.WATCH))
+                                : new DeckTree(all, DeckChoices.ticked(ReadingActivity.this, DeckChoices.Use.ALOUD), DeckChoices.leftOut(ReadingActivity.this, DeckChoices.Use.ALOUD));
                         for (String d : all) {
                             int some = tree.count(d, true);
                             if (some > 0 && some < tree.count(d, false)) open.add(d);
@@ -788,10 +794,10 @@ public class ReadingActivity extends Page {
                     if (isFinishing()) return;
                     int share = -1;
                     try {
-                        int[] n = Decks.pictures(ReadingActivity.this, d);
-                        if (n[0] > 0) share = Math.round(100f * n[1] / n[0]);
+                        DeckCards.Sample sample = DeckCards.sample(ReadingActivity.this, d);
+                        if (sample.cards > 0) share = sample.percentNeedingPicture();
                     } catch (RuntimeException e) {
-                        Remote.log(ReadingActivity.this, "Couldn't look at a deck's cards: " + e);
+                        EventLog.add(ReadingActivity.this, "Couldn't look at a deck's cards: " + e);
                     }
                     final String deck = d;
                     final int got = share;
@@ -848,8 +854,8 @@ public class ReadingActivity extends Page {
             showDecks();
             return;
         }
-        if (forWatch) Decks.saveWatch(this, tree);
-        else Decks.save(this, tree);
+        if (forWatch) DeckChoices.save(this, DeckChoices.Use.WATCH, tree);
+        else DeckChoices.save(this, DeckChoices.Use.ALOUD, tree);
         for (String d : allDecks()) {
             if (!tree.isOn(d)) unchecked.remove(d);
             else if (!before.contains(d) && tree.count(d, false) == 0) unchecked.add(d);
@@ -899,10 +905,10 @@ public class ReadingActivity extends Page {
         note("My language is the one your decks explain things in. The language a deck teaches comes from its name, such as "
                 + "\"Swedish\".");
         the = toggle("Add \"the\" and \"to\"", "\"window\" is read \"the window\" if the answer is \"la ventana\", and "
-                + "\"walk\" is read \"to walk\" if it's \"caminar (v)\".", Inputs.sayThe(this), new Ticked() {
+                + "\"walk\" is read \"to walk\" if it's \"caminar (v)\".", Settings.addsArticles(this), new Ticked() {
             @Override
             public void ticked(boolean on) {
-                Scripts.sayThe(ReadingActivity.this, on);
+                SpokenCards.setAddsArticles(ReadingActivity.this, on);
             }
         });
         group("Signs and short forms");
@@ -913,7 +919,7 @@ public class ReadingActivity extends Page {
     }
 
     private void showHome() {
-        String code = Inputs.home(this);
+        String code = Settings.homeLanguage(this);
         home.below(new Locale(code).getDisplayLanguage(Locale.ENGLISH));
         the.setVisibility(code.equals("en") ? View.VISIBLE : View.GONE);  // the words are English
         ((Group) the.getParent()).shape();
@@ -932,10 +938,10 @@ public class ReadingActivity extends Page {
             Locale l = new Locale(codes.get(i));
             items[i] = l.getDisplayLanguage(Locale.ENGLISH) + (codes.get(i).equals("en") ? "" : " (" + l.getDisplayLanguage(l) + ")");
         }
-        pick("My language", items, codes.indexOf(Inputs.home(this)), new Picked() {
+        pick("My language", items, codes.indexOf(Settings.homeLanguage(this)), new Picked() {
             @Override
             public void picked(int which) {
-                Scripts.home(ReadingActivity.this, codes.get(which));
+                SpokenCards.setHomeLanguage(ReadingActivity.this, codes.get(which));
                 showHome();
             }
         });

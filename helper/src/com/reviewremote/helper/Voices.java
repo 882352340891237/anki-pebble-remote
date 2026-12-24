@@ -18,40 +18,46 @@ import java.util.Set;
 /** Which of the phone's voices reads which language: the one the user picked, or else a sensible one. */
 final class Voices {
     /** After a voice that needs the internet failed, how long to do without those. */
-    private static final long WITHOUT_NET_MS = 5 * 60 * 1000;
+    private static final long OFFLINE_MS = 5 * 60 * 1000;
 
     private static Map<String, String> picked;
     /** The engine that found is for, and the picked voices it has; null for one it doesn't have. */
     private static TextToSpeech engine;
     private static final Map<String, Voice> found = new HashMap<>();
-    private static long withoutNetUntil;
+    private static long offlineUntil;
 
     private Voices() {}
 
-    /** The user picked other voices. */
-    static synchronized void changed() {
+    /** The user may have picked other voices. */
+    static synchronized void forget() {
         picked = null;
         found.clear();
     }
 
+    /** Picks a voice for a language, or null to leave it to the app. */
+    static void pick(Context c, String language, String voice) {
+        Settings.saveVoice(c, language, voice);
+        forget();
+    }
+
     /** A voice that needs the internet couldn't speak. Returns whether another one can be tried. */
-    static synchronized boolean noNet() {
-        boolean before = SystemClock.elapsedRealtime() < withoutNetUntil;
-        withoutNetUntil = SystemClock.elapsedRealtime() + WITHOUT_NET_MS;
+    static synchronized boolean goOffline() {
+        boolean before = SystemClock.elapsedRealtime() < offlineUntil;
+        offlineUntil = SystemClock.elapsedRealtime() + OFFLINE_MS;
         return !before;
     }
 
     /** Sets the voice for a language code. Returns false if the phone has none for it. */
     static synchronized boolean use(Context c, TextToSpeech tts, String language) {
         Voice v = picked(c, tts, language);
-        if (v != null && (!v.isNetworkConnectionRequired() || SystemClock.elapsedRealtime() >= withoutNetUntil)
+        if (v != null && (!v.isNetworkConnectionRequired() || SystemClock.elapsedRealtime() >= offlineUntil)
                 && tts.setVoice(v) == TextToSpeech.SUCCESS) return true;
         return automatic(tts, language);
     }
 
     /** The voice the user picked for a language, or null if there is none or the phone no longer has it. */
     static synchronized Voice picked(Context c, TextToSpeech tts, String language) {
-        if (picked == null) picked = Inputs.voices(c);
+        if (picked == null) picked = Settings.voices(c);
         String name = picked.get(language);
         if (name == null) return null;
         if (tts != engine) found.clear();

@@ -22,10 +22,10 @@ public class MainActivity extends Page {
         group(null);
         status = link("", null, SettingsActivity.class, SettingsActivity.SETUP);
         // The one switch for all reading aloud. Also a quick settings tile, to reach it from AnkiDroid.
-        voice = toggle("Read cards aloud", null, !Inputs.muted(this), new Ticked() {
+        voice = toggle("Read cards aloud", null, !Settings.isMuted(this), new Ticked() {
             @Override
             public void ticked(boolean on) {
-                Inputs.setMuted(MainActivity.this, !on);
+                VoiceSwitch.setMuted(MainActivity.this, !on);
                 refresh();
             }
         });
@@ -58,38 +58,36 @@ public class MainActivity extends Page {
         status.title.setTextColor(getColor(ink));
         status.sub.setTextColor(getColor(ink));
 
-        controls.below("Up: " + action(0) + ", Select: " + action(1) + ", Down: " + action(2));
+        controls.below("Up: " + action(WatchInputs.UP) + ", Select: " + action(WatchInputs.SELECT) + ", Down: " + action(WatchInputs.DOWN));
         buzz.below(buzzes());
-        int d = Inputs.display(this);
-        watch.below((d & Inputs.DISP_CARDS) != 0 ? "Shows every card" : Inputs.glance(this) ? "Tap it to see the card"
-                : (d & Inputs.DISP_HOLD_CARD) != 0 ? "Hold a finger on it to see the card" : "Doesn't show the card");
-        opening.below(new String[] {"Opens when a review starts", "Opens with AnkiDroid", "Opens only from the watch", "Opens whenever the review screen shows"}[Inputs.openWhen(this)]);
+        watch.below(Settings.displays(this, Settings.DISPLAY_CARDS) ? "Shows every card" : WatchInputs.tapShowsCard(this) ? "Tap it to see the card"
+                : Settings.displays(this, Settings.DISPLAY_HOLD_FOR_CARD) ? "Hold a finger on it to see the card" : "Doesn't show the card");
+        opening.below(new String[] {"Opens when a review starts", "Opens with AnkiDroid", "Opens only from the watch", "Opens whenever the review screen shows"}[Settings.openWhen(this)]);
         aloud.below(reading());
-        boolean muted = Inputs.muted(this);
+        boolean muted = Settings.isMuted(this);
         voice.set(!muted);  // also when the tile changed it
         voice.below(muted ? "Off: nothing is read aloud, and music plays on. Decks ticked for the watch still work."
                 : "On for the decks you chose. Also a quick settings tile.");
         car.below(new String[] {"Off", "Shows the card in big text, with labels", "Shows the card as a song title",
-                "Shows the card in big text and as a song title", "Shows the card in big text"}[CarDisplay.mode(this)]);
+                "Shows the card in big text and as a song title", "Shows the card in big text"}[Settings.carMode(this)]);
     }
 
     private String action(int input) {
-        String a = Inputs.get(this, input);
-        return a.equals(Inputs.NONE) ? "nothing" : a;
+        String a = WatchInputs.action(this, input);
+        return a.equals(Actions.NONE) ? "nothing" : a;
     }
 
     private String buzzes() {
-        int v = Inputs.vibes(this);
-        String s = ((v & Inputs.VIBE_CLICK) != 0 ? ", presses" : "") + ((v & Inputs.VIBE_HOLD) != 0 ? ", holds" : "")
-                + ((v & Inputs.VIBE_TOUCH) != 0 ? ", swipes" : "") + ((v & Inputs.VIBE_FAIL) != 0 ? ", failures" : "");
+        String s = (Settings.buzzesFor(this, Settings.BUZZ_PRESS) ? ", presses" : "") + (Settings.buzzesFor(this, Settings.BUZZ_HOLD) ? ", holds" : "")
+                + (Settings.buzzesFor(this, Settings.BUZZ_TOUCH) ? ", swipes" : "") + (Settings.buzzesFor(this, Settings.BUZZ_FAIL) ? ", failures" : "");
         if (s.isEmpty()) return "Off";
-        return "For " + s.substring(2) + " (" + SettingsActivity.STRENGTHS[Inputs.vibeLevel(this)].toLowerCase(java.util.Locale.ROOT) + ")";
+        return "For " + s.substring(2) + " (" + SettingsActivity.STRENGTHS[Settings.buzzStrength(this)].toLowerCase(java.util.Locale.ROOT) + ")";
     }
 
     private String reading() {
-        if (Inputs.muted(this) || !Inputs.aloud(this) && !Inputs.pocket(this)) return "Off";
-        if (!Pocket.allowed(this)) return "Needs access to your cards";
-        Set<String> on = Decks.on(this);
+        if (Settings.isMuted(this) || !Settings.readsOnScreen(this) && !Settings.carriesOnLocked(this)) return "Off";
+        if (!AnkiApi.isAllowed(this)) return "Needs access to your cards";
+        Set<String> on = DeckChoices.ticked(this, DeckChoices.Use.ALOUD);
         if (on.isEmpty()) return "No decks chosen yet";
         StringBuilder b = new StringBuilder();
         for (String deck : on) b.append(b.length() == 0 ? "" : ", ").append(DeckTree.shortName(deck));

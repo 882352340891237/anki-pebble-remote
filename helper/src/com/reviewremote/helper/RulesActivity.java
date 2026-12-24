@@ -66,7 +66,7 @@ public class RulesActivity extends Page {
         all = row("", null).tap(new Runnable() {
             @Override
             public void run() {
-                List<Rule> now = Inputs.rules(RulesActivity.this);
+                List<Rule> now = Settings.rules(RulesActivity.this);
                 boolean on = !anyOn(now);
                 for (Rule r : now) r.isOn = on;
                 save(now);
@@ -75,7 +75,7 @@ public class RulesActivity extends Page {
         row("Put the starting rules back", "Rules for other signs stay").tap(new Runnable() {
             @Override
             public void run() {
-                save(Rule.merged(Inputs.rules(RulesActivity.this), Rule.defaults(Inputs.home(RulesActivity.this).equals("en"))));
+                save(Rule.merged(Settings.rules(RulesActivity.this), Rule.defaults(Settings.homeLanguage(RulesActivity.this).equals("en"))));
             }
         });
         row("Copy my rules", "As text, to keep, share or change").tap(new Runnable() {
@@ -124,7 +124,7 @@ public class RulesActivity extends Page {
 
     private void showRules() {
         list.removeAllViews();
-        final List<Rule> rules = Inputs.rules(this);
+        final List<Rule> rules = Settings.rules(this);
         for (int i = 0; i < rules.size(); i++) {
             final int index = i;
             final Rule r = rules.get(i);
@@ -150,7 +150,7 @@ public class RulesActivity extends Page {
     }
 
     private void showWhole(List<Rule> rules) {
-        undo.setVisibility(Inputs.undo(this).isEmpty() ? View.GONE : View.VISIBLE);
+        undo.setVisibility(Settings.undo(this).isEmpty() ? View.GONE : View.VISIBLE);
         all.setVisibility(rules.isEmpty() ? View.GONE : View.VISIBLE);
         all.title.setText(anyOn(rules) ? "Turn all off" : "Turn all on");
         ((Group) all.getParent()).shape();
@@ -184,8 +184,8 @@ public class RulesActivity extends Page {
         } catch (IOException e) {
             throw new IllegalStateException("the prompt is missing", e);
         }
-        String rules = Rule.format(Inputs.rules(this));
-        return b.toString().replace("{language}", new Locale(Inputs.home(this)).getDisplayLanguage(Locale.ENGLISH))
+        String rules = Rule.format(Settings.rules(this));
+        return b.toString().replace("{language}", new Locale(Settings.homeLanguage(this)).getDisplayLanguage(Locale.ENGLISH))
                 .replace("{rules}", rules.isEmpty() ? "None yet." : rules);
     }
 
@@ -195,7 +195,7 @@ public class RulesActivity extends Page {
     private Rule edited;
 
     private void rule() {
-        final List<Rule> rules = Inputs.rules(this);
+        final List<Rule> rules = Settings.rules(this);
         final int index = getIntent().getIntExtra(INDEX, -1);
         final boolean old = index >= 0 && index < rules.size();
         edited = old ? rules.get(index) : new Rule();

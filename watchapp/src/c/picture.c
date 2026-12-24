@@ -1,10 +1,10 @@
 // Cards in letters that the watch's fonts don't have (Japanese, Russian, Arabic...). The phone draws
 // those as a black and white picture, made for the room there is, and sends it in parts.
-// See WatchText.java in the helper for the format.
+// See WatchCardText.java on the phone for the format.
 #include "app.h"
 
 #define HEADER 8
-#define GAP 7  // between question and answer, with a line in it; the same in WatchText.java
+#define GAP 7  // between question and answer, with a line in it; the same in WatchCardText.java
 
 static GBitmap *s_side[2];  // question, answer
 static int s_id = -1;

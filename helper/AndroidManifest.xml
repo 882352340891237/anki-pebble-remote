@@ -6,7 +6,7 @@
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
-    <!-- Pocket mode: AnkiDroid's own permission for its card API, and staying awake with the screen off. -->
+    <!-- For reviews by ear: AnkiDroid's own permission for its card API, and staying awake with the screen off. -->
     <uses-permission android:name="com.ichi2.anki.permission.READ_WRITE_DATABASE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
@@ -58,8 +58,6 @@
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/tap_service" />
         </service>
 
-        <!-- The card display in Android Auto. Off until its setting switches it on. -->
-        <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
         <!-- Quick settings tile: reading aloud on or off. -->
         <service
             android:name=".AloudTile"
@@ -72,6 +70,8 @@
             </intent-filter>
         </service>
 
+        <!-- The card display in Android Auto. Off until its setting switches it on. -->
+        <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
         <service android:name=".CarDisplay" android:exported="true" android:enabled="false">
             <intent-filter>
                 <action android:name="android.media.browse.MediaBrowserService" />
