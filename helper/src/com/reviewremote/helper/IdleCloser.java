@@ -15,7 +15,7 @@ final class IdleCloser {
 
     private static final long CHECK_MS = 5 * 1000;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    private static Context app;
+    private static volatile Context app;
     /** When the remote opened, or was last seen busy. */
     private static volatile long busyAt;
 
@@ -31,6 +31,14 @@ final class IdleCloser {
                 return;
             }
             EventLog.add(app, "Nothing happened for " + limit + " s: closing the remote on the watch");
+            new Thread(CLOSE).start();
+        }
+    };
+
+    /** Not on the main thread: AnkiDroid can be slow to take a grade, and Android ends apps that keep that thread waiting. */
+    private static final Runnable CLOSE = new Runnable() {
+        @Override
+        public void run() {
             ReviewSession.sendHeldGradeNow();
             WatchLink.closeRemote(app);
         }
