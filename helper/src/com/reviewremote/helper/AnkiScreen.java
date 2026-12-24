@@ -113,13 +113,17 @@ final class AnkiScreen {
         holdPresses(500);
     }
 
-    /** Waits until the last press is done. False if the picked deck still isn't up, so that a press could only hit the last one. */
+    /** Waits until the last press is done. False if a press now could only hit the last card. */
     private boolean settle() {
-        while (SystemClock.elapsedRealtime() < settledAt.get() && (nextSide == Side.NONE || side() != nextSide)) pause(40);
+        Side expected = nextSide;
+        boolean isWaiting = SystemClock.elapsedRealtime() < settledAt.get();
+        while (SystemClock.elapsedRealtime() < settledAt.get() && (expected == Side.NONE || side() != expected)) pause(40);
         settledAt.set(0);
         long since = deckOpeningSince;
+        if (since != 0 && SystemClock.elapsedRealtime() - since < OPEN_DECK_MS) return false;
         deckOpeningSince = 0;
-        return since == 0 || SystemClock.elapsedRealtime() - since > OPEN_DECK_MS;
+        // AnkiDroid is slow: the side that the last press should have ended is still up.
+        return !isWaiting || expected == Side.NONE || side() != (expected == Side.ANSWER ? Side.QUESTION : Side.ANSWER);
     }
 
     private static void pause(long milliseconds) {

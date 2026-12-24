@@ -46,19 +46,27 @@ public class ReviewOnScreenTest extends ReviewTest {
         p.watch.open();
         p.settings().putBoolean("muted", true).commit();
         p.slowStep("six at once", () -> {
-            for (int input : new int[] {GOOD, AGAIN, GOOD, HARD, GOOD, EASY}) p.watch.input(input);
+            p.watch.fast(GOOD, AGAIN, GOOD, HARD, GOOD, EASY);
         });
-        p.step("another deck, and a press before it is up", () -> {
-            p.watch.input(DECKS);
+        p.step("the deck list", () -> p.watch.input(DECKS));
+        p.step("another deck, and presses before it is up", () -> {
             p.watch.startDeck(1, "Animals");
-            p.watch.input(GOOD);
-            p.watch.input(AGAIN);
+            p.pass(100);
+            p.watch.fast(GOOD, AGAIN);
         });
-        p.anki.deckMs = 9000;
+        p.step("the deck list again", () -> p.watch.input(DECKS));
+        p.anki.deckMs = 4000;
         p.step("a deck that takes too long", () -> {
             p.watch.startDeck(0, "Teapots");
+            p.pass(2300);
             p.watch.input(GOOD);
+            p.pass(300);
+            p.watch.input(GOOD);
+            p.pass(300);
+            p.watch.input(AGAIN);
         });
+        p.anki.sideMs = 3000;
+        p.slowStep("AnkiDroid is slow to show the next card", () -> p.watch.fast(GOOD, HARD, GOOD, EASY));
         p.compareWith("review/fast_presses.txt");
     }
 

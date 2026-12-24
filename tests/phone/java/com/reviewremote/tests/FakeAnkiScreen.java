@@ -25,7 +25,6 @@ import java.util.List;
  */
 public class FakeAnkiScreen extends TapService {
     static final String HOME = "DeckPicker", REVIEW = "Reviewer", OTHER_APP = "";
-    private static final int STEP_MS = 250;
 
     static Transcript transcript;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -33,7 +32,8 @@ public class FakeAnkiScreen extends TapService {
     private volatile boolean answer;
     private volatile String menu;
     private volatile boolean busy;
-    volatile int deckMs = 700;
+    /** How long AnkiDroid takes to do what a button says, and to open a deck. */
+    volatile int sideMs = 250, deckMs = 700;
     volatile boolean covered;
 
     static FakeAnkiScreen connect(Context app) {
@@ -92,7 +92,7 @@ public class FakeAnkiScreen extends TapService {
             }
             if (FakeAnkiDroid.top() == null) go(HOME);
             else event(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED, "android.widget.FrameLayout", null);
-        }, STEP_MS);
+        }, sideMs);
         return true;
     }
 

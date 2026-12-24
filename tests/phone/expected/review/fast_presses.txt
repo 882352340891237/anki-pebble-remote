@@ -11,22 +11,39 @@
   answer: ACK
   watch: START_APP
   watch: STATUS=0 VIBES=14 VIBE_LEVEL=1 DISPLAY=560 SCROLL=1 REVIEW_OPEN=1 labels=Good, Again, Undo, Easy, Hard, Voice, -, Hard, Easy, Good, Again, -, Undo
-  watch counts: COUNTS=2,1,0
+  watch counts: COUNTS=1,1,0
 
-> another deck, and a press before it is up
-  AnkiDroid: card 1 Again (watch)
+> the deck list
+  answer: ACK
+  watch: DECKS=*0~Teapots~2|1~Animals~4|0~Japanese~1|
+
+> another deck, and presses before it is up
   AnkiDroid: opens Spanish::Animals (screen)
   answer: ACK
   answer: ACK
   answer: ACK
-  answer: ACK
   phone: opens .IntentHandler for deck 200
-  watch: DECKS=*0~Teapots~2|1~Animals~4|0~Japanese~1|
   watch: STATUS=0 REVIEW_OPEN=1 COUNTS=
   watch counts: COUNTS=4,0,0
 
+> the deck list again
+  answer: ACK
+  watch: DECKS=0~Teapots~2|*1~Animals~4|0~Japanese~1|
+
 > a deck that takes too long
+  AnkiDroid: opens Teapots (screen)
   answer: ACK
-  answer: ACK
+  answer: NACK
+  answer: NACK
+  answer: NACK
   phone: opens .IntentHandler for deck 100
   watch: STATUS=0 REVIEW_OPEN=1 COUNTS=
+  watch: STATUS=5
+  watch: STATUS=5
+  watch: STATUS=5
+
+> AnkiDroid is slow to show the next card
+  answer: ACK
+  answer: NACK
+  watch: STATUS=5
+  watch counts: COUNTS=1,1,0

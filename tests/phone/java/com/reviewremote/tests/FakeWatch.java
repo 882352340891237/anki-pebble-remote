@@ -26,7 +26,9 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Queue;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 import io.rebble.pebblekit2.common.SendDataCallback;
 import io.rebble.pebblekit2.common.UniversalRequestResponse;
@@ -40,6 +42,7 @@ final class FakeWatch {
     private final Transcript transcript;
     private final Map<Integer, String> keyNames = new TreeMap<>();
     private final UniversalRequestResponse listener;
+    private final Queue<Runnable> waiting = new ConcurrentLinkedQueue<>();
 
     FakeWatch(Application app, Transcript transcript) {
         this.transcript = transcript;
@@ -103,6 +106,17 @@ final class FakeWatch {
         send("ACTION_RECEIVE_DATA_FROM_WATCH", dict);
     }
 
+    /** Presses made at once. Like the watch app, sends one when the one before it was done, and drops the rest if one fails. */
+    void fast(int... numbers) {
+        for (int number : numbers) waiting.add(() -> input(number));
+        sendNext();
+    }
+
+    private void sendNext() {
+        Runnable next = waiting.poll();
+        if (next != null) next.run();
+    }
+
     void input(int number) {
         Bundle dict = new Bundle();
         put(dict, 0, number);
@@ -138,7 +152,10 @@ final class FakeWatch {
                 @Override
                 public void onResult(Bundle result) {
                     Bundle outcome = result.getBundle("TRANSMISSION_RESULTS");
-                    transcript.add("answer", outcome == null ? "none" : outcome.getString("TYPE"));
+                    String answer = outcome == null ? "none" : outcome.getString("TYPE");
+                    transcript.add("answer", answer);
+                    if (answer.equals("ACK")) sendNext();
+                    if (answer.equals("NACK")) waiting.clear();
                 }
             });
         } catch (RemoteException e) {
