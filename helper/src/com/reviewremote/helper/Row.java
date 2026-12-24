@@ -199,6 +199,10 @@ final class Row extends LinearLayout {
         back.color(getContext().getColor(now ? R.color.soft : R.color.row));
         title.setTextColor(getContext().getColor(now ? R.color.on_soft : R.color.text));
         sub.setTextColor(getContext().getColor(now ? R.color.on_soft : R.color.quiet));
+        // The colour is in a drawable inside the ripple: with hardware drawing the row kept its old
+        // look until the page was opened again, so redraw the background and the row outright.
+        if (getBackground() != null) getBackground().invalidateSelf();
+        invalidate();
         return this;
     }
 
