@@ -284,14 +284,14 @@ public final class Inputs {
     }
 
     /** Silence before the first words, in ms, while a car or Bluetooth speaker wakes up. */
-    public static final int[] LEADS = {0, 500, 1000, 2000};
+    public static final int[] LEADS = {0, 250, 500, 1000, 2000};
 
     public static int lead(Context c) {
         int ms = prefs(c).getInt("lead_ms", -1);
         for (int i = 0; i < LEADS.length; i++) if (LEADS[i] == ms) return i;
         // Helper 0.12.0 kept the number of the choice: none, 1 or 2 seconds.
-        int old = prefs(c).getInt("lead", 1);
-        return old == 0 ? 0 : old + 1;
+        int old = prefs(c).getInt("lead", -1);
+        return old < 0 ? 2 : old == 0 ? 0 : old + 2;
     }
 
     public static void setLead(Context c, int which) {

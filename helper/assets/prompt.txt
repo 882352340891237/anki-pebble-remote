@@ -36,6 +36,7 @@ Skip: SIGN
 - Add "language decks" for a sign that only means something on vocabulary cards, as in "Question, language decks: ...". Use it for signs made only of punctuation.
 - Brackets must be on the card exactly as in the sign. A sign with words, such as (rare), also matches (rare!!).
 - The words are read by a voice for {language}, so write them in {language}. Keep them to a few words.
+- Write no rule for a sign that only separates things, such as | or ; or a line between two forms. It is read as a pause already. Only write one if I ask for it.
 - Write rules only for signs I made up, not for ordinary words or notes that read fine as they are. Fewer rules are better.
 - There is no other syntax: no regular expressions, no comments.
 

@@ -47,7 +47,7 @@ final class Backup {
         {"Open on the watch", "0=review starts", "1=AnkiDroid opens", "2=never", "3=review screen shows"},
         {"Close after the review", "2=2 s", "30=30 s", "60=60 s", "300=300 s", "-1=never"},
         {"Close when nothing happens", "30=30 s", "60=60 s", "120=120 s", "300=300 s", "-1=never"},
-        {"Quiet moment before speech", "0=none", "1=0.5 s", "2=1 s", "3=2 s"},
+        {"Quiet moment before speech", "0=none", "1=0.25 s", "2=0.5 s", "3=1 s", "4=2 s"},
         {"Android Auto card", "0=off", "1=big text with labels", "2=song title", "3=both", "4=big text"},
     };
     private static final String[] SWITCHES = {"Unlocking keeps the review on the watch", "Undo reads the card again first",

@@ -155,7 +155,7 @@ public class ReadingActivity extends Page {
         });
         sound.shape();
 
-        buttons("Quiet moment before the first words", new String[] {"None", "\u00bd s", "1 s", "2 s"}, Inputs.lead(this), new Picked() {
+        buttons("Quiet moment before the first words", new String[] {"None", "\u00bc s", "\u00bd s", "1 s", "2 s"}, Inputs.lead(this), new Picked() {
             @Override
             public void picked(int index) {
                 Inputs.setLead(ReadingActivity.this, index);

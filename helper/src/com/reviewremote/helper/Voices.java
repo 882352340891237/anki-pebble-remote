@@ -127,15 +127,14 @@ final class Voices {
 
     /**
      * What to call each voice of a language, by its own name. Engines mostly have codes for names,
-     * such as "es-es-x-eea-local", so those are numbered within their country. The one for use
-     * offline and the one that needs the internet are the same voice to the ear, and share a number.
+     * such as "es-es-x-eea-local", so those are numbered within their country.
      */
     static Map<String, String> titles(List<Voice> all) {
         return titles(names(all), countries(all));
     }
 
     static Map<String, String> titles(List<String> names, List<String> countries) {
-        Map<String, String> out = new HashMap<>(), numbers = new HashMap<>();
+        Map<String, String> out = new HashMap<>();
         Map<String, Integer> last = new HashMap<>();
         for (int i = 0; i < names.size(); i++) {
             String name = names.get(i), country = countries.get(i);
@@ -144,13 +143,9 @@ final class Voices {
             } else if (name.matches("(?i).*-language")) {
                 out.put(name, "Usual voice");
             } else {
-                String key = country + "/" + name.replaceAll("(?i)[-_#](local|network|embedded)$", "");
-                if (!numbers.containsKey(key)) {
-                    int n = last.containsKey(country) ? last.get(country) + 1 : 1;
-                    last.put(country, n);
-                    numbers.put(key, "Voice " + n);
-                }
-                out.put(name, numbers.get(key));
+                int n = last.containsKey(country) ? last.get(country) + 1 : 1;
+                last.put(country, n);
+                out.put(name, "Voice " + n);
             }
         }
         return out;
