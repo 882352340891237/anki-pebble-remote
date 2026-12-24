@@ -12,7 +12,6 @@
   voice: en-US: Where does a teapot sleep?
   watch: STATUS=0 REVIEW_OPEN=1 COUNTS=
   watch counts: COUNTS=4,0,0
-  watch review: REVIEW_OPEN=1
 
 > Good shows the answer
   answer: ACK

@@ -1,10 +1,10 @@
-package com.reviewremote.helper;
+package com.reviewremote.helper.wording;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-/** Checks DeckTree.java. Run by tools/test_wording.sh. */
+/** Checks DeckTree.java. Run with: make test-wording */
 class DeckTreeTest {
     private static int bad;
 

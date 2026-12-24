@@ -14,6 +14,11 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.reviewremote.helper.wording.CardSample;
+import com.reviewremote.helper.wording.DeckTree;
+import com.reviewremote.helper.wording.Languages;
+import com.reviewremote.helper.wording.Wording;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.text.DateFormat;
@@ -915,7 +920,7 @@ public class ReadingActivity extends Page {
     }
 
     private void pickHome() {
-        final List<String> codes = new ArrayList<>(Wording.HOMES);
+        final List<String> codes = new ArrayList<>(Languages.HOMES);
         Collections.sort(codes, new Comparator<String>() {
             @Override
             public int compare(String a, String b) {

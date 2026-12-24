@@ -3,6 +3,8 @@ package com.reviewremote.helper;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 
+import com.reviewremote.helper.wording.DeckTree;
+
 import java.util.Set;
 
 /** The helper's first screen: whether everything works, and the way to each group of settings. */

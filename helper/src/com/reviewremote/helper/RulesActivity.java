@@ -7,6 +7,8 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.EditText;
 
+import com.reviewremote.helper.wording.Rule;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -66,14 +68,14 @@ public class RulesActivity extends Page {
             public void run() {
                 List<Rule> now = Inputs.rules(RulesActivity.this);
                 boolean on = !anyOn(now);
-                for (Rule r : now) r.on = on;
+                for (Rule r : now) r.isOn = on;
                 save(now);
             }
         });
         row("Put the starting rules back", "Rules for other signs stay").tap(new Runnable() {
             @Override
             public void run() {
-                save(Rule.join(Inputs.rules(RulesActivity.this), Rule.start(Inputs.home(RulesActivity.this).equals("en"))));
+                save(Rule.merged(Inputs.rules(RulesActivity.this), Rule.defaults(Inputs.home(RulesActivity.this).equals("en"))));
             }
         });
         row("Copy my rules", "As text, to keep, share or change").tap(new Runnable() {
@@ -111,7 +113,7 @@ public class RulesActivity extends Page {
     }
 
     private static boolean anyOn(List<Rule> rules) {
-        for (Rule r : rules) if (r.on) return true;
+        for (Rule r : rules) if (r.isOn) return true;
         return false;
     }
 
@@ -133,10 +135,10 @@ public class RulesActivity extends Page {
                     startActivity(new Intent(RulesActivity.this, RulesActivity.class).putExtra(PAGE, RULE).putExtra(INDEX, index));
                 }
             });
-            row.ownSwitch(r.on, "Use the rule for " + r.sign, new Ticked() {
+            row.ownSwitch(r.isOn, "Use the rule for " + r.sign, new Ticked() {
                 @Override
                 public void ticked(boolean on) {
-                    rules.get(index).on = on;
+                    rules.get(index).isOn = on;
                     Backup.apply(RulesActivity.this, rules, new ArrayList<Backup.Change>());
                     showWhole(rules);
                 }
@@ -156,10 +158,14 @@ public class RulesActivity extends Page {
 
     /** "Says "dissimilar word" with the question, in language decks" */
     private static String describe(Rule r) {
-        String words = "\"" + r.words.replace("*", "word") + "\"";
-        String what = r.how == Rule.STRESS ? r.sign.equals(Rule.ONE_MEANING) ? "Stressed, if other meanings aren't in brackets" : "Stressed"
-                : r.how == Rule.SKIP ? "Left out" : r.how == Rule.BOTH ? words + " on both sides" : words + (r.how == Rule.HINT ? " as a hint with the question" : " with the question");
-        return what + (r.languages ? ", in language decks" : "");
+        String decks = r.languageDecksOnly ? ", in language decks" : "", words = "\"" + r.words.replace("*", "word") + "\"";
+        switch (r.action) {
+            case STRESS: return (r.sign.equals(Rule.MEANING_IN_BRACKETS) ? "Stressed, if other meanings aren't in brackets" : "Stressed") + decks;
+            case SKIP: return "Left out" + decks;
+            case BOTH_SIDES: return words + " on both sides" + decks;
+            case HINT: return words + " as a hint with the question" + decks;
+            default: return words + " with the question" + decks;
+        }
     }
 
     /** The text for a chatbot (assets/prompt.txt), with the user's language and rules in it. */
@@ -178,7 +184,7 @@ public class RulesActivity extends Page {
         } catch (IOException e) {
             throw new IllegalStateException("the prompt is missing", e);
         }
-        String rules = Rule.write(Inputs.rules(this));
+        String rules = Rule.format(Inputs.rules(this));
         return b.toString().replace("{language}", new Locale(Inputs.home(this)).getDisplayLanguage(Locale.ENGLISH))
                 .replace("{rules}", rules.isEmpty() ? "None yet." : rules);
     }
@@ -196,13 +202,14 @@ public class RulesActivity extends Page {
 
         sign = field("On the card", edited.sign, "(rare)");
         note("Use * for any text: (*) is anything in brackets.");
+        // In the order of Rule.Action.
         choices("What to do", new String[] {"Say something with the question\nIn the answer the sign is left out, but not the text that * stands for.",
                 "Give a hint with the question\nIn the answer all of it is left out.",
                 "Say something on both sides\nFor short forms", "Stress it\nThe text that * stands for", "Leave it out\nThe sign and its text"},
-                edited.how, new Picked() {
+                edited.action.ordinal(), new Picked() {
             @Override
-            public void picked(int how) {
-                edited.how = how;
+            public void picked(int action) {
+                edited.action = Rule.Action.values()[action];
                 words.setEnabled(edited.hasWords());
                 words.setAlpha(edited.hasWords() ? 1 : 0.4f);
             }
@@ -212,10 +219,10 @@ public class RulesActivity extends Page {
         words.setAlpha(edited.hasWords() ? 1 : 0.4f);
         note("A * here puts that text among the words.");
         group(null);
-        toggle("Only in language decks", "Decks with a language in their name", edited.languages, new Ticked() {
+        toggle("Only in language decks", "Decks with a language in their name", edited.languageDecksOnly, new Ticked() {
             @Override
             public void ticked(boolean on) {
-                edited.languages = on;
+                edited.languageDecksOnly = on;
             }
         });
         button("Save", true, new Runnable() {

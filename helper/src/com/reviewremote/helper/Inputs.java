@@ -3,6 +3,8 @@ package com.reviewremote.helper;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import com.reviewremote.helper.wording.Rule;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -85,7 +87,7 @@ public final class Inputs {
     }
 
     public static void resetAll(Context c) {
-        String mine = Rule.write(rules(c));  // made by hand, so they stay
+        String mine = Rule.format(rules(c));  // made by hand, so they stay
         prefs(c).edit().clear().putString("rules", mine).apply();
     }
 
@@ -298,7 +300,7 @@ public final class Inputs {
         prefs(c).edit().putInt("lead_ms", LEADS[which]).apply();
     }
 
-    /** Whether "the" and "to" are added to English meanings that leave them out (see Wording.sayThe). */
+    /** Whether "the" and "to" are added to English meanings that leave them out (see wording/Articles.java). */
     public static boolean sayThe(Context c) {
         return prefs(c).getBoolean("say_the", true);
     }
@@ -343,15 +345,15 @@ public final class Inputs {
     /** The signs on the user's cards and what to do with them ("My rules"). */
     public static List<Rule> rules(Context c) {
         SharedPreferences p = prefs(c);
-        if (p.contains("rules")) return Rule.read(p.getString("rules", ""), null);
+        if (p.contains("rules")) return Rule.parseAll(p.getString("rules", ""), null);
         // Up to 0.28 there were My shorthand and two settings about brackets. The third choice for
         // these, leaving a meaning out, has no rule: it is read like the others.
-        return Rule.carriedOver(home(c).equals("en"), p.getString("shorthand", ""),
+        return Rule.fromOldSettings(home(c).equals("en"), p.getString("shorthand", ""),
                 p.getBoolean("empty_brackets", true), p.getInt("brackets", 0) == 0);
     }
 
     public static void setRules(Context c, List<Rule> rules) {
-        prefs(c).edit().putString("rules", Rule.write(rules)).apply();
+        prefs(c).edit().putString("rules", Rule.format(rules)).apply();
     }
 
     /** What the last change to the rules or the last paste replaced (see Backup), or "". */

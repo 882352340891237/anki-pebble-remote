@@ -60,9 +60,10 @@ public class FakeSpeech {
     }
 
     @Implementation
-    protected int playSilentUtterance(long ms, int mode, String id) {
-        // Longer ones are for a speaker to wake up, and depend on how long ago it last spoke, to the millisecond.
-        return add(mode, id, ms == 1 ? "(cuts off AnkiDroid's voice)" : ms % 50 == 0 && ms <= 350 ? "(" + ms + " ms pause)" : null, ms);
+    protected synchronized int playSilentUtterance(long ms, int mode, String id) {
+        // One before anything is said is for a speaker to wake up. It depends on how long ago it last spoke, to the millisecond.
+        boolean isFirst = queue.isEmpty() && !speaking;
+        return add(mode, id, ms == 1 ? "(cuts off AnkiDroid's voice)" : isFirst ? null : "(" + ms + " ms pause)", ms);
     }
 
     private synchronized int add(int mode, String id, String what, long ms) {

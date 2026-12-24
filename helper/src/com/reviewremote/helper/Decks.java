@@ -4,6 +4,9 @@ import android.content.Context;
 import android.database.Cursor;
 import android.net.Uri;
 
+import com.reviewremote.helper.wording.CardText;
+import com.reviewremote.helper.wording.DeckTree;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -100,7 +103,7 @@ final class Decks {
                 while (q.moveToNext()) {
                     if (!seen.add(q.getString(0))) continue;
                     List<String> note = new ArrayList<>();
-                    for (String field : q.getString(1).split("\u001f")) note.add(Wording.plainField(field));
+                    for (String field : q.getString(1).split("\u001f")) note.add(CardText.plainField(field));
                     out.add(note);
                 }
             } finally {

@@ -12,6 +12,9 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.reviewremote.helper.wording.PastedText;
+import com.reviewremote.helper.wording.Rule;
+
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -98,7 +101,7 @@ final class Copying {
             @Override
             public void run() {
                 List<Rule> to = wanted(now, t, replace[0]);
-                if (!rules || Rule.write(to).equals(Rule.write(now))) to = null;
+                if (!rules || Rule.format(to).equals(Rule.format(now))) to = null;
                 if (to != null || !changes.isEmpty()) Backup.apply(p, to, changes);
                 p.pushToWatch();
                 p.toast("Saved. You can undo it under My rules.");
@@ -108,7 +111,7 @@ final class Copying {
     }
 
     private static List<Rule> wanted(List<Rule> now, PastedText t, boolean replace) {
-        return t.rules == null || t.rules.isEmpty() ? now : replace ? Rule.join(new java.util.ArrayList<Rule>(), t.rules) : Rule.join(now, t.rules);
+        return t.rules == null || t.rules.isEmpty() ? now : replace ? Rule.merged(new java.util.ArrayList<Rule>(), t.rules) : Rule.merged(now, t.rules);
     }
 
     private static String describe(List<Rule> from, List<Rule> to, List<Backup.Change> changes, List<String> wrong) {

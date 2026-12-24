@@ -180,6 +180,7 @@ final class FakeWatch {
             transcript.state("watch counts", message);
         } else {
             transcript.add(message.startsWith("CARD") ? "watch card" : "watch", message);
+            if (message.contains("REVIEW_OPEN=")) transcript.known("watch review", message.replaceAll(".*(REVIEW_OPEN=\\d).*", "$1"));
         }
     }
 

@@ -37,6 +37,12 @@ final class Transcript {
         lastChange = System.nanoTime();
     }
 
+    /** The same, when another line of this step says it already. */
+    synchronized void known(String channel, String now) {
+        latest.put(channel, now);
+        written.put(channel, now);
+    }
+
     /** Milliseconds of real time since anything happened. */
     synchronized long quietFor() {
         return (System.nanoTime() - lastChange) / 1_000_000;

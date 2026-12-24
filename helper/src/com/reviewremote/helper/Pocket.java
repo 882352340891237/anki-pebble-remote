@@ -23,6 +23,8 @@ import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 
+import com.reviewremote.helper.wording.DeckTree;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;

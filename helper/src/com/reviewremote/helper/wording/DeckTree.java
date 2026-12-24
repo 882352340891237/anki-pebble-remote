@@ -1,4 +1,4 @@
-package com.reviewremote.helper;
+package com.reviewremote.helper.wording;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -10,21 +10,21 @@ import java.util.Set;
  * Which decks are ticked, following AnkiDroid's deck tree ("Languages::French::Verbs").
  *
  * A ticked deck covers everything below it, also decks added later. Decks below it can be unticked
- * by themselves. No Android classes in here, so it can be tested on a computer (see tools/).
+ * by themselves.
  */
-final class DeckTree {
+public final class DeckTree {
     /** Decks ticked, and decks unticked below a ticked one. */
-    final Set<String> on, off;
+    public final Set<String> on, off;
     private final List<String> all;
 
-    DeckTree(List<String> all, Set<String> on, Set<String> off) {
+    public DeckTree(List<String> all, Set<String> on, Set<String> off) {
         this.all = all;
         this.on = new HashSet<>(on);
         this.off = new HashSet<>(off);
     }
 
     /** The nearest deck going up that was ticked or unticked decides. */
-    static boolean isOn(String deck, Set<String> on, Set<String> off) {
+    public static boolean isOn(String deck, Set<String> on, Set<String> off) {
         for (String d = deck; d != null; d = parent(d)) {
             if (off.contains(d)) return false;
             if (on.contains(d)) return true;
@@ -32,12 +32,12 @@ final class DeckTree {
         return false;
     }
 
-    boolean isOn(String deck) {
+    public boolean isOn(String deck) {
         return isOn(deck, on, off);
     }
 
     /** Ticks or unticks a deck and everything below it. */
-    void set(String deck, boolean want) {
+    public void set(String deck, boolean want) {
         clear(on, deck);
         clear(off, deck);
         if (isOn(deck) != want) (want ? on : off).add(deck);
@@ -56,14 +56,14 @@ final class DeckTree {
     }
 
     /** How many decks are below this one, all of them or only the ticked ones. */
-    int count(String deck, boolean ticked) {
+    public int count(String deck, boolean ticked) {
         int n = 0;
         for (String d : all) if (d.startsWith(deck + "::") && (!ticked || isOn(d))) n++;
         return n;
     }
 
     /** The decks one level below this one (the top level for null), in AnkiDroid's order. */
-    List<String> below(String deck) {
+    public List<String> below(String deck) {
         List<String> out = new ArrayList<>();
         for (String d : all) if (deck == null ? parent(d) == null : deck.equals(parent(d))) out.add(d);
         return out;
@@ -74,7 +74,7 @@ final class DeckTree {
         return i < 0 ? null : deck.substring(0, i);
     }
 
-    static String shortName(String deck) {
+    public static String shortName(String deck) {
         int i = deck.lastIndexOf("::");
         return i < 0 ? deck : deck.substring(i + 2);
     }

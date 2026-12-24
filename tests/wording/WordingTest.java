@@ -1,15 +1,22 @@
-package com.reviewremote.helper;
+package com.reviewremote.helper.wording;
 
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.util.Collections;
+import java.util.List;
 
 /** Checks Wording.java with made-up cards. Run it with: make test-wording */
 public class WordingTest {
-    private static Wording w;
+    private static String words, letters;
+    private static Wording wording;
     private static int bad;
 
+    private static void use(String home, List<Rule> rules) throws IOException {
+        wording = new Wording(new FileInputStream(words), new FileInputStream(letters), home, rules, true);
+    }
+
     private static void check(String deck, String q, String a, String wantQ, String wantA) {
-        Wording.Spoken s = w.word(q, a, deck, Wording.ANY, Wording.ANY, Collections.<String>emptySet());
+        Wording.Spoken s = wording.word(q, a, deck, TextLanguage.UNCLEAR, TextLanguage.UNCLEAR, Collections.<String>emptySet());
         boolean ok = String.valueOf(s.question).equals(wantQ) && String.valueOf(s.answer).equals(wantA);
         if (ok) return;
         bad++;
@@ -24,8 +31,8 @@ public class WordingTest {
     }
 
     /** Decks for people whose own language isn't English. */
-    private static void otherHomes(String letters) throws Exception {
-        w.setHome("de", new FileInputStream(letters));
+    private static void otherHomes() throws Exception {
+        use("de", Rule.defaults(true));
         for (String deck : new String[] {"English::A1", "Englisch::A1"}) {
             check(deck, "das Fenster", "window", "de:das Fenster", "en:window");
             check(deck, "to run", "laufen, rennen", "en:to run", "de:laufen, rennen");
@@ -42,17 +49,17 @@ public class WordingTest {
         check("Erdkunde", "Was ist die Hauptstadt von Frankreich?", "Paris",
                 "de:Was ist die Hauptstadt von Frankreich?", "de:Paris");
         check("Erdkunde", "5 + 3", "8", "de:5 + 3", "de:8");
-        w.setHome("ru", new FileInputStream(letters));
+        use("ru", Rule.defaults(true));
         check("Английский", "to give up (фразовый глагол)", "сдаваться",
                 "en:to give up|p:150|ru:фразовый глагол", "ru:сдаваться");
-        w.setHome("ja", new FileInputStream(letters));
+        use("ja", Rule.defaults(true));
         check("英語", "window", "窓", "en:window", "ja:窓");
         check("韓国語", "창문", "窓", "ko:창문", "ja:窓");
         check("Chinese", "窗户", "まど", "zh:窗户", "ja:まど");
-        w.setHome("fr", new FileInputStream(letters));
+        use("fr", Rule.defaults(true));
         check("Italien", "il ragazzo mangia la mela", "le garçon mange la pomme",
                 "it:il ragazzo mangia la mela", "fr:le garçon mange la pomme");
-        w.setHome("en", new FileInputStream(letters));
+        use("en", Rule.defaults(true));
         // Words that English has too
         check("French", "Il y a un chat sur la table.", "There is a cat on the table.",
                 "fr:Il y a un chat sur la table.", "en:There is a cat on the table.");
@@ -63,9 +70,10 @@ public class WordingTest {
     }
 
     public static void main(String[] args) throws Exception {
-        w = new Wording(new FileInputStream(args[0]));
-        otherHomes(args[1]);  // first, so that the rest also checks that nothing of it stays behind
-        w.rules(Rule.start(true));
+        words = args[0];
+        letters = args[1];
+        otherHomes();
+        use("en", Rule.defaults(true));
         String es = "Spanish::Test", en = "Science";
         check(es, "la ventana", "window", "es:la ventana", "en:window");
         check(es, "mesa (nf)", "table", "es:la mesa", "en:table");
@@ -166,19 +174,19 @@ public class WordingTest {
         check(es, "<b>usual, regular</b>", "regular", "en:usual, regular", "es:regular");
         check(es, "(noun) window, pane", "ventana", "en:noun|p:150|en:window, pane", "es:ventana");
         check(es, "to run (fast), sprint", "correr", "en:to run|p:150|en:fast|p:150|en:, sprint".replace("en:, ", "en:"), "es:correr");
-        w.rules(Rule.read("Skip: (*)", null));
+        use("en", Rule.parseAll("Skip: (*)", null));
         check(es, "(regular), usual", "regular", "en:usual", "es:regular");
-        w.rules(Rule.read("Off, stress: (*)", null));
+        use("en", Rule.parseAll("Off, stress: (*)", null));
         check(es, "(regular), usual", "regular", "en:regular|p:150|en:usual", "es:regular");
-        w.rules(Rule.start(true));
+        use("en", Rule.defaults(true));
         // Empty brackets: nothing alike, or a gap in a sentence
         check(es, "great, famous (adj) ( )", "ilustre", "en:great, famous|p:150|en:adjective|p:150|en:dissimilar word", "es:ilustre");
         check(es, "() great", "ilustre ()", "en:dissimilar word|p:150|en:great", "es:ilustre");
         check(es, "Ella () al mercado.", "goes", "es:Ella|p:150|en:blank|p:150|es:al mercado.", "en:goes");
         check(en, "What does print() do?", "It prints", "en:What does print|p:150|en:do?", "en:It prints");
-        w.rules(Rule.read("", null));
+        use("en", Rule.parseAll("", null));
         check(es, "great ()", "ilustre", "en:great", "es:ilustre");
-        w.rules(Rule.start(true));
+        use("en", Rule.defaults(true));
         // The starting rules for brackets the wrong way round
         check(es, ")famous(, great ()", "ilustre", "en:famous|p:150|en:not quite similar|p:150|en:great|p:150|en:dissimilar word", "es:ilustre");
         check(es, "(famous(, great", "ilustre", "en:famous|p:150|en:different ending|p:150|en:great", "es:ilustre");
@@ -192,20 +200,20 @@ public class WordingTest {
         check(es, "diván", "sofa (not bench)", "es:diván", "en:sofa");
         check(es, "couch, (sofa) (careful)", "sofá", "en:couch|p:150|en+:sofa|p:150|en:be careful!", "es:sofá");
         // The user's own rules
-        w.rules(Rule.carriedOver(true, "() = nothing similar\n)*( = *, not quite alike\nWOTD = word of the day", true, true));
+        use("en", Rule.fromOldSettings(true, "() = nothing similar\n)*( = *, not quite alike\nWOTD = word of the day", true, true));
         check(es, ")famous(, great () (adj)", "ilustre (adj)",
                 "en:famous|p:150|en:not quite alike|p:150|en:great|p:150|en:nothing similar|p:150|en:adjective", "es:ilustre");
         check(es, "(noun) table (long) desk (x)", "mesa (nf)", "en:noun|p:150|en:the table|p:150|en:long|p:150|en:desk|p:150|en:x", "es:la mesa");
         check(es, "ilustre", ")famous(, great ()", "es:ilustre", "en:famous, great");
         check(en, "WOTD", "(remark(", "en:word of the day", "en:remark");
-        w.rules(Rule.read("Both sides: WOTD = word of the day\nQuestion: <*> = *, slang\nStress: ~*~\nSkip: {{*}}\nQuestion: irr = irregular\nHint: ^*^ = a kind of *\nHint: <- * = *", null));
+        use("en", Rule.parseAll("Both sides: WOTD = word of the day\nQuestion: <*> = *, slang\nStress: ~*~\nSkip: {{*}}\nQuestion: irr = irregular\nHint: ^*^ = a kind of *\nHint: <- * = *", null));
         check(en, "WOTD", "WOTD", "en:word of the day", "en:word of the day");
         check(en, "a ~loud~ noise", "x {{note to self}}", "en:a|p:150|en+:loud|p:150|en:noise", "en:x");
         check(es, "cheese ^food^", "queso", "en:cheese|p:150|en:a kind of|p:150|en:food", "es:queso");
         check(es, "sofa &lt;- the long one, couch", "sofá", "en:sofa|p:150|en:the long one|p:150|en:couch", "es:sofá");
         check(es, "queso", "cheese ^food^", "es:queso", "en:cheese");
         check(es, "to go irr", "irr irritar", "en:to go|p:150|en:irregular", "es:irritar");
-        w.rules(Rule.start(true));
+        use("en", Rule.defaults(true));
         // Vocabulary cards as shared decks have them
         check("French", "maison", "house<br>La maison est grande.", "fr:maison", "en:house|p:350|fr:La maison est grande.");
         check("Italian", "Come stai?", "How are you?", "it:Come stai?", "en:How are you?");
@@ -227,14 +235,14 @@ public class WordingTest {
         check("Maths", "\\(\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}\\)", "[latex]F = ma[/latex]",
                 "en:minus b plus or minus the square root of b squared minus 4ac over 2a", "en:F equals ma");
         check(en, "Name it<a class=hint href=\"#\">Show Hint</a> #Bio::Week1", "Mitosis", "en:Name it", "en:Mitosis");
-        String[] f = Wording.plain("\\(x^2 \\leq \\frac{1}{3}\\)", "10<sup>8</sup>", Collections.<String>emptySet());
+        String[] f = CardText.plain("\\(x^2 \\leq \\frac{1}{3}\\)", "10<sup>8</sup>", Collections.<String>emptySet());
         if (!f[0].equals("x\u00b2 \u2264 1/3") || !f[1].equals("10^8")) {
             bad++;
             System.out.println("FAILED signs: " + f[0] + " >> " + f[1]);
         }
         check("Japanese", "\u7d42\u6226", "1945\u5e74", "ja:\u7d42\u6226", "ja:1945\u5e74");
         // Plain text for the watch
-        String[] t = Wording.plain("The <b>sky</b> is " + gap + "[...]" + end + "<br><img src='a.png'>",
+        String[] t = CardText.plain("The <b>sky</b> is " + gap + "[...]" + end + "<br><img src='a.png'>",
                 "The <b>sky</b> is " + gap + "blue" + end, Collections.<String>emptySet());
         if (!t[0].equals("The sky is [...]\n[picture]") || !t[1].equals("The sky is blue")) {
             bad++;
@@ -257,11 +265,11 @@ public class WordingTest {
         check(en, "\\(\\ce{Cu^{2+}}\\)", "\\(Cl^{-} + x^2\\)", "en:Cu 2 plus", "en:Cl minus plus x squared");
         check("Mandarin", "measure word: 个[ge4]", "ok", "en:measure word|zh:个", "en:ok");
         String[] names = {"Land", "Capital"}, fields = {"Norway", "Oslo"};
-        equal(Wording.typed("Norway<br>[[type:Capital]]<hr id=answer>", names, fields), "Norway<br><div>Oslo</div><hr id=answer>");
-        equal(Wording.typed("[[type:Capital]] Oslo", names, fields), "  Oslo");
-        w.setHome("ru", new FileInputStream(args[1]));
+        equal(CardText.withTypedField("Norway<br>[[type:Capital]]<hr id=answer>", names, fields), "Norway<br><div>Oslo</div><hr id=answer>");
+        equal(CardText.withTypedField("[[type:Capital]] Oslo", names, fields), "  Oslo");
+        use("ru", Rule.defaults(true));
         check("Oxford words", "window", "окно", "en:window", "ru:окно");
-        w.setHome("zh", new FileInputStream(args[1]));
+        use("zh", Rule.defaults(true));
         check("Japanese", "窓", "这扇窗户", "ja:窓", "zh:这扇窗户");
 
         System.out.println(bad == 0 ? "All wording tests passed." : bad + " failed.");

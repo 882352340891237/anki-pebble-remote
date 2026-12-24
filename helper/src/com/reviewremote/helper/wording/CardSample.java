@@ -1,4 +1,4 @@
-package com.reviewremote.helper;
+package com.reviewremote.helper.wording;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -14,10 +14,9 @@ import java.util.regex.Pattern;
 
 /**
  * Picks the cards worth showing to a chatbot: a few of each way the user writes brackets, signs and
- * short forms, and some plain ones. Every rare way is kept. No Android here, so that it can be
- * tested on a computer.
+ * short forms, and some plain ones. Every rare way is kept.
  */
-final class CardSample {
+public final class CardSample {
     /** How many cards are kept of each way of writing something, and how many without any of those. */
     private static final int EACH = 3, PLAIN = 60;
     /** Text in brackets that comes back this often is a sign or a short form, not a meaning. */
@@ -34,7 +33,7 @@ final class CardSample {
     private CardSample() {}
 
     /** One card as a line: its fields with a tab between them. */
-    static String line(List<String> fields) {
+    public static String line(List<String> fields) {
         StringBuilder b = new StringBuilder();
         for (String f : fields) {
             f = f.replaceAll("\\s*\\n\\s*", " / ").replace('\t', ' ').trim();
@@ -46,7 +45,7 @@ final class CardSample {
     }
 
     /** The lines to send, in the order they came in. The same lines give the same choice. */
-    static List<String> pick(List<String> lines) {
+    public static List<String> pick(List<String> lines) {
         Map<String, Integer> count = new HashMap<>();
         List<Set<String>> marks = new ArrayList<>();
         for (String l : lines) {

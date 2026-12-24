@@ -2,6 +2,11 @@ package com.reviewremote.helper;
 
 import android.content.Context;
 
+import com.reviewremote.helper.wording.Languages;
+import com.reviewremote.helper.wording.PastedText;
+import com.reviewremote.helper.wording.PastedText.Section;
+import com.reviewremote.helper.wording.Rule;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
@@ -9,7 +14,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import com.reviewremote.helper.PastedText.Section;
 
 /** All settings as text, to copy to another phone, and back again. What the names stand for is only here. */
 final class Backup {
@@ -63,11 +67,11 @@ final class Backup {
         all.put(Section.SETTINGS, settings(c));
         all.put(Section.VOICES, voices(c));
         all.put(Section.DECKS, decks(c));
-        return PastedText.write(Inputs.rules(c), all);
+        return PastedText.format(Inputs.rules(c), all);
     }
 
     static String copyRules(Context c) {
-        return PastedText.write(Inputs.rules(c), new EnumMap<Section, List<String[]>>(Section.class));
+        return PastedText.format(Inputs.rules(c), new EnumMap<Section, List<String[]>>(Section.class));
     }
 
     private static List<String[]> settings(Context c) {
@@ -216,7 +220,7 @@ final class Backup {
     private static String valid(String name, String value) {
         if (name.equals(LANGUAGE)) {
             String code = code(value);
-            return code != null && Wording.HOMES.contains(code) ? language(code) : null;
+            return code != null && Languages.HOMES.contains(code) ? language(code) : null;
         }
         if (Arrays.asList(Inputs.NAMES).contains(name)) {
             for (String a : Inputs.ACTIONS) if (a.equalsIgnoreCase(value)) return a;
@@ -254,7 +258,7 @@ final class Backup {
             before.get(x.section).add(new String[] {x.name, x.from});
         }
         if (decks) before.put(Section.DECKS, decks(c));
-        String undo = PastedText.write(rules == null ? null : Inputs.rules(c), before);
+        String undo = PastedText.format(rules == null ? null : Inputs.rules(c), before);
 
         for (Change x : changes) set(c, x);
         if (rules != null) Inputs.setRules(c, rules);

@@ -5,6 +5,10 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
 
+import com.reviewremote.helper.wording.CardText;
+import com.reviewremote.helper.wording.TextLanguage;
+import com.reviewremote.helper.wording.Wording;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -104,7 +108,7 @@ final class Scripts {
 
     /** The code of the language a deck teaches, going by its name, or null. */
     static synchronized String language(Context c, String deck) {
-        return wording(c).named(deck);
+        return wording(c).languageOfDeck(deck);
     }
 
     private static Said make(Context c, Pocket.Card card) {
@@ -130,7 +134,7 @@ final class Scripts {
         if (answer == null || note == null || note[1] == null || !answer.contains("[[type:")) return answer;
         String[] names = row(c, Uri.parse(ROOT + "models/" + note[0]), "field_names");
         if (names == null || names[0] == null) return answer;
-        return Wording.typed(answer, names[0].split("\u001f", -1), note[1].split("\u001f", -1));
+        return CardText.withTypedField(answer, names[0].split("\u001f", -1), note[1].split("\u001f", -1));
     }
 
     /** Whether a card is gone through on the watch alone: its deck is ticked for that and not read aloud. */
@@ -150,7 +154,7 @@ final class Scripts {
         String deck = Decks.name(c, home(f[2], f[3]));
         String[] note = row(c, Uri.parse(ROOT + "notes/" + card.note), "mid", "flds");
         f[1] = typed(c, f[1], note);
-        String[] t = Wording.plain(f[0], f[1], labels(c, note == null ? "0" : note[0], card.ord));
+        String[] t = CardText.plain(f[0], f[1], labels(c, note == null ? "0" : note[0], card.ord));
         return new String[] {path(deck == null ? "" : deck), t[0], t[1]};
     }
 
@@ -183,14 +187,14 @@ final class Scripts {
         String kind = mid + ":" + card.ord;
         int[][] usual = usual(c, kind);
         Wording.Spoken w = wording(c).word(question, answer, deck,
-                Wording.usual(usual[0]), Wording.usual(usual[1]), labels(c, mid, card.ord));
-        usual[0][w.questionLang]++;
-        usual[1][w.answerLang]++;
+                TextLanguage.usual(usual[0]), TextLanguage.usual(usual[1]), labels(c, mid, card.ord));
+        usual[0][w.questionLanguage.ordinal()]++;
+        usual[1][w.answerLanguage.ordinal()]++;
         remember(c, kind, usual);
         s.needsPicture = w.question == null;
-        s.question = w.question != null ? w.question : w.questionPicture ? "en:This card needs its picture."
+        s.question = w.question != null ? w.question : w.hasQuestionPicture ? "en:This card needs its picture."
                 : "en:This card has no text to read.";
-        s.answer = w.answer != null ? w.answer : w.answerPicture ? "en:The answer is a picture."
+        s.answer = w.answer != null ? w.answer : w.hasAnswerPicture ? "en:The answer is a picture."
                 : "en:This card has no written answer.";
         return s;
     }
@@ -202,12 +206,8 @@ final class Scripts {
     private static Wording wording(Context c) {
         try {
             if (wording == null) {
-                Wording w = new Wording(c.getAssets().open("words.bin"));
-                String home = Inputs.home(c);
-                w.setHome(home, c.getAssets().open("letters.bin"));
-                w.rules(Inputs.rules(c));
-                w.sayThe = Inputs.sayThe(c);
-                wording = w;
+                wording = new Wording(c.getAssets().open("words.bin"), c.getAssets().open("letters.bin"),
+                        Inputs.home(c), Inputs.rules(c), Inputs.sayThe(c));
             }
             return wording;
         } catch (IOException e) {
@@ -232,8 +232,8 @@ final class Scripts {
         }
         out = new HashSet<>();
         if (f != null) {
-            out.addAll(Wording.labels(f[0]));
-            out.addAll(Wording.labels(f[1]));
+            out.addAll(CardText.labels(f[0]));
+            out.addAll(CardText.labels(f[1]));
         }
         labels.put(key, out);
         return out;
@@ -241,7 +241,7 @@ final class Scripts {
 
     /** How often each side of this kind of card was in each language, {question, answer}. */
     private static int[][] usual(Context c, String kind) {
-        int[][] n = new int[2][4];
+        int[][] n = new int[2][TextLanguage.values().length];
         String[] f = prefs(c).getString(kind, "").split(",");
         if (f.length == 8) for (int i = 0; i < 8; i++) n[i / 4][i % 4] = Integer.parseInt(f[i]);
         return n;

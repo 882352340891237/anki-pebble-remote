@@ -1,4 +1,4 @@
-package com.reviewremote.helper;
+package com.reviewremote.helper.wording;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -16,14 +16,14 @@ public class RulesTest {
 
     private static String rules(String pasted) {
         PastedText t = new PastedText(pasted);
-        return t.rules == null ? "none" : Rule.write(t.rules).replace("\n", " ; ");
+        return t.rules == null ? "none" : Rule.format(t.rules).replace("\n", " ; ");
     }
 
     public static void main(String[] args) {
-        same("starting rules", Rule.START, Rule.write(Rule.start(true)));
-        same("starting rules in another language", 1L, Rule.start(false).stream().filter(r -> r.on).count());
-        same("old shorthand", "Question: () = nothing similar", Rule.carriedOver(true, "() = nothing similar", true, true).get(0).toString());
-        same("old setting", "Off, question, language decks: () = dissimilar word", Rule.carriedOver(true, "", false, true).get(0).toString());
+        same("starting rules", Rule.DEFAULTS, Rule.format(Rule.defaults(true)));
+        same("starting rules in another language", 1L, Rule.defaults(false).stream().filter(rule -> rule.isOn).count());
+        same("old shorthand", "Question: () = nothing similar", Rule.fromOldSettings(true, "() = nothing similar", true, true).get(0).toString());
+        same("old setting", "Off, question, language decks: () = dissimilar word", Rule.fromOldSettings(true, "", false, true).get(0).toString());
         same("options", "Off, both sides: a = b", String.valueOf(Rule.parse("off, Both Sides:  a = b")));
         same("only", "Question: () = none", String.valueOf(Rule.parse("Question only: () = none")));
         for (String no : new String[] {"oops", "* = x", "Question: ()", "Stress: *", "Question, vocabulary: () = x", "**( = x", "Skip:"}) {
@@ -42,7 +42,7 @@ public class RulesTest {
         PastedText t = new PastedText(block + "What about this?\n[Settings]\nMy language = German\nEnd of settings");
         same("wrong line", "[What about this?]", t.wrong.toString());
         same("setting", "German", t.values.get(PastedText.Section.SETTINGS).get(0)[1]);
-        same("join", "Question: () = new ; Question: x = y", Rule.write(Rule.join(Rule.read("() = old", null), Rule.read("() = new\nx = y", null))).replace("\n", " ; "));
+        same("join", "Question: () = new ; Question: x = y", Rule.format(Rule.merged(Rule.parseAll("() = old", null), Rule.parseAll("() = new\nx = y", null))).replace("\n", " ; "));
 
         List<String> cards = new ArrayList<>();
         for (int i = 0; i < 3000; i++) cards.add("word" + i + (i % 2 == 0 ? " (noun)" : "") + "\tmeaning " + i);

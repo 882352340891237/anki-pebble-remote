@@ -14,7 +14,6 @@
   watch: STATUS=0 REVIEW_OPEN=1 COUNTS=
   watch card: CARD_TAG=Japanese CARD_Q=? CARD_A= CARD_PICTURE=813 bytes
   watch counts: COUNTS=1,0,0
-  watch review: REVIEW_OPEN=1
 
 > Good shows the answer
   answer: ACK
