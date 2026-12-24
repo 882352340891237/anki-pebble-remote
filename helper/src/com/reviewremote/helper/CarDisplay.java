@@ -69,6 +69,11 @@ public class CarDisplay extends MediaBrowserService {
         return Inputs.car(c);
     }
 
+    static void setWide(Context c, boolean wide) {
+        Inputs.setCarWide(c, wide);
+        apply(c);
+    }
+
     static void setMode(Context c, int mode) {
         Inputs.setCar(c, mode);
         apply(c);
@@ -210,16 +215,16 @@ public class CarDisplay extends MediaBrowserService {
         } else if (mode(app) == BIG_ONLY) {
             title = "";
             below = "";
-            m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CardPicture.draw(question, answer, true));
+            m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CardPicture.draw(question, answer, true, Inputs.carWide(app)));
         } else if (mode(app) == PICTURE) {
             title = deck.isEmpty() ? "All done" : answer.isEmpty() ? "Question" : "Answer";
             below = deck;
-            m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CardPicture.draw(question, answer, false));
+            m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CardPicture.draw(question, answer, false, Inputs.carWide(app)));
         } else if (mode(app) == BOTH) {
             // The picture has it all: the title only needs to be short and clear.
             title = shortTitle(answer.isEmpty() ? question : answer);
             below = answer.isEmpty() ? deck : shortTitle(question);
-            m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CardPicture.draw(question, answer, false));
+            m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CardPicture.draw(question, answer, false, Inputs.carWide(app)));
         } else {
             title = oneLine(answer.isEmpty() ? question : answer);
             below = answer.isEmpty() ? deck : oneLine(question);

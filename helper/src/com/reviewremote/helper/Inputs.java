@@ -304,6 +304,15 @@ public final class Inputs {
         return p.getInt("car", CarDisplay.OFF);
     }
 
+    /** Android Auto's picture for the full screen player (whole picture) instead of the card beside the map. */
+    public static boolean carWide(Context c) {
+        return prefs(c).getBoolean("car_wide", false);
+    }
+
+    public static void setCarWide(Context c, boolean wide) {
+        prefs(c).edit().putBoolean("car_wide", wide).apply();
+    }
+
     public static void setCar(Context c, int mode) {
         prefs(c).edit().putInt("car", mode).apply();
     }

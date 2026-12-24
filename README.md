@@ -85,7 +85,7 @@ If a press fails, the watch buzzes twice and says why.
 
 Screen off and Phone in use work for decks that are read aloud, and silently for decks ticked under **Watch screen > Decks for the watch**.
 
-**Android Auto.** The card shows in big text where a music app has its cover. It can also have labels, or show as the song title. Off by default. The phone app has the steps.
+**Android Auto.** The card shows in big text where a music app has its cover. It can also have labels, or show as the song title. Narrow keeps the words in the middle, for the card beside the map; Wide uses the whole picture, for the full screen player. Off by default. The phone app has the steps.
 
 ## Languages
 

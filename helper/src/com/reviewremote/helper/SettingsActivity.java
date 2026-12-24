@@ -337,6 +337,14 @@ public class SettingsActivity extends Page {
                 CarDisplay.setMode(SettingsActivity.this, modes[index]);
             }
         });
+        buttons("Big text size", new String[] {"Narrow", "Wide"}, Inputs.carWide(this) ? 1 : 0, new Picked() {
+            @Override
+            public void picked(int index) {
+                CarDisplay.setWide(SettingsActivity.this, index == 1);
+            }
+        });
+        note("Narrow keeps the words in the middle, for the card beside the map, which cuts off the sides. "
+                + "Wide uses the whole picture, for Android Auto's full screen player. Changes the picture straight away.");
         note("This is still a test. You grade with the watch as always. Pause stops the reading, and play carries on. "
                 + "Android Auto fades the big text in some cars; the song title isn't faded. If Android Auto shows "
                 + "this app's name under the big text, that is Android Auto's own doing.");

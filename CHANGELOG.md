@@ -398,3 +398,11 @@ Watch app only; the phone app stays 0.27.0.
 Watch app only.
 
 - The deck list's title says "Decks" on the narrower watches, where "Choose a deck" was cut off.
+
+## 0.26.3 / 0.27.1 (24 December 2026)
+
+Watch app 0.26.3 and phone app 0.27.1.
+
+- New icon, the same on the phone and the watch: a watch with the Good and Again buttons beside it. The watch's menu icon is a simpler drawing of it, with its own black and white version.
+- Android Auto: Big text size, Narrow or Wide. Narrow (the default) is as before, for the card beside the map. Wide uses the whole picture, for Android Auto's full screen player. The picture changes straight away. The app can't tell which one the car shows.
+- Android Auto: a single word too long for the width is made smaller instead of being split.
