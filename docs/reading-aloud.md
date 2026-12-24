@@ -44,6 +44,10 @@ Made-up cards, run through the real code. The deck is "Swedish", or "Science" fo
 | `walk`, with `marcher (v)` as the answer | to walk | The other side is marked as a verb |
 | `bread (no L)` | bread · no letter L | A hint |
 | `bread (doesn't start with L)` | bread · doesn't start with L | A hint, always in the English voice |
+| `bread (longer, no L)` | bread · longer, no letter L | Several hints together. On a one-line answer, all hints about spelling and length are skipped |
+| `them (obj pl)` | them · object plural | Short forms for grammar |
+| `smör [also margarin]` | smör · also margarin | "Also" is in the English voice, the rest in the Swedish one |
+| `word(s)` | words | An ending in brackets is part of the word |
 | `(quick), fast, rapid` | **quick** · fast, rapid | One meaning of several is in brackets, so it's the main one |
 | `run (fast)` | run · fast | One meaning with a remark, so nothing is stressed |
 | `window ()` | window · dissimilar word | Empty brackets after the word |

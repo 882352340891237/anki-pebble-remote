@@ -99,6 +99,17 @@ public class WordingTest {
         check(es, "sofa (not sofá)", "diván (nm)", "en:the sofa|p:150|en:not|es:sofá", "es:el diván");
         check(es, "diván (nm)", "sofa (not sofá) (no S)", "es:el diván", "en:sofa");
         check(es, "to jump (not a noun!)", "saltar", "en:to jump|p:150|en:not a noun!", "es:saltar");
+        // Several hints in one pair of brackets, and short forms for grammar
+        check(es, "sofa (shorter, no S)", "diván", "en:sofa|p:150|en:shorter, no letter S", "es:diván");
+        check(es, "diván", "sofa (no S doesn't end with A)", "es:diván", "en:sofa");
+        check(es, "diván", "sofa (third letter not F)", "es:diván", "en:sofa");
+        check(es, "us (obj pl)", "nos", "en:us|p:150|en:object plural", "es:nos");
+        // English beside a word in the deck's language
+        check(es, "sofá [also diván]", "sofa", "es:sofá|p:150|en:also|es:diván", "en:sofa");
+        check(es, "patata (Spain, Morocco)", "potato", "es:patata|p:150|en:Spain, Morocco", "en:potato");
+        // An ending or a whole meaning in brackets
+        check(es, "sentar(se)", "to (sit)", "es:sentarse", "en:to sit");
+        check(en, "sin(s)", "x", "en:sin|p:150|en:s", "en:x");
         // Gaps
         check("Swedish", "Jag äter <span class=\"cloze\">[bread]</span>", "Jag äter <span class=\"cloze\">bröd</span>",
                 "sv:Jag äter|p:150|en:blank|p:150|en:bread", "sv:Jag äter bröd");
@@ -128,6 +139,8 @@ public class WordingTest {
         check(es, "(regular), usual", "regular", "en+:regular|p:150|en:usual", "es:regular");
         check(es, "usual, (regular) (adj)", "regular", "en:usual|p:150|en+:regular|p:150|en:adjective", "es:regular");
         check(es, "to (finish), stop (no T)", "finalizar", "en+:to finish|p:150|en:stop|p:150|en:no letter T", "es:finalizar");
+        check(es, "(notable), famous", "notable", "en+:notable|p:150|en:famous", "es:notable");
+        check(es, "(sofa), seat (as in a long one with a back)", "sofá", "en+:sofa|p:150|en:seat|p:150|en:as in a long one with a back", "es:sofá");
         check(es, "(to finish,) stop", "finalizar", "en+:to finish|p:150|en:stop", "es:finalizar");
         check(es, "usual, <b>regular</b>", "regular", "en:usual|p:150|en+:regular", "es:regular");
         check(es, "<b>usual, regular</b>", "regular", "en:usual, regular", "es:regular");

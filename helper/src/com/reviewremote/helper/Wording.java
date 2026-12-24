@@ -707,6 +707,11 @@ final class Wording {
         return b.length() == 0 ? null : b.toString();
     }
 
+    /** An ending that can be left out: "word(s)". */
+    private static final Pattern ENDING = Pattern.compile("(?<=\\p{Ll}{3})\\((se|es|s|ed|er|ly|ing)\\)(?!\\p{L})");
+    /** All of the meaning in brackets: "to (finish)". */
+    private static final Pattern WHOLE = Pattern.compile("(?i)((?:to|the) )\\(([^()]+)\\)\\s*");
+
     /** Adds one line, piece by piece: brackets are pieces of their own, with a short pause. */
     private void line(String line, int lang, boolean mi, boolean mixed, boolean question, List<String> out) {
         out.add("p:0");  // so that there is always a last part to look at; removed by add()
@@ -715,6 +720,9 @@ final class Wording {
         String l = marked ? stressed(line, true) : plain;
         if (l.equals(line)) l = plain;
         l = stressed(shorthand(gender(l), question), false);
+        if (languageDeck) l = ENDING.matcher(l).replaceAll("$1");
+        Matcher whole = WHOLE.matcher(l);
+        if (whole.matches() && !remark(whole.group(2))) l = whole.group(1) + whole.group(2);
         int at = 0;
         Matcher m = BRACKETS.matcher(l);
         while (m.find()) {
@@ -722,12 +730,29 @@ final class Wording {
             String in = m.group(1) != null ? m.group(1) : m.group(2);
             String said = in.matches("\\s*(\\.{3}|\u2026)\\s*") && SOUND.matcher(l).region(m.end(), l.length()).find()
                     ? " \u0003 " : in.trim().isEmpty() ? empty(l, m, question) : bracket(in.trim(), question);
-            if (said != null) add(symbols(said), lang, mi, mixed, out);
+            if (said != null && !englishBeside(said, out)) add(symbols(said), lang, mi, mixed, out);
             at = m.end();
         }
         add(loose(l.substring(at)), lang, mi, mixed, out);
         if (out.get(out.size() - 1).equals("p:0")) out.remove(out.size() - 1);
         if (out.isEmpty()) out.add("p:0");
+    }
+
+    /** Says the English in brackets beside a word in the deck's language: "sofá [also diván]", "patata (Spain, Morocco)". */
+    private boolean englishBeside(String in, List<String> out) {
+        if (!homeEnglish || !languageDeck || other.equals("en")) return false;
+        String foreign = null;  // the last one on this line
+        for (String part : out) {
+            if (part.equals("p:350") || part.equals("p:0")) foreign = null;  // a new line
+            else if (part.matches(other + "\\+?:.*")) foreign = part;
+        }
+        if (foreign == null) return false;
+        boolean also = in.matches("(?i)also [^.]+");
+        if (!also && !names().containsAll(Arrays.asList(in.split(", ?")))) return false;
+        out.add("p:150");
+        out.add("en:" + (also ? "also" : in));
+        if (also) out.add(other + ":" + in.substring(5).trim());
+        return true;
     }
 
     /** What to say for empty brackets on a vocabulary card, or "" for nothing. */
@@ -783,8 +808,10 @@ final class Wording {
             String c = core.append(p.substring(at)).toString().replaceAll("\\s+", " ");
             c = spaces(c);
             if (c.isEmpty()) continue;
-            if (SENTENCE.matcher(c).find() || c.split(" ").length > 5) return l;
             Matcher w = (bold ? BOLD_ITEM : ITEM).matcher(c);
+            // "passage (as in a part of a book)" is as short as "passage".
+            String own = w.matches() ? c : spaces(BRACKETS.matcher(c).replaceAll("").replaceAll(" +", " "));
+            if (SENTENCE.matcher(own).find() || own.split(" ").length > 5) return l;
             mark[i] = w.matches() && w.group(2).trim().split(" ").length <= 4;
             if (mark[i]) {
                 marked++;
@@ -944,7 +971,10 @@ final class Wording {
     private static final Pattern HINT = Pattern.compile("(?i)(((doesn?'?t|does not|not) )?(start|end)(s|ing)? (with|in) .{1,20}"
             + "|no \\p{L}(( or |, ?| and |/)\\p{L})*|(longer|shorter|short|long)( word)?|(\\d|one|two|three) (words?|letters?|syllables?|ways)"
             + "|(more|less|fewer) than \\d+ letters)\\W*");
-    private static final Pattern ENGLISH_NOTE = Pattern.compile("(?i)(not|doesn?'?t|doest|does not|isn'?t|no \\p{L}\\b(?! \\p{L}{2})|no letter).*");
+    private static final Pattern ENGLISH_NOTE = Pattern.compile("(?i)((not|note|doesn?'?ts?|does not|isn'?t|no letter)\\b|no \\p{L}\\b(?! \\p{L}{2})).*");
+    /** Several hints in one, such as "(shorter, no S)" or "(no S doesn't end with A)". */
+    private static final Pattern SPELLING = Pattern.compile("(?i)(?=(not?|doesn?'?ts?|does not|longer|shorter|short|long|only|one|more|less|fewer|first|second|third|last)\\b)"
+            + ".*\\b((no|one) \\p{L}\\b(?!'|(?! (in|and|or|doesn?'?ts?|not|start|end)\\b) \\p{L}{2})|letter not \\p{L}\\b|(start|end)(s|ing)? (with|in|the) ).*");
     /** A letter by itself in a hint, which isn't the word "a" ("not a verb"). */
     private static final Pattern LETTER = Pattern.compile("(?<![\\p{L}'])(\\p{L})(?=\\W*$|\\s*[,/]|\\s+(or|and|in|at)\\b)");
 
@@ -954,7 +984,7 @@ final class Wording {
      */
     private String bracket(String in, boolean question) {
         if (in.isEmpty()) return null;
-        boolean hint = HINT.matcher(in).matches();
+        boolean hint = HINT.matcher(in).matches() || SPELLING.matcher(in).matches();
         if (hint && !question && oneLine) return null;
         String bare = in.toLowerCase(Locale.ROOT).replaceAll("[.!]+", "").trim();
         String kind = KIND.get(bare);
@@ -968,6 +998,8 @@ final class Wording {
                 kind = kind == null ? one : kind + " or " + one;
             }
         }
+        if (kind == null && homeEnglish) kind = grammar(bare);
+        if (kind != null && GRAMMAR_WORDS.matcher(kind).find()) return "\u0002" + kind;
         if (kind != null && !homeEnglish && !other.equals("en")) return null;  // these words are English
         if (kind != null) return question ? "\u0002" + kind : null;  // \u0002: always English
         if (hint || ENGLISH_NOTE.matcher(in).matches()) {
@@ -979,6 +1011,28 @@ final class Wording {
             return "\u0002" + m.appendTail(b).toString().replaceAll("(?i)\\bno (?=\\p{Lu}\\b)", "no letter ");
         }
         return in;
+    }
+
+    /** Short forms for the grammar of pronouns and articles, as in "(subj pl fam)". */
+    private static final Map<String, String> GRAMMAR = new HashMap<>();
+    static {
+        for (String e : ("subj=subject,obj=object,sing=singular,sg=singular,pl=plural,fam=familiar,art=article,prep=prepositional,"
+                + "n=neuter,neut=neuter,subject=subject,object=object,singular=singular,plural=plural,familiar=familiar,formal=formal,"
+                + "neuter=neuter,masculine=masculine,feminine=feminine,article=article,direct=direct,indirect=indirect").split(",")) {
+            GRAMMAR.put(e.substring(0, e.indexOf('=')), e.substring(e.indexOf('=') + 1));
+        }
+    }
+    private static final Pattern GRAMMAR_WORDS = Pattern.compile("\\b(subject|object|neuter)\\b");
+
+    /** The full words for "subj pl fam", or null if it is anything else. */
+    private static String grammar(String in) {
+        StringBuilder b = new StringBuilder();
+        for (String word : in.split("[ ,/-]+")) {
+            String full = GRAMMAR.get(word);
+            if (full == null) return null;
+            b.append(b.length() == 0 ? "" : " ").append(full);
+        }
+        return b.indexOf(" ") > 0 && GRAMMAR_WORDS.matcher(b).find() ? b.toString() : null;
     }
 
     /** Whether "the" and "to" are added to the English side of noun and verb cards that leave them out. */
