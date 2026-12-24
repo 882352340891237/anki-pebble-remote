@@ -79,6 +79,7 @@ public class TapService extends AccessibilityService {
             main.postDelayed(this, dismissed ? 2 * AWAY_CHECK_MS : AWAY_CHECK_MS);
             Boolean there = ankiOnScreen();
             if (there == null) return;  // locked, or only the notifications are showing
+            if (Pocket.watchOnly()) there = true;  // reviewing on the watch with the phone in use: not left
             long now = SystemClock.elapsedRealtime();
             if (there != lastThere) {
                 lastThere = there;
@@ -246,6 +247,7 @@ public class TapService extends AccessibilityService {
             Pocket.newScreen();
         }
         boolean showing = isReviewScreen(lastClass) || hasReviewButtons();
+        if (showing) Pocket.ankiReviewShown();  // takes over from a review on the watch
         boolean started = showing && (!reviewShowing || wasQuiet);
         if (showing || newScreen) {
             boolean change = reviewShowing != showing;
@@ -351,6 +353,8 @@ public class TapService extends AccessibilityService {
      */
     static boolean reviewOpen() {
         if (Pocket.running()) return true;
+        // On the watch with the phone in use, paused for a while: a press carries on.
+        if (Pocket.watchOnly()) return System.currentTimeMillis() - Remote.lastWatchPress < 30 * 60 * 1000;
         TapService s = instance;
         if (s == null || !inReview()) return false;
         if (Pocket.phoneLocked()) {
@@ -360,6 +364,18 @@ public class TapService extends AccessibilityService {
         }
         Boolean there = s.ankiOnScreen();
         return there == null || there;
+    }
+
+    /** Whether any AnkiDroid screen is in front on the unlocked phone. */
+    static boolean ankiInFront() {
+        TapService s = instance;
+        return s != null && Boolean.TRUE.equals(s.ankiOnScreen());
+    }
+
+    /** Whether AnkiDroid's review screen is in front on the unlocked phone. */
+    static boolean reviewInFront() {
+        TapService s = instance;
+        return s != null && inReview() && Boolean.TRUE.equals(s.ankiOnScreen());
     }
 
     /** Opens a screen of another app. Android lets accessibility services do that at any time. */

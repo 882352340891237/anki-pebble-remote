@@ -19,6 +19,15 @@ public class AloudTile extends TileService {
         show();
     }
 
+    /** Asks Android to show the tile again, after the switch changed somewhere else. */
+    static void refresh(android.content.Context c) {
+        try {
+            requestListeningState(c, new android.content.ComponentName(c, AloudTile.class));
+        } catch (RuntimeException e) {
+            // no tile added: nothing to show
+        }
+    }
+
     private void show() {
         Tile t = getQsTile();
         if (t == null) return;

@@ -23,21 +23,23 @@ final class CardPicture {
      * picture in a tall card and cut its sides (only the middle 55% or so shows), and put the title
      * and the play button over its lower part.
      */
-    private static final int LEFT = 185, TOP = 50, WIDTH = SIZE - 2 * LEFT, HEIGHT = 460;
+    private static final int LEFT = 185, TOP = 40, WIDTH = SIZE - 2 * LEFT, HEIGHT = 420;
+    /** With no title lines under the picture, only the play button: the text can go further down. */
+    private static final int TALL_HEIGHT = 560;
     private static final int BIGGEST = 150, SMALLEST = 34, STEP = 4;
     /** The question above its answer: at most this big and this high. */
     private static final int SMALL = 50, SMALL_HEIGHT = 130, GAP = 26;
     /** The car darkens the picture behind its own text, so: black ground, the heaviest letters, a dark edge. */
     private static final Typeface HEAVY = Typeface.create("sans-serif-black", Typeface.NORMAL);
 
-    static Bitmap draw(String question, String answer) {
+    static Bitmap draw(String question, String answer, boolean tall) {
         Bitmap b = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(b);
         canvas.drawColor(Color.BLACK);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setTypeface(HEAVY);
         p.setTextAlign(Paint.Align.CENTER);
-        int top = TOP, height = HEIGHT;
+        int top = TOP, height = tall ? TALL_HEIGHT : HEIGHT;
         if (!answer.isEmpty() && !question.isEmpty()) {
             p.setColor(Color.rgb(190, 215, 240));
             List<String> small = fit(question, p, SMALL, SMALL_HEIGHT);

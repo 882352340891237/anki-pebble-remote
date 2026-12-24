@@ -15,15 +15,21 @@ static AppTimer *s_glance_timer;
 static AppTimer *s_toast_timer;
 static void toast_end(void *d) { s_toast_timer = NULL; app.toast = NULL; redraw(); }
 
+// A short note over the screen for a moment.
+void show_toast(const char *text) {
+  app.toast = text;
+  if (s_toast_timer) app_timer_cancel(s_toast_timer);
+  s_toast_timer = app_timer_register(1500, toast_end, NULL);
+  redraw();
+}
+
 // Switches the card view on or off.
 static void follow_set(bool on) {
   app.follow = on;
   app.card_hidden = !on;
   follow_sync();
   buzz(1);
-  app.toast = on ? "Card stays on" : "Card stays off";
-  if (s_toast_timer) app_timer_cancel(s_toast_timer);
-  s_toast_timer = app_timer_register(1500, toast_end, NULL);
+  show_toast(on ? "Card stays on" : "Card stays off");
 }
 
 // PebbleOS lights the screen on every button press, and apps can't stop it. Unless "backlight on
@@ -98,7 +104,11 @@ static void hold(int input) {
 }
 
 static void up_hold(ClickRecognizerRef r, void *c) { hold(IN_HOLD_UP); }
-static void select_hold(ClickRecognizerRef r, void *c) { hold(IN_HOLD_SELECT); }
+// On the deck list, holding Select turns reading aloud off or on (the phone answers with the new state).
+static void select_hold(ClickRecognizerRef r, void *c) {
+  if (app.deck_list) { dark_after_press(); buzz(1); send_input(IN_VOICE); return; }
+  hold(IN_HOLD_SELECT);
+}
 static void down_hold(ClickRecognizerRef r, void *c) { hold(IN_HOLD_DOWN); }
 
 void click_config(void *ctx) {

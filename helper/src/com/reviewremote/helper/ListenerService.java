@@ -119,6 +119,11 @@ public class ListenerService extends Service {
             start(pebblePackage, watchId, line, line < 0 ? "" : WatchLink.getText(dict, WatchLink.KEY_DECKS));
             return received(true);
         }
+        if (input == Inputs.VOICE_SWITCH) {
+            inUse();
+            switchVoice();
+            return received(true);
+        }
         if (input == Inputs.KEEP_CARD || input == Inputs.DROP_CARD) {
             inUse();
             keepCard = input == Inputs.KEEP_CARD;
@@ -138,6 +143,10 @@ public class ListenerService extends Service {
         } else {
             inUse();
             String action = Inputs.get(this, input);
+            if (action.equals(Inputs.VOICE)) {
+                switchVoice();
+                return received(true);
+            }
             if (action.equals(Inputs.SHOW_CARD)) {
                 showCard(pebblePackage, watchId);
                 return received(true);
@@ -156,6 +165,13 @@ public class ListenerService extends Service {
             }
         }
         return received(ok);
+    }
+
+    /** Reading aloud off or on, from the watch. The watch hears back through its screen settings. */
+    private void switchVoice() {
+        boolean off = !Inputs.muted(this);
+        Remote.log(this, "Watch turned reading aloud " + (off ? "off" : "on"));
+        Inputs.setMuted(this, off);
     }
 
     /** A message proves that the remote is open, even if this app was restarted since it opened. */

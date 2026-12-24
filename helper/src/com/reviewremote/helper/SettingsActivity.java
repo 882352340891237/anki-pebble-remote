@@ -91,6 +91,15 @@ public class SettingsActivity extends Page {
                         pushToWatch();
                     }
                 });
+        group("Reviewing by ear");
+        toggle("Undo reads the card again first", "A second Undo within 10 seconds goes back a card, and says \"Back one "
+                + "card\". Off: every Undo goes back.", Inputs.undoRereads(this), new Ticked() {
+            @Override
+            public void ticked(boolean on) {
+                Inputs.setUndoRereads(SettingsActivity.this, on);
+            }
+        });
+        note("Any input can also be set to Voice on/off, to turn reading aloud off or on from the watch.");
     }
 
     private void input(final int i) {
@@ -168,7 +177,7 @@ public class SettingsActivity extends Page {
         });
         display("Hold to keep the card showing", "Hold a finger on the watch without sliding. Hold again to stop.", Inputs.DISP_HOLD_CARD);
         display("Show the card after starting on the watch", "When you pick the deck on the watch, not on the phone", Inputs.DISP_START_CARD);
-        link("Decks for the watch", "Reviewed on the watch with the phone locked, silently unless also read aloud",
+        link("Decks for the watch", "Reviewed on the watch with the phone locked or in use, silently unless also read aloud",
                 ReadingActivity.class, ReadingActivity.WATCH_DECKS);
         buttons("Smallest card text", new String[] {"Small", "Medium", "Large"}, Inputs.textSize(this), new Picked() {
             @Override
@@ -199,6 +208,7 @@ public class SettingsActivity extends Page {
     // ------------------------------------------------------------------ opening and closing
 
     private void opening() {
+        group("When you use AnkiDroid on the phone");
         choices("Open on the watch, with a buzz", new String[] {"When a review starts", "When AnkiDroid opens", "Never"},
                 Inputs.openWhen(this), new Picked() {
             @Override
@@ -214,15 +224,35 @@ public class SettingsActivity extends Page {
             }
         });
         note("Turning the phone's screen off during a review keeps the remote open.");
-        group("Starting from the watch");
+        group("When you start on the watch");
+        choices("With the phone unlocked", new String[] {
+                "Review on the watch\nThe phone stays free for other things. If AnkiDroid is on the screen, the deck opens there.",
+                "Open AnkiDroid on the phone\nAs if you had picked the deck on the phone"},
+                Inputs.startWhere(this) == Inputs.START_PHONE ? 1 : 0, new Picked() {
+            @Override
+            public void picked(int i) {
+                Inputs.setStartWhere(SettingsActivity.this, i == 1 ? Inputs.START_PHONE : Inputs.START_IF_ANKI);
+            }
+        });
+        choices("Unlocking the phone during a review on the watch", new String[] {
+                "Carry on on the watch\nUntil you open AnkiDroid's review screen, which then takes over",
+                "Hand over to AnkiDroid\nPresses go to AnkiDroid's screen from then on"},
+                Inputs.unlockKeeps(this) ? 0 : 1, new Picked() {
+            @Override
+            public void picked(int i) {
+                Inputs.setUnlockKeeps(SettingsActivity.this, i == 0);
+            }
+        });
+        note("Only decks that are read aloud or ticked for the watch can be reviewed on the watch. Others open in "
+                + "AnkiDroid with the phone unlocked, and can't start while it is locked.");
         first = row("First deck in the list", " ").tap(new Runnable() {
             @Override
             public void run() {
                 pickFirst();
             }
         });
-        note("With no review open, the remote lists the decks that have cards to do. While the phone is locked, only "
-                + "decks that are read aloud can start.");
+        note("With no review open, the remote lists the decks that have cards to do. Hold Select there to turn "
+                + "reading aloud off or on.");
     }
 
     /** Shows which deck is selected first in the watch's list. */
@@ -291,12 +321,14 @@ public class SettingsActivity extends Page {
     // ------------------------------------------------------------------ Android Auto
 
     private void car() {
-        final int[] modes = {CarDisplay.PICTURE, CarDisplay.TITLE, CarDisplay.BOTH, CarDisplay.OFF};  // the order here
+        final int[] modes = {CarDisplay.BIG_ONLY, CarDisplay.PICTURE, CarDisplay.BOTH, CarDisplay.TITLE, CarDisplay.OFF};
         int now = CarDisplay.mode(this), at = modes.length - 1;
         for (int i = 0; i < modes.length; i++) if (modes[i] == now) at = i;
-        choices("Show the card beside the map", new String[] {"Big text\nAs big as fits, where a song's cover would be",
-                "Song title\nWhere a song's name would be: one line, but never faded",
-                "Both\nBig text, and the words in the song title too", "Off"},
+        choices("Show the card beside the map", new String[] {
+                "Big text\nAs big as fits, where a song's cover would be, with nothing under it",
+                "Big text with labels\n\"Question\" or \"Answer\" and the deck under it",
+                "Big text and song title\nThe words under it too, shortened to fit",
+                "Song title\nWhere a song's name would be: one line, but never faded", "Off"},
                 at, new Picked() {
             @Override
             public void picked(int index) {
@@ -304,7 +336,8 @@ public class SettingsActivity extends Page {
             }
         });
         note("This is still a test. You grade with the watch as always. Pause stops the reading, and play carries on. "
-                + "Android Auto fades the big text in some cars; the song title isn't faded.");
+                + "Android Auto fades the big text in some cars; the song title isn't faded. If Android Auto shows "
+                + "this app's name under the big text, that is Android Auto's own doing.");
         card("Do this once on the phone", "1. Open Android Auto's settings and tap Version, then tap \"Version and permission info\" "
                 + "ten times and choose OK.\n2. In the menu at the top, open Developer settings and tick Unknown sources.\n"
                 + "3. Connect the car again and open Hands-free Review on its screen.\n\nIf it isn't there, look under Customize "

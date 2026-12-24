@@ -364,16 +364,26 @@ final class Start {
         if (!TapService.isOn() && !Pocket.allowed(c)) return TapService.OFF;
         if (d == null) return NO_DECK;
         if (d.due == 0) return NOTHING_DUE;
-        if (Pocket.phoneLocked() || !TapService.isOn()) {  // without tap mode, always through AnkiDroid's API
+        boolean locked = Pocket.phoneLocked();
+        boolean watch = !locked && TapService.isOn() && onWatch(c, d);
+        if (locked || !TapService.isOn() || watch) {  // without tap mode, always through AnkiDroid's API
             if (!byEar(c, d)) return LOCKED;  // before a review that is going on is touched
             ContentValues v = new ContentValues();
             v.put("deck_id", d.id);
-            return Pocket.startDeck(v, SELECTED) ? TapService.OK : LOCKED;
+            if (watch) Remote.log(c, "Start from the watch: on the watch only, the phone stays free");
+            return Pocket.startDeck(v, SELECTED, watch) ? TapService.OK : LOCKED;
         }
+        Pocket.handOver("a deck opens on the phone");
         // The same way AnkiDroid's own home screen shortcuts open a deck.
         Intent i = new Intent().setClassName("com.ichi2.anki", "com.ichi2.anki.IntentHandler")
                 .putExtra("EXTRA_DECK_ID", d.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return TapService.openDeck(i) ? TapService.OK : NO_DECK;
+    }
+
+    /** With the phone unlocked: whether the deck is reviewed on the watch only (see Inputs.startWhere). */
+    private static boolean onWatch(Context c, Deck d) {
+        if (Inputs.startWhere(c) == Inputs.START_PHONE || !byEar(c, d)) return false;
+        return !TapService.ankiInFront();
     }
 
     /** Picked the deck that is open already: goes on where the review is, if it can. */

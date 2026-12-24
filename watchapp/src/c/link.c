@@ -224,6 +224,7 @@ void inbox_received(DictionaryIterator *it, void *ctx) {
   if (t) { app.vibe_level = t->value->int32; persist_write_int(PERSIST_VIBE_LEVEL, app.vibe_level); }
   t = dict_find(it, MESSAGE_KEY_DISPLAY);
   if (t && t->value->int32 != app.display) {
+    if ((t->value->int32 ^ app.display) & DISP_MUTED) show_toast((t->value->int32 & DISP_MUTED) ? "Voice off" : "Voice on");
     app.display = t->value->int32;
     persist_write_int(PERSIST_DISPLAY, app.display);
     tick_timer_service_subscribe((app.display & DISP_LIVE) ? SECOND_UNIT : MINUTE_UNIT, tick);

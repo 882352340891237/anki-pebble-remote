@@ -105,6 +105,12 @@ final class Pocket {
     };
 
     private volatile boolean active;
+    /**
+     * The review is on the watch while the phone is in use for something else (started from the
+     * watch, or the phone was unlocked during it). It stays so, even after a pause, until AnkiDroid's
+     * review screen is opened: then that screen takes over, so a card is never graded from both sides.
+     */
+    private volatile boolean free;
     private Card card;
     private boolean answerShown;
     private long shownAt;
@@ -113,6 +119,11 @@ final class Pocket {
     private Card heldCard;
     private int heldEase;
     private long heldTaken;
+
+    /** When Undo last read the card again: a second Undo soon after goes back a card (see Inputs.undoRereads). */
+    private long rereadAt;
+    /** How long after that first Undo (or while it is still being read) a second one counts. */
+    static final long UNDO_AGAIN_MS = 10 * 1000;
 
     private TextToSpeech tts;
     private TextToSpeech explainer;  // only says why pocket mode can't start
@@ -212,17 +223,58 @@ final class Pocket {
             // Without tap mode there's no other way to go on with the phone in use: carry on.
         } else if (Intent.ACTION_USER_PRESENT.equals(action)) {
             TapService.checkAway();
-            back("phone unlocked");
-            lookIn(800);  // AnkiDroid needs a moment to catch up with the last grade
+            unlocked("phone unlocked");
         } else if (Intent.ACTION_SCREEN_ON.equals(action)) {
             TapService.checkAway();
             // The lock screen lighting up (a notification, a bump in the pocket) doesn't count.
             KeyguardManager k = (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
-            if (k == null || !k.isKeyguardLocked()) {
-                back("screen turned on");
-                lookIn(800);
+            if (k == null || !k.isKeyguardLocked()) unlocked("screen turned on");
+        }
+    }
+
+    /** The phone is in use again during a review on the watch: carry on there, or hand over (a setting). */
+    private void unlocked(String why) {
+        synchronized (this) {
+            if ((active || free) && Inputs.unlockKeeps(context)) {
+                free = true;
+                log(why + ": carrying on on the watch until AnkiDroid's review screen is opened");
+                // If AnkiDroid's review was what came up, it takes over.
+                main.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        ankiReviewShown();
+                    }
+                }, 1000);
+                return;
             }
         }
+        back(why);
+        lookIn(800);  // AnkiDroid needs a moment to catch up with the last grade
+    }
+
+    /** AnkiDroid's review screen is on the unlocked phone: it takes over from a review on the watch. */
+    static void ankiReviewShown() {
+        final Pocket p = instance;
+        if (p == null || !p.free || !TapService.reviewInFront()) return;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                p.back("AnkiDroid's review screen was opened");
+                p.lookIn(800);
+            }
+        }).start();
+    }
+
+    /** Whether the review is on the watch with the phone in use (see free). */
+    static boolean watchOnly() {
+        Pocket p = instance;
+        return p != null && p.free;
+    }
+
+    /** A deck is about to open on the phone: whatever went on on the watch stops first. */
+    static void handOver(String why) {
+        Pocket p = instance;
+        if (p != null && (p.active || p.free)) p.back(why);
     }
 
     // ------------------------------------------------------------------ started from the watch
@@ -244,13 +296,14 @@ final class Pocket {
     }
 
     /** Opens the deck in AnkiDroid's API and reads its first card, with the phone still locked. */
-    static boolean startDeck(ContentValues deck, Uri selected) {
+    static boolean startDeck(ContentValues deck, Uri selected, boolean free) {
         Pocket p = instance;
-        return p != null && p.startOther(deck, selected);
+        return p != null && p.startOther(deck, selected, free);
     }
 
-    private synchronized boolean startOther(ContentValues deck, Uri selected) {
+    private synchronized boolean startOther(ContentValues deck, Uri selected, boolean free) {
         stop("another deck was chosen on the watch");
+        this.free = free;
         if (!allowed(context)) return why("this app isn't allowed to use AnkiDroid's cards yet");
         if (context.getContentResolver().update(selected, deck, null, null) != 1) return why("AnkiDroid didn't open the deck");
         seen = null;
@@ -261,6 +314,7 @@ final class Pocket {
     /** The phone is in use again, so AnkiDroid's screen decides what is read from here on. */
     private synchronized void back(String why) {
         boolean was = active;
+        free = false;
         stop(why);
         if (was) {
             justBack = true;
@@ -319,7 +373,7 @@ final class Pocket {
     /** Starts reading, unless something is missing. "asked" means a watch button was pressed. */
     private synchronized boolean start(boolean asked) {
         if (active) return true;
-        if (!screenOff() && TapService.isOn()) return why("the phone was in use again");  // off and straight on again
+        if (!screenOff() && TapService.isOn() && !free) return why("the phone was in use again");  // off and straight on again
         if (!Inputs.pocket(context)) return why("it is switched off in this app");
         boolean justUsed = System.currentTimeMillis() - Remote.lastTap < RECENT_MS;
         if (!asked && !justUsed && TapService.notReviewing()) {
@@ -410,7 +464,7 @@ final class Pocket {
         if (!active) {
             // Stopped after being idle, or didn't start by itself: a press with the screen off
             // is a clear request to carry on.
-            if (!screenOff() && TapService.isOn()) {
+            if (!screenOff() && TapService.isOn() && !(free && !TapService.reviewInFront())) {
                 if (action.equals("Replay") && replaySeen()) return Remote.READY;
                 lastPress = "The last watch press came while the phone was unlocked, so it went to AnkiDroid's screen.";
                 return null;
@@ -422,9 +476,14 @@ final class Pocket {
             explain();
             return Remote.NOT_BY_EAR;
         }
+        if (free && !screenOff() && TapService.reviewInFront()) {
+            // AnkiDroid's review screen is up after all: it takes this press, and the rest.
+            back("AnkiDroid's review screen was open");
+            return null;
+        }
         stayAwake();
         try {
-            boolean nothingToUndo = action.equals("Undo") && heldCard == null;
+            boolean nothingToUndo = action.equals("Undo") && heldCard == null && !rereadFirst();
             boolean done = act(action);
             Start.count(context, 0);
             return done ? Remote.READY : nothingToUndo ? TapService.NOTHING_TO_UNDO : Remote.NOT_BY_EAR;
@@ -445,7 +504,14 @@ final class Pocket {
             speakSide("");
             return true;
         }
+        if (action.equals("Undo") && rereadFirst()) {
+            rereadAt = SystemClock.elapsedRealtime();
+            speakSide("");
+            return true;
+        }
         if (action.equals("Undo")) {
+            boolean second = rereadAt != 0;
+            rereadAt = 0;
             if (heldCard == null) {
                 say("en:Nothing to undo.", false);
                 return false;
@@ -454,9 +520,11 @@ final class Pocket {
             heldCard = null;
             answerShown = true;
             show(card, true);
-            speakSide(did("Undone"));
+            // After a first Undo that read the card again, say clearly that this one went back.
+            speakSide(second ? "en:Back one card.|p:200|" : did("Undone"));
             return true;
         }
+        rereadAt = 0;
         if (action.equals("Bury card") || action.equals("Suspend card")) {
             sendHeld();
             ContentValues v = values(card);
@@ -489,6 +557,13 @@ final class Pocket {
         }
         next(after, did(action));
         return true;
+    }
+
+    /** Whether an Undo now only reads the card again, the first of two. */
+    private boolean rereadFirst() {
+        if (!Inputs.undoRereads(context) || card == null) return false;
+        boolean soon = SystemClock.elapsedRealtime() - rereadAt < UNDO_AGAIN_MS || tts != null && tts.isSpeaking();
+        return rereadAt == 0 || !soon;
     }
 
     /** What was just done, to say before the next card, if that setting is on. */

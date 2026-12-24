@@ -38,14 +38,17 @@ public final class Inputs {
         set(c, TAP, on ? SHOW_CARD : NONE);
     }
 
+    /** Turns all reading aloud off or on, the same switch as on the phone's first screen. */
+    public static final String VOICE = "Voice on/off";
+
     /** Nothing at all. */
     public static final String NONE = "";
     public static final String SCROLL_UP_STEP = "Scroll up", SCROLL_DOWN_STEP = "Scroll down";
 
-    /** Every action there is. The watch shows them as they are, and all but the last press something in AnkiDroid. */
+    /** Every action there is. The watch shows them as they are; all but the last two press something in AnkiDroid. */
     public static final List<String> ACTIONS = Arrays.asList("Show answer", "Again", "Hard", "Good", "Easy", "Undo",
             "Replay", SCROLL_UP_STEP, SCROLL_DOWN_STEP, "Bury card", "Bury note", "Suspend card", "Suspend note",
-            "Mark note", "Red flag", "Orange flag", "Green flag", "Blue flag", SHOW_CARD);
+            "Mark note", "Red flag", "Orange flag", "Green flag", "Blue flag", SHOW_CARD, VOICE);
 
     /** What each input does until it's changed. The same list is in watchapp/src/c/main.c. */
     private static final String[] DEFAULTS = {
@@ -63,6 +66,8 @@ public final class Inputs {
     public static final int DECK_LIST = 16;
     /** The watch keeps the card showing from now on, or no longer. */
     public static final int KEEP_CARD = 17, DROP_CARD = 18;
+    /** Hold Select on the watch's deck list: reading aloud off or on. */
+    public static final int VOICE_SWITCH = 19;
 
     public static String get(Context c, int input) {
         if (input == SCROLL_UP) return SCROLL_UP_STEP;
@@ -102,6 +107,8 @@ public final class Inputs {
     public static final int DISP_HOLD_CARD = 16;
     public static final int DISP_START_CARD = 32;
     public static final int DISP_AUTOSCROLL = 64;
+    /** Not a setting: sent to the watch so that it shows whether reading aloud is off (see muted). */
+    public static final int DISP_MUTED = 512;
     /** Bits 7 and 8: the smallest card text, 0 small (Gothic 18), 1 medium (24), 2 large (28). */
     private static final int DISP_TEXT_SHIFT = 7, DISP_TEXT = 3 << DISP_TEXT_SHIFT;
 
@@ -117,7 +124,12 @@ public final class Inputs {
     private static final int DISP_ON = DISP_HOLD_CARD | DISP_START_CARD;
 
     public static int display(Context c) {
-        return prefs(c).getInt("display", 0) & ~4 ^ DISP_ON;
+        return prefs(c).getInt("display", 0) & ~4 & ~DISP_MUTED ^ DISP_ON;
+    }
+
+    /** What the watch is sent: the settings, and whether reading aloud is off. */
+    static int displayForWatch(Context c) {
+        return display(c) | (muted(c) ? DISP_MUTED : 0);
     }
 
     /** Whether the watch shows every card: always (a setting, default off), or since it asked for that. */
@@ -146,6 +158,46 @@ public final class Inputs {
 
     public static void setVibeLevel(Context c, int level) {
         prefs(c).edit().putInt("vibe_level", level).apply();
+    }
+
+    /**
+     * Starting a deck from the watch while the phone is unlocked: open it in AnkiDroid on the phone, or
+     * (default) review it on the watch and leave the phone free for other things, unless AnkiDroid is
+     * on the screen already. Decks that need the phone (neither read aloud nor ticked for the watch)
+     * always open on the phone.
+     */
+    public static final int START_PHONE = 0, START_IF_ANKI = 1;
+
+    public static int startWhere(Context c) {
+        return prefs(c).getInt("start_where", START_IF_ANKI);
+    }
+
+    public static void setStartWhere(Context c, int where) {
+        prefs(c).edit().putInt("start_where", where).apply();
+    }
+
+    /**
+     * Unlocking the phone during a review on the watch: carry on on the watch until AnkiDroid's review
+     * screen is opened (default), or hand the review over to AnkiDroid's screen at once.
+     */
+    public static boolean unlockKeeps(Context c) {
+        return prefs(c).getBoolean("unlock_keeps", true);
+    }
+
+    public static void setUnlockKeeps(Context c, boolean on) {
+        prefs(c).edit().putBoolean("unlock_keeps", on).apply();
+    }
+
+    /**
+     * Reviewing by ear: the first Undo reads the card again, and a second one soon after goes back to
+     * the card before. Default on. Off: every Undo goes back.
+     */
+    public static boolean undoRereads(Context c) {
+        return prefs(c).getBoolean("undo_rereads", true);
+    }
+
+    public static void setUndoRereads(Context c, boolean on) {
+        prefs(c).edit().putBoolean("undo_rereads", on).apply();
     }
 
     /** When the remote opens on the watch by itself. */
@@ -243,7 +295,13 @@ public final class Inputs {
 
     /** Whether and how the card is shown in Android Auto (CarDisplay.OFF and so on). */
     public static int car(Context c) {
-        return prefs(c).getInt("car", CarDisplay.OFF);
+        SharedPreferences p = prefs(c);
+        // 0.26.0 made big text without the title lines the first choice: switch to it once.
+        if (!p.getBoolean("car_v26", false)) {
+            int was = p.getInt("car", CarDisplay.OFF);
+            p.edit().putBoolean("car_v26", true).putInt("car", was == CarDisplay.OFF ? was : CarDisplay.BIG_ONLY).apply();
+        }
+        return p.getInt("car", CarDisplay.OFF);
     }
 
     public static void setCar(Context c, int mode) {
@@ -289,6 +347,9 @@ public final class Inputs {
     public static void setMuted(Context c, boolean on) {
         prefs(c).edit().putBoolean("muted", on).apply();
         Scripts.forget();
+        if (on) Pocket.hush();  // a card being read stops at once
+        AloudTile.refresh(c);
+        WatchLink.sendDisplay(c);
     }
 
     public static boolean aloud(Context c) {

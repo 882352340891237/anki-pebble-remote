@@ -17,6 +17,7 @@ enum { IN_UP, IN_SELECT, IN_DOWN, IN_HOLD_UP, IN_HOLD_SELECT, IN_HOLD_DOWN,
        IN_SCROLL_UP = 13, IN_SCROLL_DOWN = 14,  // scroll the card on the phone
        IN_DECKS = 16,                           // send the deck list
        IN_FOLLOW_ON = 17, IN_FOLLOW_OFF = 18,   // send every card from now on, or stop
+       IN_VOICE = 19,                           // reading aloud off or on (Hold Select on the deck list)
        START_DECK_BASE = 1000 };                // 1000 + n: start line n of the deck list (START_DECK = n)
 
 // Helper status codes (Remote, TapService and Start in the helper), plus watch-side ones from 100.
@@ -33,7 +34,8 @@ enum { DISP_LIGHT = 1,         // backlight on presses (see dark_after_press)
        DISP_HOLD_KEEP = 16,    // a hold on the screen (no slide) keeps the card showing, or stops it
        DISP_START_KEEP = 32,   // a review started from the watch starts with the card showing
        DISP_AUTOSCROLL = 64,   // a long card scrolls by itself, slowly (sliding always scrolls it)
-       DISP_TEXT = 128 | 256 };  // the smallest card text, 0-2 (see card_min_tier)
+       DISP_TEXT = 128 | 256,  // the smallest card text, 0-2 (see card_min_tier)
+       DISP_MUTED = 512 };     // not a setting: the helper says reading aloud is off
 
 // Kept on the watch. 0 to 12 are the input labels; 107 was used up to 0.20.0.
 enum { PERSIST_VIBES = 100, PERSIST_DISPLAY = 101, PERSIST_VIBE_LEVEL = 102, PERSIST_SCROLL = 103,
@@ -113,6 +115,7 @@ void flash(int input, bool fail);
 void send_now(int input);
 void send_input(int input);
 void follow_sync(void);
+void show_toast(const char *text);
 void outbox_sent(DictionaryIterator *it, void *ctx);
 void outbox_failed(DictionaryIterator *it, AppMessageResult reason, void *ctx);
 void inbox_received(DictionaryIterator *it, void *ctx);

@@ -177,6 +177,25 @@ static void draw_header(GContext *ctx, int w, const char *tag) {
   graphics_draw_line(ctx, GPoint(4, 22), GPoint(w - 5, 22));
 }
 
+// A small speaker, 11 x 9, left edge x, top y: with sound waves while reading aloud is on, crossed
+// out when it is off.
+static void draw_voice(GContext *ctx, int x, int y) {
+  bool off = app.display & DISP_MUTED;
+  GColor c = off ? GColorLightGray : GColorWhite;
+  graphics_context_set_fill_color(ctx, c);
+  graphics_context_set_stroke_color(ctx, c);
+  graphics_fill_rect(ctx, GRect(x, y + 3, 2, 3), 0, GCornerNone);
+  for (int i = 0; i < 4; i++) graphics_draw_line(ctx, GPoint(x + 2 + i, y + 3 - i), GPoint(x + 2 + i, y + 5 + i));
+  if (off) {
+    graphics_context_set_stroke_color(ctx, PBL_IF_COLOR_ELSE(GColorRed, GColorWhite));
+    graphics_draw_line(ctx, GPoint(x + 7, y + 2), GPoint(x + 10, y + 6));
+    graphics_draw_line(ctx, GPoint(x + 10, y + 2), GPoint(x + 7, y + 6));
+  } else {
+    graphics_draw_line(ctx, GPoint(x + 7, y + 3), GPoint(x + 7, y + 5));
+    graphics_draw_line(ctx, GPoint(x + 9, y + 1), GPoint(x + 9, y + 7));
+  }
+}
+
 #define HOW_ARROW 13  // width of the drawn arrow in a hint, with its gaps
 
 // A hint such as "Tap>card   Hold>toggle card ", drawn with a small arrow for each ">", then an
@@ -456,7 +475,10 @@ static bool all_grey(void) {
 }
 
 static void draw_decks(GContext *ctx, int w, int h) {
-  draw_header(ctx, w, "Choose a deck");
+  draw_header(ctx, w - 16, "Choose a deck");
+  draw_voice(ctx, w - 17, 6);
+  graphics_context_set_stroke_color(ctx, LINE_COLOR);
+  graphics_draw_line(ctx, GPoint(4, 22), GPoint(w - 5, 22));
   int row = 30, rows = (h - 24 - (start_problem() ? 28 : 20)) / row;  // a note needs more room than the hint
   int vis[MAX_DECKS], nv = 0, sel = 0;
   for (int n = 0; n < app.deck_count; n++) {
@@ -515,6 +537,12 @@ static void draw_decks(GContext *ctx, int w, int h) {
   const char *how = !all_grey() && deck_has_kids(n) && !app.decks[n].open ? "Select>open"
                   : app.decks[n].grey ? that_fits(locked, fonts_get_system_font(FONT_KEY_GOTHIC_14), w - 8)
                   : "Select>start";
+  // Where to turn reading aloud off or on, where there is room for it.
+  static char both[80];
+  if (w >= 180 && !app.decks[n].grey) {
+    snprintf(both, sizeof(both), "%s   Hold>voice %s", how, (app.display & DISP_MUTED) ? "on" : "off");
+    how = both;
+  }
   if (!start_problem()) draw_footer(ctx, w, h, how, GColorLightGray);
 }
 
@@ -660,6 +688,7 @@ static void canvas_draw(GContext *ctx, int w, int h) {
                                   : status_quiet() ? PBL_IF_COLOR_ELSE(GColorGreen, GColorWhite)
                                                    : PBL_IF_COLOR_ELSE(GColorRed, GColorWhite));
   graphics_fill_circle(ctx, GPoint(w - 8, 8), 4);
+  draw_voice(ctx, w - 30, 4);
   const char *hint = glance_hint();
   if (hint) {  // how to see the card, under the status dot, right-aligned
     int hw = draw_how(ctx, 0, -1000, w, hint, GColorLightGray, NULL, GColorLightGray, false);  // measure (off screen)

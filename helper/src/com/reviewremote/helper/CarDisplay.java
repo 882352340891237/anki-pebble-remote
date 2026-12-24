@@ -35,9 +35,14 @@ import java.util.concurrent.Executors;
  * can't get in the way of headphone buttons or music elsewhere.
  */
 public class CarDisplay extends MediaBrowserService {
-    /** The setting: off, the card's text as a picture, or as a song's title. */
-    /** BOTH = the big picture and the card's words in the title line too. Stored values never change. */
-    static final int OFF = 0, PICTURE = 1, TITLE = 2, BOTH = 3;
+    /**
+     * The setting: off, the card's text as a picture (with "Question" or "Answer" and the deck under it),
+     * as a song's title, both of those, or the picture alone with no lines under it (the default since
+     * 0.26.0). Stored values never change.
+     */
+    static final int OFF = 0, PICTURE = 1, TITLE = 2, BOTH = 3, BIG_ONLY = 4;
+    /** Android Auto cuts a longer title off at the card's edge. */
+    private static final int SHORT_TITLE = 22;
 
     /** Where Android Auto says whether it is connected (what androidx.car.app's CarConnection reads). */
     private static final Uri CONNECTION = Uri.parse("content://androidx.car.app.connection");
@@ -202,14 +207,22 @@ public class CarDisplay extends MediaBrowserService {
         if (question.isEmpty()) {
             title = "No card yet";
             below = "Start a review in AnkiDroid";
+        } else if (mode(app) == BIG_ONLY) {
+            title = "";
+            below = "";
+            m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CardPicture.draw(question, answer, true));
         } else if (mode(app) == PICTURE) {
             title = deck.isEmpty() ? "All done" : answer.isEmpty() ? "Question" : "Answer";
             below = deck;
-            m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CardPicture.draw(question, answer));
+            m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CardPicture.draw(question, answer, false));
+        } else if (mode(app) == BOTH) {
+            // The picture has it all: the title only needs to be short and clear.
+            title = shortTitle(answer.isEmpty() ? question : answer);
+            below = answer.isEmpty() ? deck : shortTitle(question);
+            m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CardPicture.draw(question, answer, false));
         } else {
             title = oneLine(answer.isEmpty() ? question : answer);
             below = answer.isEmpty() ? deck : oneLine(question);
-            if (mode(app) == BOTH) m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, CardPicture.draw(question, answer));
         }
         return m.putString(MediaMetadata.METADATA_KEY_MEDIA_ID, REVIEW)
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
@@ -217,6 +230,20 @@ public class CarDisplay extends MediaBrowserService {
                 .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, title)
                 .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, below)
                 .build();
+    }
+
+    /**
+     * A title short enough to show whole: notes in brackets go first, as long as something is left,
+     * then words from the end.
+     */
+    static String shortTitle(String s) {
+        s = oneLine(s);
+        String bare = s.replaceAll("\\s*[(\\[][^)\\]]*[)\\]]\\s*", " ").trim();
+        if (!bare.isEmpty()) s = bare;
+        if (s.length() <= SHORT_TITLE) return s;
+        int cut = s.lastIndexOf(' ', SHORT_TITLE - 1);
+        if (cut < SHORT_TITLE / 2) cut = SHORT_TITLE - 1;
+        return s.substring(0, cut).replaceAll("[\\s,;:]+$", "") + "\u2026";
     }
 
     static String oneLine(String s) {

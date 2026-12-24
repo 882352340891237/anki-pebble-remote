@@ -151,12 +151,20 @@ public final class WatchLink {
     }
 
     /** Builds the message that tells the watch the helper status, settings and every input's label. */
+    /** Sends the watch its screen settings again, if the remote is open: reading aloud went off or on. */
+    static void sendDisplay(Context c) {
+        if (!ListenerService.remoteOpen) return;
+        Bundle dict = new Bundle();
+        putInt(dict, KEY_DISPLAY, Inputs.displayForWatch(c));
+        for (String p : pebbleApps(c)) send(c, p, null, dict);
+    }
+
     static Bundle statusAndLabels(Context c) {
         Bundle dict = new Bundle();
         putInt(dict, KEY_STATUS, Remote.status(c));
         putInt(dict, KEY_VIBES, Inputs.vibes(c));
         putInt(dict, KEY_VIBE_LEVEL, Inputs.vibeLevel(c));
-        putInt(dict, KEY_DISPLAY, Inputs.display(c));
+        putInt(dict, KEY_DISPLAY, Inputs.displayForWatch(c));
         putInt(dict, KEY_SCROLL, Inputs.scrollMode(c));
         Start.describe(c, dict);
         for (int i = 0; i < Inputs.COUNT; i++) {

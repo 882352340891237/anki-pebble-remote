@@ -94,6 +94,9 @@ static void demo(void) {
 #ifdef DEMO_TEXT        // the smallest card text, 0-2
   app.display |= DEMO_TEXT << 7;
 #endif
+#ifdef DEMO_MUTED        // reading aloud is off
+  app.display |= DISP_MUTED;
+#endif
 #ifdef DEMO_AUTOSCROLL   // "Scroll long cards by themselves" on
   app.display |= DISP_AUTOSCROLL;
   autoscroll_start();

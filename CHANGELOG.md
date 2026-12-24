@@ -367,3 +367,15 @@ Helper only; the watch app stays 0.24.0.
 Helper only; the watch app stays 0.24.0.
 
 - Android Auto: a third choice, Both: the big text, and the card's words in the song title too. Android Auto fades the big text in some cars, and the song title isn't faded. The choice you had stays as it was.
+
+## 0.26.0 (24 December 2026)
+
+Watch app and helper 0.26.0. Install both together.
+
+- Starting a deck on the watch with the phone unlocked now reviews it on the watch and leaves the phone free for other things, unless AnkiDroid is on the screen. A setting under Opening and closing keeps the old way (open AnkiDroid on the phone). Decks that need the phone always open there.
+- Unlocking the phone during a review on the watch carries on on the watch, until AnkiDroid's review screen is opened, which then takes over. A card is never graded from both. A setting hands over at once instead, as before.
+- Reading aloud can be turned off and on from the watch: hold Select on the deck list, or set any input to "Voice on/off". The watch, the phone app and the quick settings tile always agree. A small speaker at the top of the watch shows which way it is; turning it off stops a card being read at once.
+- Reviewing by ear: the first Undo reads the card again, and a second Undo within 10 seconds goes back a card and says "Back one card". A setting under Controls makes every Undo go back, as before.
+- Android Auto: new first choice, big text with nothing under it, which can use more of the height. Phones that showed the card in the car switch to it once; the other choices stay. "Big text and song title" shortens the title at a word and drops notes in brackets, and the big text stays clear of the title lines.
+- Reading aloud: "table" is read "the table" when the answer is "la mesa", and "walk" is read "to walk" when the answer is "caminar (v)". One switch for both, under Wording.
+- Reading aloud: Spanish nouns that end in -s without being plural are read with "el", as in "el paraguas".
