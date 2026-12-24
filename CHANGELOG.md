@@ -386,3 +386,7 @@ Helper only; the watch app stays 0.26.0.
 
 - Reading aloud > Voices: the speech engine in use, and for each of your languages whether a voice is installed, online only or missing. Buttons open the engine's voice download screen and the phone's Text-to-speech settings, with steps, and links to two other engines (Speech Services by Google, RHVoice). The app still has no internet permission: it only opens those screens.
 - How it works: a page on the first screen that explains the watch, the two ways into AnkiDroid, starting on the watch, reading aloud, the screen off and Android Auto.
+
+## Watch app 0.26.1 (24 December 2026)
+
+- Short cards with letters the biggest watch font lacks (such as ê, ß or Ü) were drawn with those letters tiny. Such cards now start at the next font size, which has them.

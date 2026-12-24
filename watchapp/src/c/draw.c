@@ -252,17 +252,22 @@ static void draw_footer(GContext *ctx, int w, int h, const char *how, GColor c) 
   draw_how(ctx, -1, h - 19, w, how, c, NULL, c, false);
 }
 
-// True if the text only uses Latin-1 letters (é, ñ, ü...). Bitham, the biggest font, has no
-// others (no macrons, for example), so such cards start at Gothic.
-static bool latin1_only(const char *t) {
-  for (const unsigned char *p = (const unsigned char *)t; *p; p++) {
-    if (*p >= 0xC4 && *p < 0xF8) return false;  // UTF-8 lead byte above U+00FF
+// True if Bitham, the biggest font, has every letter. Beyond plain ASCII it only has some: no ê, ã, ß or Ü,
+// for example, which come out tiny. Found by drawing U+00A0 to U+00FF in all three Bitham sizes used here.
+static bool bitham_has(const char *t) {
+  static const char HAS[] = "¡¢£©«®°»¿ÁÃÇÉÍÑÓÚàáäåçèéìíñòóöùúüý";  // two bytes each
+  for (const char *p = t; *p; p++) {
+    if (!(*p & 0x80)) continue;
+    const char *h = HAS;
+    while (*h && !(h[0] == p[0] && h[1] == p[1])) h += 2;
+    if (!*h) return false;
+    p++;
   }
   return true;
 }
 
 // Card text sizes, biggest first: the question bold, the answer the same size in its own colour.
-// Bitham only has Latin-1 letters, so other cards start at Gothic 28.
+// Bitham lacks many letters, so cards with those start at Gothic 28 (see bitham_has).
 // Bitham 30 has no light weight, so at that size both are bold (the answer still in green).
 #define CARD_TIERS 5
 #define CARD_BITHAM 2  // tiers below this use Bitham
@@ -298,7 +303,7 @@ static int card_tail(int tier) { return tier == 0 ? 8 : tier == 1 ? 4 : 0; }
 // Picks the biggest tier (from first to last) at which question and answer fit in view;
 // returns the last one if none does. Fills the fonts and sizes.
 static int card_fit(int first, int last, int tw, int view, GFont *fq, GFont *fa, GSize *qs, GSize *as, int *total) {
-  if (first < CARD_BITHAM && !(latin1_only(app.card_q) && latin1_only(app.card_a))) first = CARD_BITHAM;
+  if (first < CARD_BITHAM && !(bitham_has(app.card_q) && bitham_has(app.card_a))) first = CARD_BITHAM;
   // Short cards: the biggest Bitham size at which question and answer each stay on one
   // line, so "el paraguas" isn't split over two lines just to be big.
   for (int j = first; j <= last && j < CARD_BITHAM; j++) {
