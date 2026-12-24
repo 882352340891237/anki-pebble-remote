@@ -406,3 +406,14 @@ Watch app 0.26.3 and phone app 0.27.1.
 - New icon, the same on the phone and the watch: a watch with the Good and Again buttons beside it. The watch's menu icon is a simpler drawing of it, with its own black and white version.
 - Android Auto: Big text size, Narrow or Wide. Narrow (the default) is as before, for the card beside the map. Wide uses the whole picture, for Android Auto's full screen player. The picture changes straight away. The app can't tell which one the car shows.
 - Android Auto: a single word too long for the width is made smaller instead of being split.
+
+## 0.27.2 (24 December 2026)
+
+Phone app only; the watch app stays 0.26.3. Reading aloud, after trying 20 popular shared decks:
+
+- Hidden text on a card is no longer read out.
+- Phonetic spelling, and pinyin beside Chinese characters, are skipped.
+- Questions in Korean, Japanese, Russian and other alphabets keep their question mark, so they can sound like questions.
+- More formulas are read as words, including chemistry.
+- If your own language has another alphabet, English is no longer read in your language's voice.
+- Cards where you type the answer now read the answer, and show it on the watch.
