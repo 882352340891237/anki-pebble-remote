@@ -1,4 +1,6 @@
-# Pebble appstore listing (not published yet)
+# Pebble appstore listing
+
+Live since watch app 0.28.0: https://apps.repebble.com/d6c93502fff745dbb340d465
 
 The appstore hosts only the watch app. The phone app is downloaded from this repository.
 
@@ -22,14 +24,17 @@ Review AnkiDroid cards hands-free with your Pebble. The author made it for revie
 - Grade with buttons, or with swipes and taps on the Pebble Time 2
 - Undo, replay audio, bury, suspend, mark and flag
 - Change what each button, swipe and tap does
-- Pick a deck on the watch, or start in AnkiDroid and the watch app opens by itself
+- Pick a deck on the watch, or start in AnkiDroid and the watch app opens and closes by itself
 - Read the card on the watch (text only, any alphabet)
 - Cards left, time spent and time to go
 - Cards read aloud by your phone's text-to-speech voices, with each language in its own voice. Plain text cards are enough: no audio or text-to-speech set up in them
-- Pick the voice for each language, and make your own rules for the signs on your cards
+- Pick the voice for each language
+- Your own rules for signs and short forms, which a chatbot can write for you
 - Carry on with the phone's screen off, or while you use the phone for something else
-- Turn the voice off and on from the watch
+- Turn the voice off and on from the watch or phone
 - Show the card in big text in Android Auto
+- Settings for buzzes, backlight and text size
+- Copy and paste all your settings
 
 Controls to start with
 Up: Good. Hold Up: Easy.
@@ -46,7 +51,7 @@ What to know first
 - It uses Android's Accessibility feature to press AnkiDroid's buttons. You can leave that off and review on the watch only.
 - A card can mix your own language and one other. The voice is picked automatically and is sometimes wrong.
 
-Privacy: the Android app has no internet permission, and there are no accounts, ads or tracking. Card text goes to the watch, to your phone's text-to-speech engine and, if you turn it on, to Android Auto. An online text-to-speech engine may send it on.
+Privacy: the Android app has no internet permission, and there are no accounts, ads or tracking. Card text goes to the watch, to your phone's text-to-speech engine and, if you turn it on, to Android Auto. An online text-to-speech engine may send it on. If you use a chatbot to write rules, you send it your cards yourself.
 
 Thanks to the makers of AnkiDroid, the free, open source app this one depends on.
 
@@ -56,5 +61,5 @@ Free and open source (GPLv3). Vibe coded with Claude. Not affiliated with Anki, 
 ## Release notes
 
 ```
-First release on the store. Needs the free Android app, version 0.27.0 or newer: https://github.com/882352340891237/hands-free-review-for-ankidroid
+First release on the store. Needs the free Android app, version 0.29.0 or newer: https://github.com/882352340891237/hands-free-review-for-ankidroid
 ```

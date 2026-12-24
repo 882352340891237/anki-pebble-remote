@@ -13,19 +13,19 @@ Review **AnkiDroid** cards hands-free with a Pebble watch. The author made it to
 
 Formerly called Anki Pebble Remote, and Review Remote on the watch and phone.
 
-Needs [AnkiDroid](https://github.com/ankidroid/Anki-Android) and Android 8 or newer. AnkiDroid can be in any language, though only English has been tried. Not on the Pebble app store yet. Only tested on the author's Pebble Time 2 and phone. Other Pebbles have only been tried in the emulator.
+Needs [AnkiDroid](https://github.com/ankidroid/Anki-Android) and Android 8 or newer. AnkiDroid can be in any language, though only English has been tried. The watch app is on the [Pebble app store](https://apps.repebble.com/d6c93502fff745dbb340d465). Only tested on the author's Pebble Time 2 and phone. Other Pebbles have only been tried in the emulator.
 
 ## Download
 
-Get both files on your Android phone:
+You need both, on your Android phone:
 
 - **[Phone app (.apk)](https://github.com/882352340891237/hands-free-review-for-ankidroid/raw/main/release/hands-free-review-helper.apk)**
-- **[Watch app (.pbw)](https://github.com/882352340891237/hands-free-review-for-ankidroid/raw/main/release/hands-free-review.pbw)**
+- **[Watch app (.pbw)](https://github.com/882352340891237/hands-free-review-for-ankidroid/raw/main/release/hands-free-review.pbw)**, or from the [Pebble app store](https://apps.repebble.com/d6c93502fff745dbb340d465)
 
-Both are called **Hands-free Review** once installed. Already have the watch app from the Pebble app store? Then you only need the phone app.
+Both are called **Hands-free Review** once installed.
 
 1. Open the .apk and install it. Allow installs from your browser if Android asks.
-2. Open the .pbw with the Pebble app.
+2. Open the .pbw with the Pebble app, or add the watch app from the store.
 3. Open Hands-free Review on the phone. Tap the box at the top and fix what it lists, until it says **Ready**. The main step is turning on **Hands-free Review taps** in Android's Accessibility settings. Without it, the remote still works for reviews on the watch through AnkiDroid's API, but the phone screen doesn't follow and undo only goes back one card.
 4. Start a review in AnkiDroid. The remote opens on the watch.
 
@@ -155,7 +155,7 @@ If a card has its own audio, that plays and the app reads the rest. To have the 
 |---|---|---|
 | Where you review | On the watch | On the phone, the watch or by ear |
 | Setup | One permission | One for reviews on the watch, two for everything, and more settings |
-| Install | Pebble app store, plus an .apk from GitHub | Both files from GitHub |
+| Install | Pebble app store, plus an .apk from GitHub | Pebble app store or GitHub, plus an .apk from GitHub |
 | Scroll a long card | Up and Down buttons | Slide a finger, or by itself |
 | Grade | Hold a button. Again is Back | Press, hold, swipe or tap. Can be changed |
 | Undo | No | Yes |
