@@ -215,6 +215,9 @@ static void glance_touch(const TouchEvent *e) {
   }
 }
 
+// The top right corner of the remote screen, where the speaker is: big enough to hit while walking.
+static bool voice_spot(int x, int y) { return x >= PBL_DISPLAY_WIDTH - 50 && y < 32; }
+
 static void touch_handler(const TouchEvent *e, void *ctx) {
   static int16_t x0, y0, ylast;
   static bool down;
@@ -263,6 +266,10 @@ static void touch_handler(const TouchEvent *e, void *ctx) {
     return;
   }
   int dx = e->x - x0, dy = e->y - y0;
+  if (abs(dx) < 12 && abs(dy) < 12 && !card_mode() && voice_spot(x0, y0)) {
+    send_input(IN_VOICE);  // the speaker by the clock: reading aloud off or on, never a grade
+    return;
+  }
   if (abs(dx) < 12 && abs(dy) < 12) on_tap();
   else if (abs(dx) >= 30 && abs(dx) > abs(dy)) send_input(dx < 0 ? IN_SWIPE_LEFT : IN_SWIPE_RIGHT);
   else if (abs(dy) >= 30 && abs(dy) > abs(dx)) {
@@ -280,13 +287,10 @@ static void flick_handler(AccelAxisType axis, int32_t direction) {
 
 static bool s_flick;  // listening for wrist flicks
 
-// Turns touch and flick on only when they do something.
+// Turns touch on where the watch has it, and the wrist flick only when it does something.
 void apply_inputs(void) {
-  bool want_touch = false;
-  for (int i = IN_TAP; i <= IN_SWIPE_DOWN; i++) if (app.labels[i][0]) want_touch = true;
-  if (app.labels[IN_DOUBLE_TAP][0] || app.scroll != SCROLL_OFF) want_touch = true;
-  if (app.display & (DISP_HOLD_KEEP | DISP_CARDS)) want_touch = true;  // a hold puts the card away, a tap brings it back
-  want_touch = want_touch && touch_service_is_enabled();
+  // Touch is always wanted where there is any: at least a tap on the speaker turns reading aloud off or on.
+  bool want_touch = touch_service_is_enabled();
   bool want_flick = app.labels[IN_FLICK][0] != '\0';
   if (want_touch != app.touch) {
     if (want_touch) touch_service_subscribe(touch_handler, NULL); else touch_service_unsubscribe();

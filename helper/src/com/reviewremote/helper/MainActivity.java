@@ -61,7 +61,7 @@ public class MainActivity extends Page {
         int d = Inputs.display(this);
         watch.below((d & Inputs.DISP_CARDS) != 0 ? "Shows every card" : Inputs.glance(this) ? "Tap it to see the card"
                 : (d & Inputs.DISP_HOLD_CARD) != 0 ? "Hold a finger on it to see the card" : "Doesn't show the card");
-        opening.below(new String[] {"Opens when a review starts", "Opens with AnkiDroid", "Opens only from the watch"}[Inputs.openWhen(this)]);
+        opening.below(new String[] {"Opens when a review starts", "Opens with AnkiDroid", "Opens only from the watch", "Opens whenever the review screen shows"}[Inputs.openWhen(this)]);
         aloud.below(reading());
         boolean muted = Inputs.muted(this);
         voice.set(!muted);  // also when the tile changed it

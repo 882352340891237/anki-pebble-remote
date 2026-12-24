@@ -78,12 +78,22 @@ public class TapService extends AccessibilityService {
             if (!((PowerManager) getSystemService(POWER_SERVICE)).isInteractive()) return;
             main.postDelayed(this, dismissed ? 2 * AWAY_CHECK_MS : AWAY_CHECK_MS);
             Boolean there = ankiOnScreen();
-            if (there == null) return;  // locked, or only the notifications are showing
+            if (there == null) {  // locked, or only the notifications are showing
+                reviewGoneSince = 0;
+                return;
+            }
             if (Pocket.watchOnly()) there = true;  // reviewing on the watch with the phone in use: not left
             long now = SystemClock.elapsedRealtime();
             if (there != lastThere) {
                 lastThere = there;
                 Start.changed(TapService.this);
+            }
+            // Closing after the review screen has gone: AnkiDroid left, or on another of its screens.
+            if (dismissed || there && (reviewShowing || Pocket.watchOnly())) reviewGoneSince = 0;
+            else if (reviewGoneSince == 0) reviewGoneSince = now;
+            else if (closing() && now - reviewGoneSince >= Inputs.closeAfter(TapService.this) * 1000L) {
+                closeRemote();
+                return;
             }
             if (there) {
                 awaySince = 0;
@@ -92,18 +102,25 @@ public class TapService extends AccessibilityService {
                 awaySince = now;
             } else if (dismissed) {
                 if (now - awaySince >= GONE_MS) forgetReview();
-            } else {
-                int when = Inputs.closeWhen(TapService.this);
-                boolean close = wasThere && when != Inputs.CLOSE_NEVER;
-                if (close && now - awaySince >= (when == Inputs.CLOSE_NOW ? GONE_MS : MINUTE_MS)) closeRemote();
-                if (!close && now - awaySince >= MINUTE_MS) {
-                    resting = true;
-                    main.removeCallbacks(this);
-                    main.postDelayed(this, REST_CHECK_MS);
-                }
+            } else if (!closing() && now - awaySince >= MINUTE_MS) {
+                resting = true;
+                main.removeCallbacks(this);
+                main.postDelayed(this, REST_CHECK_MS);
             }
         }
     };
+
+    /** When AnkiDroid's review screen was last seen to go, while the remote is open; 0 while it shows. */
+    private long reviewGoneSince;
+
+    /**
+     * Whether the remote closes by itself once the review screen has gone: only if the phone opened it.
+     * A review started on the watch, or one going on with the screen off, stays open.
+     */
+    private boolean closing() {
+        return ListenerService.remoteOpen && ListenerService.openedByPhone && Inputs.closeAfter(this) != Inputs.NEVER
+                && !Pocket.watchOnly();
+    }
 
     /** The remote opened on the watch, or the phone's screen came on. */
     static void checkAway() {
@@ -117,7 +134,9 @@ public class TapService extends AccessibilityService {
         Remote.log(this, "AnkiDroid has gone from the screen: closing the remote on the watch");
         WatchLink.stopApp(this);
         ListenerService.remoteOpen = false;
+        ListenerService.openedByPhone = false;
         ListenerService.keepCard = false;
+        reviewGoneSince = 0;
         forgetReview();
     }
 
@@ -158,7 +177,7 @@ public class TapService extends AccessibilityService {
     static boolean closedBeforeLock() {
         TapService s = instance;
         if (s == null || s.awaySince == 0 || SystemClock.elapsedRealtime() - s.awaySince < AWAY_CHECK_MS) return false;
-        if (ListenerService.remoteOpen && s.wasThere && Inputs.closeWhen(s) != Inputs.CLOSE_NEVER) s.closeRemote();
+        if (s.wasThere && s.closing()) s.closeRemote();
         return true;
     }
 
@@ -264,11 +283,15 @@ public class TapService extends AccessibilityService {
         int when = Inputs.openWhen(this);
         // Another review while the remote is already open needs nothing.
         // Closed with Back on the watch: it stays closed until AnkiDroid has been left.
-        boolean open = !ListenerService.dismissed && (when == Inputs.OPEN_REVIEW && started
+        // Always: each time the review screen appears, also after Back on the watch (but not again
+        // while the same review screen stays up).
+        boolean open = when == Inputs.OPEN_ALWAYS && started && !ListenerService.remoteOpen
+                || !ListenerService.dismissed && (when == Inputs.OPEN_REVIEW && started
                 || when == Inputs.OPEN_ANKI && opened && !ListenerService.remoteOpen);
         if (open && now - lastStart > 20 * 1000) {
             lastStart = now;
             Remote.log(this, (started ? "Review started" : "AnkiDroid opened") + ": opening the remote on the watch");
+            ListenerService.dismissed = false;
             WatchLink.startApp(this);
         }
     }

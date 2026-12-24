@@ -7,7 +7,7 @@
 
 // Defaults match Inputs.java in the helper.
 static const char *DEFAULT_LABELS[N_INPUTS] = {
-  "Good", "Again", "Undo", "Easy", "Hard", "",
+  "Good", "Again", "Undo", "Easy", "Hard", "Voice",
   "", "Hard", "Easy", "Good", "Again", "", "Undo",
 };
 

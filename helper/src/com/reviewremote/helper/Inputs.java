@@ -52,7 +52,7 @@ public final class Inputs {
 
     /** What each input does until it's changed. The same list is in watchapp/src/c/main.c. */
     private static final String[] DEFAULTS = {
-        "Good", "Again", "Undo", "Easy", "Hard", NONE,
+        "Good", "Again", "Undo", "Easy", "Hard", "Voice on/off",
         NONE, "Hard", "Easy", "Good", "Again", NONE, "Undo",
     };
 
@@ -201,7 +201,7 @@ public final class Inputs {
     }
 
     /** When the remote opens on the watch by itself. */
-    public static final int OPEN_REVIEW = 0, OPEN_ANKI = 1, OPEN_NEVER = 2;
+    public static final int OPEN_REVIEW = 0, OPEN_ANKI = 1, OPEN_NEVER = 2, OPEN_ALWAYS = 3;
 
     public static int openWhen(Context c) {
         // Up to 0.9 this was a yes or no.
@@ -212,15 +212,35 @@ public final class Inputs {
         prefs(c).edit().putInt("open_when", when).apply();
     }
 
-    /** When it goes back to the watchface by itself, once AnkiDroid is no longer on the screen. */
-    public static final int CLOSE_NOW = 0, CLOSE_MINUTE = 1, CLOSE_NEVER = 2;
+    /**
+     * How many seconds after AnkiDroid's review screen has gone the remote goes back to the
+     * watchface, if the phone opened it; NEVER for never. Up to 0.27 this was a choice of
+     * "when you leave AnkiDroid" (about 2 s), "a minute after" or "never".
+     */
+    public static final int NEVER = -1;
+    public static final int[] CLOSE_TIMES = {2, 30, 60, 300, NEVER};
 
-    public static int closeWhen(Context c) {
-        return prefs(c).getInt("close_when", prefs(c).getBoolean("close_with_anki", true) ? CLOSE_NOW : CLOSE_NEVER);
+    public static int closeAfter(Context c) {
+        SharedPreferences p = prefs(c);
+        if (p.contains("close_after")) return p.getInt("close_after", 30);
+        if (!p.contains("close_when") && !p.contains("close_with_anki")) return 30;
+        int was = p.getInt("close_when", p.getBoolean("close_with_anki", true) ? 0 : 2);
+        return was == 0 ? 2 : was == 1 ? 60 : NEVER;
     }
 
-    public static void setCloseWhen(Context c, int when) {
-        prefs(c).edit().putInt("close_when", when).apply();
+    /** Seconds with nothing happening before the remote closes, however it was opened; NEVER for never. */
+    public static final int[] IDLE_TIMES = {30, 60, 120, 300, NEVER};
+
+    public static int idleClose(Context c) {
+        return prefs(c).getInt("idle_close", 60);
+    }
+
+    public static void setIdleClose(Context c, int seconds) {
+        prefs(c).edit().putInt("idle_close", seconds).apply();
+    }
+
+    public static void setCloseAfter(Context c, int seconds) {
+        prefs(c).edit().putInt("close_after", seconds).apply();
     }
 
     /** Spanish with Spain's accent; otherwise Latin America's. Default on. */

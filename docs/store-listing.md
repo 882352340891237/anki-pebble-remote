@@ -33,9 +33,9 @@ Review AnkiDroid cards hands-free with your Pebble. The author made it for revie
 Controls to start with
 Up: Good. Hold Up: Easy.
 Select: Again. Hold Select: Hard.
-Down: Undo.
+Down: Undo. Hold Down: voice off or on.
 Back: deck list, then exit.
-Pebble Time 2: swipe up, right, left or down for Good, Easy, Hard or Again. Double tap to undo. Hold a finger on the screen to show or hide the card. Hold, then slide, to scroll a long card.
+Pebble Time 2: swipe up, right, left or down for Good, Easy, Hard or Again. Double tap to undo. Hold a finger on the screen to show or hide the card. Hold, then slide, to scroll a long card. Tap the speaker by the clock to turn the voice off or on.
 On a question, the first grade you press shows the answer. The next one grades it.
 
 What to know first

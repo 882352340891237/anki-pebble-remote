@@ -211,21 +211,41 @@ public class SettingsActivity extends Page {
 
     private void opening() {
         group("When you use AnkiDroid on the phone");
-        choices("Open on the watch, with a buzz", new String[] {"When a review starts", "When AnkiDroid opens", "Never"},
-                Inputs.openWhen(this), new Picked() {
+        final int[] opens = {Inputs.OPEN_REVIEW, Inputs.OPEN_ALWAYS, Inputs.OPEN_ANKI, Inputs.OPEN_NEVER};
+        int open = 0;
+        for (int i = 0; i < opens.length; i++) if (opens[i] == Inputs.openWhen(this)) open = i;
+        choices("Open on the watch, with a buzz", new String[] {"When a review starts\nNot again after Back on the watch, until you leave AnkiDroid",
+                "Whenever the review screen shows\nAlso when you come back to it, and after Back on the watch",
+                "When AnkiDroid opens", "Never"}, open, new Picked() {
             @Override
             public void picked(int i) {
-                Inputs.setOpenWhen(SettingsActivity.this, i);
+                Inputs.setOpenWhen(SettingsActivity.this, opens[i]);
             }
         });
-        choices("Go back to the watchface", new String[] {"When you leave AnkiDroid\nAfter about 2 seconds",
-                "A minute after you leave AnkiDroid", "Never\nPress Back on the watch"}, Inputs.closeWhen(this), new Picked() {
+        final int[] times = Inputs.CLOSE_TIMES;
+        int close = times.length - 1;
+        for (int i = 0; i < times.length; i++) if (times[i] == Inputs.closeAfter(this)) close = i;
+        choices("Go back to the watchface once the review screen has gone", new String[] {"After 2 seconds", "After 30 seconds",
+                "After a minute", "After 5 minutes", "Never\nPress Back on the watch"}, close, new Picked() {
             @Override
             public void picked(int i) {
-                Inputs.setCloseWhen(SettingsActivity.this, i);
+                Inputs.setCloseAfter(SettingsActivity.this, times[i]);
             }
         });
-        note("Turning the phone's screen off during a review keeps the remote open.");
+        note("Only when the phone opened it. Coming back to the review screen in time keeps it open. A review started on "
+                + "the watch, or going on with the phone's screen off, stays open.");
+        final int[] idle = Inputs.IDLE_TIMES;
+        int at = idle.length - 1;
+        for (int i = 0; i < idle.length; i++) if (idle[i] == Inputs.idleClose(this)) at = i;
+        choices("Also go back to the watchface when nothing happens", new String[] {"After 30 seconds", "After a minute",
+                "After 2 minutes", "After 5 minutes", "Never"}, at, new Picked() {
+            @Override
+            public void picked(int i) {
+                Inputs.setIdleClose(SettingsActivity.this, idle[i]);
+            }
+        });
+        note("However it was opened: no press or touch on the watch, no review screen on the phone, nothing being read. "
+                + "A grade waiting for Undo is sent first. Whichever of the two times runs out first closes it.");
         group("When you start on the watch");
         choices("With the phone unlocked", new String[] {
                 "Review on the watch\nThe phone stays free for other things. If AnkiDroid is on the screen, the deck opens there.",

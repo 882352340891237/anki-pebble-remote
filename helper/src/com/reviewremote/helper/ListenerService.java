@@ -24,6 +24,10 @@ public class ListenerService extends Service {
     static volatile boolean keepCard;
     /** The remote was closed on the watch itself, with Back, and AnkiDroid hasn't been left since. */
     static volatile boolean dismissed;
+    /** When this app last asked the watch to open the remote, and whether the remote now open came from that. */
+    static volatile long phoneOpening;
+    static volatile boolean openedByPhone;
+    private static final long PHONE_OPENING_MS = 15 * 1000;
 
     /**
      * Does everything the watch asks for, in order. Shared by all bindings: when the Pebble app connects
@@ -90,8 +94,11 @@ public class ListenerService extends Service {
         if ("APP_OPENED".equals(request)) {
             Remote.log(this, "Watch opened Hands-free Review");
             keepCard = false;
+            openedByPhone = phoneOpening != 0 && android.os.SystemClock.elapsedRealtime() - phoneOpening < PHONE_OPENING_MS;
+            phoneOpening = 0;
             remoteOpen = true;
             TapService.checkAway();
+            Idle.opened(this);
             Remote.clearProblem();
             greet(pebblePackage, watchId);
             return new Bundle();
@@ -101,6 +108,7 @@ public class ListenerService extends Service {
             // When this app closes the remote, it sets remoteOpen to false first.
             if (remoteOpen) dismissed = true;
             remoteOpen = false;
+            openedByPhone = false;
             TapService.checkAway();
             keepCard = false;
             return new Bundle();
@@ -113,6 +121,7 @@ public class ListenerService extends Service {
         Bundle dict = data.getBundle("DATA_DICTIONARY");
         int input = dict == null ? -1 : WatchLink.getInt(dict, WatchLink.KEY_INPUT);
         int line = dict == null ? -1 : WatchLink.getInt(dict, WatchLink.KEY_START_DECK);
+        if (input >= 0 || line >= 0) Idle.used();  // any press, tap, scroll or deck pick
         if (line >= 0 || input == Inputs.DECK_LIST) {
             inUse();
             if (line >= 0) greetAgain = false;  // the answer says it all
@@ -137,6 +146,7 @@ public class ListenerService extends Service {
             Remote.setCardRoom(this, dict == null ? 0 : WatchLink.getInt(dict, WatchLink.KEY_STATUS));
             remoteOpen = true;
             TapService.checkAway();
+            Idle.opened(this);
             Remote.clearProblem();
             greet(pebblePackage, watchId);
             ok = true;
@@ -180,6 +190,7 @@ public class ListenerService extends Service {
         remoteOpen = true;
         TapService.checkAway();
         greetAgain = true;
+        Idle.opened(null);
     }
 
     /** Tells the watch everything it shows. The cards come after, as AnkiDroid may be asleep. */

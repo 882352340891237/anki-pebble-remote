@@ -906,6 +906,21 @@ final class Pocket {
         }
     }
 
+    /** Whether something is being read aloud now. */
+    static boolean speaking() {
+        Pocket p = instance;
+        return p != null && p.tts != null && p.tts.isSpeaking();
+    }
+
+    /** Sends the grade held back for Undo, if any, so that it isn't lost. */
+    static void sendHeldNow() {
+        Pocket p = instance;
+        if (p == null) return;
+        synchronized (p) {
+            p.sendHeld();
+        }
+    }
+
     /** Pause in the car: stops reading. The next watch press, or play, reads on. */
     static void hush() {
         Pocket p = instance;

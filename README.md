@@ -53,9 +53,10 @@ Android Auto is a mock-up. The card in it is drawn by the app.
 |---|---|
 | Up, hold Up | Good, Easy |
 | Select, hold Select | Again, Hard |
-| Down | Undo |
+| Down, hold Down | Undo, voice off or on |
 | Back | Deck list, then exit |
 | Hold Select in the deck list | Voice off or on |
+| Tap the speaker by the clock * | Voice off or on |
 | Swipe up / right / left / down * | Good / Easy / Hard / Again |
 | Double tap * | Undo |
 | Hold a finger * | Show or hide the card on the watch |
@@ -71,7 +72,7 @@ If a press fails, the watch buzzes twice and says why.
 
 ## Features
 
-**Watch.** Shows the time, cards left, time spent and an estimate of the time to go. Opens when a review starts and closes when you leave AnkiDroid. With no review open, it lists the decks with cards due. A small speaker shows if the voice is on.
+**Watch.** Shows the time, cards left, time spent and an estimate of the time to go. Opens when a review starts in AnkiDroid, or whenever its review screen shows. Closes 30 seconds after the review screen has gone if the phone opened it, and after a minute with nothing happening; both times are settings. With no review open, it lists the decks with cards due. A small speaker shows if the voice is on.
 
 **Card on the watch.** Text only, any alphabet. Shows briefly, while you want it, or always. Long cards scroll, and the smallest text size is a setting.
 

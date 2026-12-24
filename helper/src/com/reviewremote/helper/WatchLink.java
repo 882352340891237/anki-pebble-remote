@@ -168,7 +168,8 @@ public final class WatchLink {
         putInt(dict, KEY_SCROLL, Inputs.scrollMode(c));
         Start.describe(c, dict);
         for (int i = 0; i < Inputs.COUNT; i++) {
-            putText(dict, KEY_LABEL0 + i, Inputs.get(c, i));
+            String action = Inputs.get(c, i);
+            putText(dict, KEY_LABEL0 + i, action.equals(Inputs.VOICE) ? "Voice" : action);  // short enough for the watch
         }
         return dict;
     }
@@ -192,6 +193,7 @@ public final class WatchLink {
 
     /** Asks the Pebble app to open the remote on the watch (does nothing if it is already open). */
     public static void startApp(Context context) {
+        ListenerService.phoneOpening = android.os.SystemClock.elapsedRealtime();
         ask(context, "START_APP");
     }
 

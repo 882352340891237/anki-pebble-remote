@@ -424,3 +424,13 @@ Phone app only; the watch app stays 0.26.3.
 
 - With the screen off, Undo that goes back a card now shows and reads that card's question, as AnkiDroid's own Undo does. The next press shows the answer.
 - How it works, in the app and the README, now explains how it's built: the two ways into AnkiDroid, reading aloud and Android Auto.
+
+## 0.28.0 (24 December 2026)
+
+Watch app and phone app.
+
+- Voice off or on during a review: tap the speaker by the clock (Pebble Time 2), or hold Down, which now does this by default. Neither ever grades. Holding Select on the deck list still works too.
+- Opening and closing:
+  - New choice, open whenever AnkiDroid's review screen shows: also when you come back to it, and after Back on the watch (not again while the same review screen stays up).
+  - Going back to the watchface once the review screen has gone now waits 30 seconds by default (2 s, 30 s, 1 min, 5 min or never). It only applies if the phone opened the remote: a review started on the watch, or going on with the screen off, stays open. Settings from before carry over.
+  - Also going back to the watchface when nothing happens: no press or touch, no review screen on the phone, nothing being read. A minute by default (30 s, 1, 2 or 5 min, or never). A grade waiting for Undo is sent first.
