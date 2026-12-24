@@ -6,6 +6,7 @@ Review **AnkiDroid** cards hands-free with a Pebble watch. The author made it to
 - **Reading aloud:** cards are read in [any language](#languages), switching voice when the language changes.
 - **Your own TTS:** uses whichever engine and voices your phone is set to.
 - **Screen off:** the phone reads, the watch grades.
+- **Phone in use:** review on the watch while the phone does something else.
 - **Android Auto:** the card shows and is read in the car.
 
 ![Hands-free Review on a Pebble Time 2](screenshots/emery-ready.png)
@@ -30,13 +31,19 @@ Both are called **Hands-free Review** once installed.
 
 If Android says the setting is restricted: Settings > Apps > Hands-free Review > ⋮ > **Allow restricted settings**.
 
-## Demos
+## Pictures
 
-Made-up cards in the Pebble emulator.
+Made-up cards. The watch is the Pebble emulator.
 
-| Pick a deck and review | Grade from the buttons | Hold to keep the card showing |
-| :---: | :---: | :---: |
-| <img src="docs/demos/pick-a-deck.gif" width="200" alt="Opening a deck, choosing one inside it, then a card with its answer"> | <img src="docs/demos/grade-from-the-watch.gif" width="200" alt="The review screen lighting up Good, Again and Undo as each button is pressed"> | <img src="docs/demos/keep-the-card-showing.gif" width="200" alt="Holding a finger on the screen switches the card view off and back on"> |
+| Pick a deck and review | Grade from the buttons | Hold to keep the card showing | Turn the voice off or on |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/demos/pick-a-deck.gif" width="200" alt="Opening a deck, choosing one inside it, then a card with its answer"> | <img src="docs/demos/grade-from-the-watch.gif" width="200" alt="The review screen lighting up Good, Again and Undo as each button is pressed"> | <img src="docs/demos/keep-the-card-showing.gif" width="200" alt="Holding a finger on the screen switches the card view off and back on"> | <img src="docs/demos/voice-on-off.gif" width="200" alt="The speaker beside Choose a deck, first on, then crossed out"> |
+
+![The phone app: first screen, Reading aloud and Controls](docs/pictures/phone.png)
+
+![Android Auto mock-up: a card in big text beside the map](docs/pictures/android-auto.png)
+
+Android Auto is a mock-up. The card in it is drawn by the app.
 
 ## Controls
 
@@ -46,6 +53,7 @@ Made-up cards in the Pebble emulator.
 | Select, hold Select | Again, Hard |
 | Down | Undo |
 | Back | Deck list, then exit |
+| Hold Select in the deck list | Voice off or on |
 | Swipe up / right / left / down * | Good / Easy / Hard / Again |
 | Double tap * | Undo |
 | Hold a finger * | Show or hide the card on the watch |
@@ -55,21 +63,27 @@ Made-up cards in the Pebble emulator.
 
 On a question, the first grade you press shows the answer. The next one grades it.
 
-All of these except Back can be changed in the phone app. Other actions: Show answer, Replay, Scroll, Bury, Suspend, Mark, flags and Show card. A single tap and a wrist flick can be turned on.
+All of these except Back and the deck list can be changed in the phone app. Other actions: Show answer, Replay, Scroll, Bury, Suspend, Mark, flags, Show card and Voice on/off. A single tap and a wrist flick can be turned on.
 
 If a press fails, the watch buzzes twice and says why.
 
 ## Features
 
-**Watch.** Shows the time, cards left, time spent and an estimate of the time to go. Opens when a review starts and closes when you leave AnkiDroid. With no review open, it lists the decks with cards due.
+**Watch.** Shows the time, cards left, time spent and an estimate of the time to go. Opens when a review starts and closes when you leave AnkiDroid. With no review open, it lists the decks with cards due. A small speaker shows if the voice is on.
 
 **Card on the watch.** Text only, any alphabet. Shows briefly, while you want it, or always. Long cards scroll, and the smallest text size is a setting.
 
 **Reading aloud.** Set it up under **Reading aloud** in the phone app: allow access to the cards, choose the decks, then run **Test the voice and setup**. It also works with the screen on.
 
-**Screen off.** Turn the phone's screen off during a review and it carries on by ear. Works for decks that are read aloud, and silently for decks ticked under **Decks for the watch**. One switch, also a quick settings tile, turns all reading aloud off, for example while music plays.
+**Voice switch.** Turns all reading aloud off or on, for example while music plays. On the watch, in the phone app and as a quick settings tile.
 
-**Android Auto.** The card shows where a music app has its cover. Off by default. The phone app has the steps.
+**Screen off.** Turn the phone's screen off during a review and it carries on by ear. The first Undo reads the card again. A second one within 10 seconds goes back a card.
+
+**Phone in use.** Start a deck on the watch and it's reviewed there, while the phone is free for other things. Opening AnkiDroid's review screen moves the review back to the phone.
+
+Screen off and Phone in use work for decks that are read aloud, and silently for decks ticked under **Watch screen > Decks for the watch**.
+
+**Android Auto.** The card shows in big text where a music app has its cover. It can also have labels, or show as the song title. Off by default. The phone app has the steps.
 
 ## Languages
 
@@ -104,6 +118,7 @@ Text is put into words before it's read:
 | `(quick), fast, rapid` | **quick** (stressed), fast, rapid |
 | `bread (no L)` | bread, no letter L |
 | `window ()` | window, dissimilar word |
+| `apple`, if the answer is `la pomme` | the apple |
 | `to give sth to sb` | to give something to somebody |
 | `The sky is [...] today` (cloze) | The sky is, blank, today |
 | `\(x^2 + 3\)` | x squared plus 3 |
@@ -130,7 +145,7 @@ If a card has its own audio, that plays and the app reads the rest. To have the 
 | | Anki-pebble | This app |
 |---|---|---|
 | Where you review | On the watch | On the phone, the watch or by ear |
-| Setup | One permission | Two for everything, and more settings |
+| Setup | One permission | One for reviews on the watch, two for everything, and more settings |
 | Install | Pebble app store, plus an .apk from GitHub | Both files from GitHub |
 | Scroll a long card | Up and Down buttons | Slide a finger, or by itself |
 | Grade | Hold a button. Again is Back | Press, hold, swipe or tap. Can be changed |
@@ -143,17 +158,17 @@ This table comes from Anki-pebble's code and README (watch app 1.0.1). Its phone
 
 ## Limits
 
-- With the screen on, AnkiDroid's review screen must be in front.
-- With the screen off, flags, marks and whole-note actions don't work.
-- Undo, bury, suspend, mark and flags depend on AnkiDroid's menus, so they're less reliable than grades. Put Undo on AnkiDroid's top bar.
+- Other decks need AnkiDroid's review screen in front.
+- With the screen off or the phone in use, flags, marks and whole-note actions don't work.
+- Undo, bury, suspend, mark and flags depend on AnkiDroid's menus, so they're less reliable than grades. In the ⋮ menu, all but Undo are only found in English. Put Undo on AnkiDroid's top bar.
 - One language per deck besides your own. Other alphabets are recognised in any deck.
 - Deck names in other alphabets are spelled in Latin letters on the watch.
 - Older Pebbles have no touch, so long cards only scroll if you turn on **Scroll long cards by themselves**.
-- Android Auto hasn't been tried in a real car.
+- Android Auto fades the big text in some cars. The song title isn't faded.
 
 ## How it works
 
-The watch sends each press through the Pebble app to the phone app, which presses AnkiDroid's button using Android's Accessibility feature. With the screen off, or without the Accessibility permission, it gets cards from AnkiDroid's API and sends the grades back. Buttons are found by their ids first, then by AnkiDroid's own words in the phone's language, then in English.
+The watch sends each press through the Pebble app to the phone app, which presses AnkiDroid's button using Android's Accessibility feature. With the screen off, the phone in use, or no Accessibility permission, it gets cards from AnkiDroid's API and sends the grades back. Buttons are found by their ids first, then by AnkiDroid's own words in the phone's language, then in English.
 
 ## Privacy
 
@@ -167,7 +182,7 @@ Android warns that accessibility apps can see and control everything. This one i
 
 ## Make your own version
 
-The author suggests pointing an AI coding tool at this repo and having it build a version for how you review: another watch, headphone buttons, AnkiDroid in another language. [AGENTS.md](AGENTS.md) explains the code.
+The author suggests pointing an AI coding tool at this repo and having it build a version for how you review: another watch, headphone buttons, other gestures. [AGENTS.md](AGENTS.md) explains the code.
 
 ## For developers
 

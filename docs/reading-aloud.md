@@ -37,8 +37,8 @@ Made-up cards, run through the real code. The deck is "Swedish", or "Science" fo
 | On the card | What is said | Why |
 |---|---|---|
 | `heavy (adj)` | heavy · adjective | Word kinds are spelled out, with the question only |
-| `table`, with `la mesa` or `mesa (nf)` as the answer | the table | The other side has an article and this one doesn't. Not for days, months, languages, countries or sentences |
-| `walk`, with `caminar (v)` as the answer | to walk | The other side is marked as a verb |
+| `apple`, with `la pomme` as the answer | the apple | The other side has an article and this one doesn't. Not for days, months, languages, countries or sentences |
+| `walk`, with `marcher (v)` as the answer | to walk | The other side is marked as a verb |
 | `bread (no L)` | bread · no letter L | A hint |
 | `bread (doesn't start with L)` | bread · doesn't start with L | A hint, always in the English voice |
 | `(quick), fast, rapid` | **quick** · fast, rapid | One meaning of several is in brackets, so it's the main one |

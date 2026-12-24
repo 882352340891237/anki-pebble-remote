@@ -14,6 +14,10 @@
 - Auto open/close lives in `TapService.onAccessibilityEvent` (review screen = class name containing "Reviewer"); it calls `WatchLink.startApp` (PebbleKit 2 START_APP). `TapService.watchAnki` closes the remote again once AnkiDroid has gone (STOP_APP).
 - Helper screens: `MainActivity` is the first screen, `SettingsActivity` and `ReadingActivity` hold the others (which one comes with the intent). `Page` has the building blocks (groups of `Row`s, choices, dialogs) in the Material 3 Expressive style, in plain Android views on purpose: no Material library, to stay small and build without Gradle. Colours are the roles in `res/values*/colors.xml`; from Android 12 they come from the phone. Keep a screen to about one phone page, titles short, and the current value in the line below.
 - Menu actions (bury, suspend, mark, flags) go through `TapService.menuPath` and `pressMenu`, which opens the ⋮ menu if the item isn't on the toolbar.
+- **Keep the README, `docs/` and pictures up to date in the same commit as each version.** Matter-of-fact tone, short, "the author" and never "I", each thing once. New feature or limit: one line. Changed settings names: search for the old one. Also check `docs/store-listing.md`. Pictures use made-up French cards and no real places:
+  - `screenshots/emery-ready.png` and `docs/demos/*.gif`: run `docs/pictures/watch.sh`.
+  - `docs/pictures/phone.png`: the first screen, Reading aloud and Controls, drawn with Robolectric.
+  - `docs/pictures/android-auto.png`: a mock-up around the real output of `CardPicture.draw`, on an invented map. Never a photo of a car.
 - Making a GitHub release: steps in `docs/release-notes.md` (releases are made by hand on github.com; sessions can't create them).
 - Inputs 13/14 are scroll steps from the touch scroll gesture (not settings); `TapService.scroll` uses ACTION_SCROLL on the card WebView, falling back to a drag gesture.
 - Android Auto: `CarDisplay.java` is a media browser service, off in the manifest until its setting is on, with a media session that only exists while a car is connected. `CardPicture.java` draws the text. `Pocket.show` feeds both the watch's card mode and the car.

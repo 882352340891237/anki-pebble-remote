@@ -11,21 +11,21 @@ Hands-free AnkiDroid reviews: grade on the watch, read there, or listen with the
 
 **Description:**
 
-Hands-free AnkiDroid reviews, on a treadmill or on a walk. This started as a remote and is now much more: grade from your wrist, read the card on the watch, or have it read aloud with the phone in your pocket.
+Review AnkiDroid cards hands-free, for example on a treadmill or a walk.
 
 - Up = Good (hold for Easy), Select = Again (hold for Hard), Down = Undo.
-- On Pebble Time 2: swipe up, right, left or down for Good, Easy, Hard or Again, double tap for Undo, and hold a finger, then slide, to scroll a long card.
-- Every button, swipe and tap can be changed. There are also actions to replay audio, bury, suspend, mark and flag.
-- Pick a deck on the watch, or start in AnkiDroid and the remote opens by itself.
-- See the card on the watch when you want it: text only, as big as fits.
-- Let the phone read your cards aloud, even with its screen off. Each part is read in its own language, by whichever text-to-speech engine you use on your phone.
-- Show the card in Android Auto, beside the map (not tried in a real car yet).
-- Shows the cards left, the time spent and a guess at the time to go.
+- Pebble Time 2: swipe up, right, left or down for Good, Easy, Hard or Again. Double tap for Undo. Hold a finger, then slide, to scroll a long card.
+- All of these can be changed. Other actions: replay audio, bury, suspend, mark and flag.
+- Pick a deck on the watch, or start in AnkiDroid and the watch app opens by itself.
+- Cards can show on the watch, text only.
+- The phone can read cards aloud, also with its screen off. Each part is read in its own language, by the text-to-speech engine set on your phone.
+- Reviews can run on the watch while the phone is used for something else.
+- Cards can show in Android Auto.
 
-**Needs a free helper app on the phone (Android only).** It reads the cards aloud, and presses AnkiDroid's own buttons for you using Android's Accessibility feature. Android only shows it AnkiDroid's screen, and it has no internet access. Download it and follow the setup steps at:
+**Needs a free phone app (Android only).** It presses AnkiDroid's buttons using Android's Accessibility feature, and reads the cards aloud. Android only shows it AnkiDroid's screen, and it has no internet access. Download and setup:
 https://github.com/882352340891237/hands-free-review-for-ankidroid
 
-AnkiDroid needs to be set to English. Not affiliated with Anki, AnkiDroid or Core Devices. Open source (GPL-3.0), made with Claude.
+AnkiDroid can be in any language, though only English has been tried. Not affiliated with Anki, AnkiDroid or Core Devices. Open source (GPL-3.0), made with Claude.
 
 **Source code URL:** https://github.com/882352340891237/hands-free-review-for-ankidroid
 
