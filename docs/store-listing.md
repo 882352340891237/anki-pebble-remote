@@ -26,6 +26,7 @@ Review AnkiDroid cards hands-free with your Pebble. The author made it for revie
 - Read the card on the watch (text only, any alphabet)
 - Cards left, time spent and time to go
 - Cards read aloud by your phone's text-to-speech voices, with each language in its own voice. Plain text cards are enough: no audio or text-to-speech set up in them
+- Pick the voice for each language, and make your own rules for the signs on your cards
 - Carry on with the phone's screen off, or while you use the phone for something else
 - Turn the voice off and on from the watch
 - Show the card in big text in Android Auto

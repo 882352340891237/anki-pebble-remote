@@ -22,12 +22,10 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
-import android.speech.tts.Voice;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -148,7 +146,6 @@ final class Pocket {
     static synchronized void attach(Context c) {
         if (instance != null) return;
         c = c.getApplicationContext();  // outlives tap mode, which may be switched off
-        spain = Inputs.spain(c);
         instance = new Pocket(c);
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
         f.addAction(Intent.ACTION_SCREEN_ON);
@@ -336,7 +333,7 @@ final class Pocket {
             public void onInit(int status) {
                 synchronized (Pocket.this) {
                     if (status != TextToSpeech.SUCCESS || explainer == null || active) return;
-                    language(explainer, "en");
+                    Voices.use(context, explainer, "en");
                     explainer.speak(text, TextToSpeech.QUEUE_ADD, new Bundle(), "explain");
                 }
             }
@@ -1080,6 +1077,12 @@ final class Pocket {
             public void onError(String id) {
                 finished(id);
             }
+
+            @Override
+            public void onError(String id, int why) {
+                if (why == TextToSpeech.ERROR_NETWORK || why == TextToSpeech.ERROR_NETWORK_TIMEOUT) sayOffline();
+                else finished(id);
+            }
         });
     }
 
@@ -1133,6 +1136,29 @@ final class Pocket {
         }).start();
     }
 
+    /** The picked voice needs the internet and there is none: says it all again with another voice. */
+    private void sayOffline() {
+        final int of = round;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                synchronized (Pocket.this) {
+                    if (tts == null || of != round || last == null) return;
+                    if (!Voices.noNet()) {
+                        finished("last#" + round);
+                        return;
+                    }
+                    log("the voice you picked needs the internet, so another one is used");
+                    say(last, lastStop);
+                }
+            }
+        }).start();
+    }
+
+    /** What was said last, and whether to stop after it. */
+    private String last;
+    private boolean lastStop;
+
     private void speakSide(String intro) {
         Scripts.Said s = Scripts.get(context, card);
         if (s == null) return;  // its deck was just switched off
@@ -1148,6 +1174,8 @@ final class Pocket {
     private void say(String script, boolean thenStop) {
         main.removeCallbacks(cutAgain);
         round++;
+        last = script;
+        lastStop = thenStop;
         if (ttsReady) tts.stop();
         if (Inputs.muted(context)) return;  // not a sound, and the music is left alone
         if (!takeFocus()) {
@@ -1178,14 +1206,14 @@ final class Pocket {
             stress(stress);
             // Android refuses longer texts altogether.
             text = text.substring(0, Math.min(text.length(), TextToSpeech.getMaxSpeechInputLength()));
-            if (kind.equals("mi") && !language(tts, kind)) {
+            if (kind.equals("mi") && !Voices.use(context, tts, kind)) {
                 // No voice for it: a Spanish one has nearly the same vowels.
                 kind = "es";
                 text = likeSpanish(text);
             }
-            if (!language(tts, kind)) {
+            if (!Voices.use(context, tts, kind)) {
                 log("no " + new Locale(kind).getDisplayLanguage(Locale.ENGLISH) + " voice on this phone, so the one for your own language is used");
-                if (!language(tts, Inputs.home(context))) language(tts, "en");
+                if (!Voices.use(context, tts, Inputs.home(context))) Voices.use(context, tts, "en");
             }
             if (tts.speak(text, TextToSpeech.QUEUE_ADD, new Bundle(), id) == TextToSpeech.ERROR && !restarted) {
                 // Android sometimes stops the speech engine in a long session: start it again, once.
@@ -1306,63 +1334,6 @@ final class Pocket {
     static String likeSpanish(String s) {
         return s.toLowerCase(Locale.ROOT).replace("wh", "f").replace("h", "j").replace("w", "u")
                 .replace('ā', 'a').replace('ē', 'e').replace('ī', 'i').replace('ō', 'o').replace('ū', 'u');
-    }
-
-    /** Whether Spanish is read with Spain's accent (gracias with a "th") or Latin America's. */
-    static volatile boolean spain = true;
-
-    /**
-     * Picks a voice for "en", "es", "mi" or another language code. English is the phone's own if it
-     * is set to English. For Spanish, a voice from the right side of the ocean comes first, even if
-     * the phone would rather use another.
-     */
-    static boolean language(TextToSpeech tts, String kind) {
-        if (kind.equals("es")) {
-            String[] lands = spain ? new String[] {"ES"} : new String[] {"US", "MX", "419"};
-            for (String land : lands) {
-                if (tts.setLanguage(new Locale("es", land)) >= TextToSpeech.LANG_COUNTRY_AVAILABLE) return true;
-            }
-            for (String land : lands) if (voiceFrom(tts, land)) return true;
-            return tts.setLanguage(new Locale("es")) >= TextToSpeech.LANG_AVAILABLE;
-        }
-        Locale[] tries;
-        if (kind.equals("mi")) {
-            tries = new Locale[] {new Locale("mi")};
-        } else if (kind.equals("en")) {
-            Locale own = Locale.getDefault();
-            tries = own.getLanguage().equals("en") ? new Locale[] {own, Locale.UK, Locale.US}
-                    : new Locale[] {Locale.UK, Locale.US};
-        } else {
-            Locale own = Locale.getDefault();  // Austrian German before German, on an Austrian phone
-            tries = new Locale[] {own.getLanguage().equals(new Locale(kind).getLanguage()) ? own : new Locale(kind), new Locale(kind)};
-        }
-        for (Locale l : tries) if (tts.setLanguage(l) >= TextToSpeech.LANG_AVAILABLE) return true;
-        return false;
-    }
-
-    private static boolean voiceFrom(TextToSpeech tts, String land) {
-        try {
-            Set<Voice> all = tts.getVoices();
-            if (all == null) return false;
-            for (Voice v : all) {
-                boolean here = v.getFeatures() == null || !v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED);
-                if (here && v.getLocale().getLanguage().equals("es") && v.getLocale().getCountry().equals(land)
-                        && tts.setVoice(v) == TextToSpeech.SUCCESS) return true;
-            }
-        } catch (RuntimeException ignored) {
-            // some speech engines have no list of voices
-        }
-        return false;
-    }
-
-    /** The country of the Spanish voice in use, such as "ES", or "" if the engine doesn't say. */
-    static String accent(TextToSpeech tts) {
-        try {
-            Voice v = tts.getVoice();
-            return v == null ? "" : v.getLocale().getCountry();
-        } catch (RuntimeException e) {
-            return "";
-        }
     }
 
     private static AudioAttributes attributes() {

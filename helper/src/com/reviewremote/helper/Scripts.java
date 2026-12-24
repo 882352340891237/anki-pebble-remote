@@ -74,41 +74,24 @@ final class Scripts {
         labels.clear();
     }
 
-    /** Uses and keeps the user's shorthand. Returns the first line that isn't a rule, or null. */
-    static synchronized String shorthand(Context c, String rules) {
-        Inputs.setShorthand(c, rules);
-        String wrong = wording(c).shorthand(rules);
-        recent.clear();
-        return wrong;
-    }
-
-    /** Uses and keeps what to do with a meaning in brackets (Wording.STRESS and so on). */
-    static synchronized void brackets(Context c, int how) {
-        Inputs.setBrackets(c, how);
-        wording(c).brackets = how;
+    /** Uses the rules and settings as they are now. */
+    static synchronized void changed() {
+        wording = null;
         recent.clear();
     }
 
     /** Uses and keeps whether "the" and "to" are added. */
     static synchronized void sayThe(Context c, boolean on) {
         Inputs.setSayThe(c, on);
-        wording = null;
-        recent.clear();
-    }
-
-    /** Uses and keeps whether empty brackets are put in words. */
-    static synchronized void emptyBrackets(Context c, boolean on) {
-        Inputs.setEmptyBrackets(c, on);
-        wording = null;
-        recent.clear();
+        changed();
     }
 
     /** Puts every setting back, those that the wording uses included. */
     static synchronized void reset(Context c) {
         if (!Inputs.home(c).equals("en")) prefs(c).edit().clear().apply();
         Inputs.resetAll(c);
-        wording = null;
-        recent.clear();
+        Voices.changed();
+        changed();
     }
 
     /** Uses and keeps the language the user knows. */
@@ -116,8 +99,7 @@ final class Scripts {
         // What it has learnt about each kind of card is in terms of the old language.
         if (!Inputs.home(c).equals(code)) prefs(c).edit().clear().apply();
         Inputs.setHome(c, code);
-        wording = null;
-        recent.clear();
+        changed();
     }
 
     /** The code of the language a deck teaches, going by its name, or null. */
@@ -223,10 +205,8 @@ final class Scripts {
                 Wording w = new Wording(c.getAssets().open("words.bin"));
                 String home = Inputs.home(c);
                 w.setHome(home, c.getAssets().open("letters.bin"));
-                w.shorthand(Inputs.shorthand(c));
-                w.brackets = Inputs.brackets(c);
+                w.rules(Inputs.rules(c));
                 w.sayThe = Inputs.sayThe(c);
-                w.emptyBrackets = Inputs.emptyBrackets(c) && home.equals("en") ? Wording.DISSIMILAR : "";
                 wording = w;
             }
             return wording;
