@@ -1,0 +1,132 @@
+> the copy
+  text: Hands-free Review settings
+  text: 
+  text: [Rules]
+  text: Both sides: [*] = made of *
+  text: Skip: (big)
+  text: 
+  text: [Settings]
+  text: Up button = Again
+  text: Select button = Again
+  text: Down button = nothing
+  text: Hold Up = Easy
+  text: Hold Select = Hard
+  text: Hold Down = Voice on/off
+  text: Tap screen = Show card
+  text: Swipe left = Hard
+  text: Swipe right = Easy
+  text: Swipe up = Good
+  text: Swipe down = Again
+  text: Wrist flick = nothing
+  text: Double tap = Undo
+  text: My language = German
+  text: Buzz for presses = on
+  text: Buzz for holds = off
+  text: Buzz for taps and swipes = on
+  text: Buzz when something fails = off
+  text: Light up with each press = on
+  text: Show seconds in the session time = off
+  text: Always show the card = on
+  text: Hold to keep the card showing = on
+  text: Show the card after starting on the watch = on
+  text: Scroll long cards by themselves = on
+  text: Buzz strength = strong
+  text: Smallest card text = medium
+  text: Scroll long cards = swipe
+  text: Start on the watch = opens the phone
+  text: Open on the watch = review screen shows
+  text: Close after the review = 300 s
+  text: Close when nothing happens = 120 s
+  text: Quiet moment before speech = 1 s
+  text: Android Auto card = song title
+  text: Unlocking keeps the review on the watch = off
+  text: Undo reads the card again first = off
+  text: Say what each press did = off
+  text: Replace AnkiDroid's voice = off
+  text: Add the and to = off
+  text: Android Auto wide text = on
+  text: Read with the screen off = off
+  text: Read with the screen on = off
+  text: 
+  text: [Voices]
+  text: German = de-de-x-nfh-local
+  text: 
+  text: [Decks]
+  text: Read aloud = Moon facts
+  text: Read aloud, left out = Moon facts::Cheese
+  text: On the watch = Moon facts
+  text: On the watch = Teapots
+  text: 
+  text: End of settings
+
+> the settings
+  text: decks/decks = [Moon facts]
+  text: decks/off = [Moon facts::Cheese]
+  text: decks/watch = [Moon facts, Teapots]
+  text: mapping/aloud = false
+  text: mapping/car = 2
+  text: mapping/car_v26 = true
+  text: mapping/car_wide = true
+  text: mapping/close_after = 300
+  text: mapping/display = 201
+  text: mapping/home = de
+  text: mapping/idle_close = 120
+  text: mapping/in0 = Again
+  text: mapping/in2 = 
+  text: mapping/in6 = Show card
+  text: mapping/lead_ms = 1000
+  text: mapping/open_when = 3
+  text: mapping/own_voice = false
+  text: mapping/pocket = false
+  text: mapping/rules = Both sides: [*] = made of *|Skip: (big)
+  text: mapping/say_actions = false
+  text: mapping/say_the = false
+  text: mapping/scroll_mode = 2
+  text: mapping/start_where = 0
+  text: mapping/undo_rereads = false
+  text: mapping/unlock_keeps = false
+  text: mapping/vibe_level = 2
+  text: mapping/vibes = 5
+  text: mapping/voice_de = de-de-x-nfh-local
+
+> what will change
+  text: What will change
+  text: tap [ ]
+  text: Add to my rules
+  text: tap [x]
+  text: Replace my rules
+  text: New: Both sides: [*] = made of *|New: Skip: (big)|Removed: Question, language decks: () = dissimilar word|Removed: Question, language decks: )*( = *, not quite similar|Removed: Question, language decks: (*( = *, different ending|Removed: Question, language decks: )*) = *, different start|Removed: Question, language decks: (careful) = be careful!|Removed: Question, language decks: (watch out) = watch out!|Removed: Stress: (*)|Up button: Good → Again|Down button: Undo → nothing|Tap screen: nothing → Show card|My language: English → German|Buzz for presses: off → on|Buzz for holds: on → off|Buzz when something fails: on → off|Light up with each press: off → on|Always show the card: off → on|Scroll long cards by themselves: off → on|Buzz strength: medium → strong|Smallest card text: small → medium|Scroll long cards: hold then slide → swipe|Start on the watch: stays on the watch → opens the phone|Open on the watch: review starts → review screen shows|Close after the review: 30 s → 300 s|Close when nothing happens: 60 s → 120 s|Quiet moment before speech: 0.5 s → 1 s|Android Auto card: off → song title|Unlocking keeps the review on the watch: on → off|Undo reads the card again first: on → off|Say what each press did: on → off|Replace AnkiDroid's voice: on → off|Add the and to: on → off|Android Auto wide text: off → on|Read with the screen off: on → off|Read with the screen on: on → off|German: automatic → de-de-x-nfh-local|Read aloud: 1 deck → 1 deck|Read aloud, left out: 0 decks → 1 deck|On the watch: 0 decks → 2 decks||Couldn't be read, and is left out:|• Buzz strength = enormous|• Teapots = 3
+  text: tap Cancel
+  text: tap Save
+  watch: STATUS=0 VIBES=5 VIBE_LEVEL=2 DISPLAY=249 SCROLL=2 REVIEW_OPEN=0 labels=Again, Again, -, Easy, Hard, Voice, Show card, Hard, Easy, Good, Again, -, Undo
+
+> the settings after pasting
+  text: decks/decks = [Moon facts]
+  text: decks/off = [Moon facts::Cheese]
+  text: decks/watch = [Moon facts, Teapots]
+  text: mapping/aloud = false
+  text: mapping/car = 2
+  text: mapping/car_v26 = true
+  text: mapping/car_wide = true
+  text: mapping/close_after = 300
+  text: mapping/display = 201
+  text: mapping/home = de
+  text: mapping/idle_close = 120
+  text: mapping/in0 = Again
+  text: mapping/in2 = 
+  text: mapping/in6 = Show card
+  text: mapping/lead_ms = 1000
+  text: mapping/open_when = 3
+  text: mapping/own_voice = false
+  text: mapping/pocket = false
+  text: mapping/rules = Both sides: [*] = made of *|Skip: (big)
+  text: mapping/say_actions = false
+  text: mapping/say_the = false
+  text: mapping/scroll_mode = 2
+  text: mapping/start_where = 0
+  text: mapping/undo = Hands-free Review settings||[Rules]|Question, language decks: () = dissimilar word|Question, language decks: )*( = *, not quite similar|Question, language decks: (*( = *, different ending|Question, language decks: )*) = *, different start|Question, language decks: (careful) = be careful!|Question, language decks: (watch out) = watch out!|Stress: (*)||[Settings]|Up button = Good|Down button = Undo|Tap screen = nothing|My language = English|Buzz for presses = off|Buzz for holds = on|Buzz when something fails = on|Light up with each press = off|Always show the card = off|Scroll long cards by themselves = off|Buzz strength = medium|Smallest card text = small|Scroll long cards = hold then slide|Start on the watch = stays on the watch|Open on the watch = review starts|Close after the review = 30 s|Close when nothing happens = 60 s|Quiet moment before speech = 0.5 s|Android Auto card = off|Unlocking keeps the review on the watch = on|Undo reads the card again first = on|Say what each press did = on|Replace AnkiDroid's voice = on|Add the and to = on|Android Auto wide text = off|Read with the screen off = on|Read with the screen on = on||[Voices]|German = automatic||[Decks]|Read aloud = Pocket Test||End of settings
+  text: mapping/undo_rereads = false
+  text: mapping/unlock_keeps = false
+  text: mapping/vibe_level = 2
+  text: mapping/vibes = 5
+  text: mapping/voice_de = de-de-x-nfh-local

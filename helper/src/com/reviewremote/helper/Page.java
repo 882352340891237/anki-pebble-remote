@@ -11,7 +11,6 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
-import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.TypedValue;
@@ -472,9 +471,26 @@ abstract class Page extends Activity {
         }).start();
     }
 
+    /** For a dialog with nothing to agree to. */
+    static final Runnable NOTHING = new Runnable() {
+        @Override
+        public void run() {
+        }
+    };
+
     /** A deck's full name the way it's shown here: "Languages > French". */
     static String arrows(String deck) {
         return deck.replace("::", " > ");
+    }
+
+    /** Opens a screen of another app. Returns whether the phone has it. */
+    boolean tryOpen(Intent i) {
+        try {
+            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     void toast(String s) {

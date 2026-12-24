@@ -179,7 +179,7 @@ public class SettingsActivity extends Page {
         display("Hold to keep the card showing", "Hold a finger on the watch without sliding. Hold again to stop.", Settings.DISPLAY_HOLD_FOR_CARD);
         display("Show the card after starting on the watch", "When you pick the deck on the watch, not on the phone", Settings.DISPLAY_CARD_AFTER_START);
         link("Decks for the watch", "Reviewed on the watch with the phone locked or in use, silently unless also read aloud",
-                ReadingActivity.class, ReadingActivity.WATCH_DECKS);
+                DecksActivity.class, DecksActivity.WATCH);
         buttons("Smallest card text", new String[] {"Small", "Medium", "Large"}, Settings.textSize(this), new Picked() {
             @Override
             public void picked(int index) {
@@ -300,7 +300,7 @@ public class SettingsActivity extends Page {
                     + "Reading aloud.", null, "Cancel", "Open Reading aloud", false, new Runnable() {
                 @Override
                 public void run() {
-                    open(ReadingActivity.class, ReadingActivity.ALOUD);
+                    open(ReadingActivity.class, null);
                 }
             });
             return;

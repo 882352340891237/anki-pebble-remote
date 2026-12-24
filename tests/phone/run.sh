@@ -27,7 +27,7 @@ PROPERTIES
 javac -nowarn -g -encoding UTF-8 -Xlint:none -cp "$ANDROID_JAR:$TEST_LIBRARIES/*" -d "$OUT/classes" \
   $(find "$HELPER/src" "$OUT/gen" stubs java -name '*.java') 2>&1 | grep -v -e '^Note:' -e '^Picked up' || true
 
-[ $# -gt 0 ] || set -- ReviewOnScreenTest ReviewByEarTest ScreensTest UpgradeTest
+[ $# -gt 0 ] || set -- ReviewOnScreenTest ReviewByEarTest ScreensTest UpgradeTest CopyAndPasteTest
 OPEN=""
 for PACKAGE in java.lang java.lang.reflect java.io java.net java.nio java.util jdk.internal.access; do
   OPEN="$OPEN --add-opens=java.base/$PACKAGE=ALL-UNNAMED"

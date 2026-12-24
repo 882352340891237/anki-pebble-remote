@@ -4,7 +4,6 @@ import static com.reviewremote.helper.wording.Mark.*;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Takes out how a word is pronounced: the voice knows that, and would read the signs one by one. */

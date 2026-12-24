@@ -255,7 +255,7 @@ public class ScreensTest {
     }
 
     /** Waits for the app's own threads, and for what they put on the main one. */
-    private static void settle() {
+    static void settle() {
         for (int i = 0; i < 3; i++) {
             Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100));
             for (Thread t : Thread.getAllStackTraces().keySet()) {
@@ -313,7 +313,7 @@ public class ScreensTest {
 
     // ---- Looking
 
-    private static List<View> targets(View root) {
+    static List<View> targets(View root) {
         List<View> out = new ArrayList<>();
         collect(root, out);
         return out;
@@ -325,7 +325,7 @@ public class ScreensTest {
         if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) collect(((ViewGroup) v).getChildAt(i), out);
     }
 
-    private static String label(View v) {
+    static String label(View v) {
         if (v.getContentDescription() != null) return v.getContentDescription().toString();
         if (v instanceof TextView) return oneLine(((TextView) v).getText());
         if (v instanceof ViewGroup) {

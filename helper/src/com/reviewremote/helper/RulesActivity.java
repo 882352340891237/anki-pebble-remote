@@ -87,7 +87,7 @@ public class RulesActivity extends Page {
         paste("Paste rules", "From another phone or a chatbot");
 
         group("Let a chatbot write them");
-        link("1. Save your cards as text", "To a file, for the decks you choose", ReadingActivity.class, ReadingActivity.CARDS);
+        link("1. Save your cards as text", "To a file, for the decks you choose", DecksActivity.class, DecksActivity.CARDS);
         row("2. Copy the prompt", "Send it with the file to any chatbot").tap(new Runnable() {
             @Override
             public void run() {

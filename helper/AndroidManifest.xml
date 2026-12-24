@@ -37,6 +37,9 @@
         </activity>
         <activity android:name=".SettingsActivity" android:exported="false" android:parentActivityName=".MainActivity" />
         <activity android:name=".ReadingActivity" android:exported="false" android:parentActivityName=".MainActivity" />
+        <activity android:name=".DecksActivity" android:exported="false" android:parentActivityName=".MainActivity" />
+        <activity android:name=".VoicesActivity" android:exported="false" android:parentActivityName=".MainActivity" />
+        <activity android:name=".WordingActivity" android:exported="false" android:parentActivityName=".MainActivity" />
         <activity android:name=".RulesActivity" android:exported="false" android:parentActivityName=".MainActivity" />
 
         <!-- The Pebble app binds here while the watchapp is open. -->

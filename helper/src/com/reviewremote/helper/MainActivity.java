@@ -35,7 +35,7 @@ public class MainActivity extends Page {
         watch = link("Watch screen", null, SettingsActivity.class, SettingsActivity.WATCH).badge(R.drawable.ic_watch, R.color.accent, R.color.on_accent);
         opening = link("Opening and closing", null, SettingsActivity.class, SettingsActivity.OPENING).badge(R.drawable.ic_open, R.color.accent, R.color.on_accent);
         group(null);
-        aloud = link("Reading aloud", null, ReadingActivity.class, ReadingActivity.ALOUD).badge(R.drawable.ic_voice, R.color.third, R.color.on_third);
+        aloud = link("Reading aloud", null, ReadingActivity.class, null).badge(R.drawable.ic_voice, R.color.third, R.color.on_third);
         car = link("Android Auto", null, SettingsActivity.class, SettingsActivity.CAR).badge(R.drawable.ic_car, R.color.third, R.color.on_third);
         group(null);
         link("How it works", null, SettingsActivity.class, SettingsActivity.HOW).below("The two ways into AnkiDroid, reading aloud, the car")

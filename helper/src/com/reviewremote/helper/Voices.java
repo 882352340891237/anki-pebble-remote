@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -166,6 +167,29 @@ final class Voices {
     private static List<String> countries(List<Voice> all) {
         List<String> out = new ArrayList<>();
         for (Voice v : all) out.add(country(v));
+        return out;
+    }
+
+    // ---- languages
+
+    static String languageName(String code) {
+        return new Locale(code).getDisplayLanguage(Locale.ENGLISH);
+    }
+
+    /** The user's own language, and those of the decks that are read aloud, going by their names. */
+    static Set<String> deckLanguages(Context c) {
+        List<String> names = new ArrayList<>(DeckChoices.ticked(c, DeckChoices.Use.ALOUD));
+        try {
+            if (AnkiApi.isAllowed(c)) for (String d : DeckNames.all(c)) if (DeckChoices.includes(c, DeckChoices.Use.ALOUD, d)) names.add(d);
+        } catch (RuntimeException e) {
+            EventLog.add(c, "Couldn't get the deck names: " + e);
+        }
+        Set<String> out = new LinkedHashSet<>();
+        out.add(Settings.homeLanguage(c));
+        for (String d : names) {
+            String code = SpokenCards.languageOfDeck(c, d);
+            if (code != null) out.add(code);
+        }
         return out;
     }
 }
