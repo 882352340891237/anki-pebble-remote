@@ -5,6 +5,8 @@ import android.content.SharedPreferences;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * The watch inputs, the action each one does, and all the other settings.
@@ -83,8 +85,8 @@ public final class Inputs {
     }
 
     public static void resetAll(Context c) {
-        String mine = shorthand(c);  // typed by hand, so it stays
-        prefs(c).edit().clear().putString("shorthand", mine).apply();
+        String mine = Rule.write(rules(c));  // made by hand, so they stay
+        prefs(c).edit().clear().putString("rules", mine).apply();
     }
 
     // Watch buzz settings, a bit mask the watch understands (VIBE_* in its app.h).
@@ -243,14 +245,24 @@ public final class Inputs {
         prefs(c).edit().putInt("close_after", seconds).apply();
     }
 
-    /** Spanish with Spain's accent; otherwise Latin America's. Default on. */
-    public static boolean spain(Context c) {
-        return prefs(c).getBoolean("spain", true);
+    /**
+     * The voice picked for each language that has one, by language code. The names are the speech
+     * engine's own. Languages without one here have the voice that Voices.automatic picks.
+     */
+    public static Map<String, String> voices(Context c) {
+        Map<String, String> out = new TreeMap<>();
+        for (Map.Entry<String, ?> e : prefs(c).getAll().entrySet()) {
+            if (e.getKey().startsWith(PICKED_VOICE)) out.put(e.getKey().substring(PICKED_VOICE.length()), String.valueOf(e.getValue()));
+        }
+        return out;
     }
 
-    public static void setSpain(Context c, boolean on) {
-        prefs(c).edit().putBoolean("spain", on).apply();
-        Pocket.spain = on;
+    private static final String PICKED_VOICE = "voice_";
+
+    /** Picks a voice, or null to leave it to the app. */
+    public static void setVoice(Context c, String language, String voice) {
+        prefs(c).edit().putString(PICKED_VOICE + language, voice).apply();  // null removes it
+        Voices.changed();
     }
 
     /** Say what a press did ("Good", "Undone") before the next card. Default on. */
@@ -284,24 +296,6 @@ public final class Inputs {
 
     public static void setLead(Context c, int which) {
         prefs(c).edit().putInt("lead_ms", LEADS[which]).apply();
-    }
-
-    /** What to do with one meaning of several that is in brackets (see Wording.STRESS). */
-    public static int brackets(Context c) {
-        return prefs(c).getInt("brackets", Wording.STRESS);
-    }
-
-    public static void setBrackets(Context c, int how) {
-        prefs(c).edit().putInt("brackets", how).apply();
-    }
-
-    /** Whether empty brackets on a vocabulary card are said as Wording.DISSIMILAR. */
-    public static boolean emptyBrackets(Context c) {
-        return prefs(c).getBoolean("empty_brackets", true);
-    }
-
-    public static void setEmptyBrackets(Context c, boolean on) {
-        prefs(c).edit().putBoolean("empty_brackets", on).apply();
     }
 
     /** Whether "the" and "to" are added to English meanings that leave them out (see Wording.sayThe). */
@@ -346,13 +340,27 @@ public final class Inputs {
         prefs(c).edit().putString("home", code).apply();
     }
 
-    /** The user's own shorthand on cards (see Wording.shorthand). */
-    public static String shorthand(Context c) {
-        return prefs(c).getString("shorthand", "");
+    /** The signs on the user's cards and what to do with them ("My rules"). */
+    public static List<Rule> rules(Context c) {
+        SharedPreferences p = prefs(c);
+        if (p.contains("rules")) return Rule.read(p.getString("rules", ""), null);
+        // Up to 0.28 there were My shorthand and two settings about brackets. The third choice for
+        // these, leaving a meaning out, has no rule: it is read like the others.
+        return Rule.carriedOver(home(c).equals("en"), p.getString("shorthand", ""),
+                p.getBoolean("empty_brackets", true), p.getInt("brackets", 0) == 0);
     }
 
-    public static void setShorthand(Context c, String rules) {
-        prefs(c).edit().putString("shorthand", rules).apply();
+    public static void setRules(Context c, List<Rule> rules) {
+        prefs(c).edit().putString("rules", Rule.write(rules)).apply();
+    }
+
+    /** What the last change to the rules or the last paste replaced (see Backup), or "". */
+    public static String undo(Context c) {
+        return prefs(c).getString("undo", "");
+    }
+
+    public static void setUndo(Context c, String settings) {
+        prefs(c).edit().putString("undo", settings).apply();
     }
 
     /** Carry on by ear when the screen goes off during a review (decks with spoken cards only). Default on. */

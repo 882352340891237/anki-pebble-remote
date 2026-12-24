@@ -102,7 +102,7 @@ How it works:
 
 To add a language:
 
-1. Install a voice for it. **Reading aloud > Voices** in the phone app shows where.
+1. Install a voice for it. **Reading aloud > Voices** in the phone app shows where, and lets you hear and pick one.
 2. Put its English name in the deck's name.
 3. Tick the deck under **Reading aloud > Decks**.
 4. If your own language isn't English, set it under **Reading aloud > Wording > My language**.
@@ -111,7 +111,7 @@ To add a language:
 
 [More on how languages are told apart](docs/reading-aloud.md#languages)
 
-## Shorthand
+## Signs and short forms
 
 Text is put into words before it's read:
 
@@ -126,7 +126,13 @@ Text is put into words before it's read:
 | `The sky is [...] today` (cloze) | The sky is, blank, today |
 | `\(x^2 + 3\)` | x squared plus 3 |
 
-These are fixed rules, not AI. Add your own under **My shorthand**, such as `WOTD = word of the day`. [All the rules](docs/reading-aloud.md)
+These are fixed rules, not AI. [All the rules](docs/reading-aloud.md)
+
+**My rules** (**Reading aloud > Wording > My rules**) is a list of what your own signs mean. Each rule can say something with the question, give a hint, say something on both sides, stress a meaning, or leave text out. The app starts with rules for brackets such as `()` and `(careful)`. Change, turn off or delete any of them.
+
+**A chatbot can write the rules.** The app saves your cards as a text file and copies a prompt. Send both to any chatbot, then paste its answer into the app. You see what will change before it's saved. The app sends nothing itself, but the chatbot's maker gets those cards.
+
+**New phone.** **Copy all settings** and **Paste settings**, under **Setup and help**, move the settings, rules, voices and chosen decks as text.
 
 ## Compared with other card audio
 
@@ -135,7 +141,7 @@ These are fixed rules, not AI. Add your own under **My shorthand**, such as `WOT
 | Setup | A file per card | A [tag in the card template](https://docs.ankiweb.net/templates/fields.html), or a setting that reads everything | Tick the deck |
 | Sound | Best, if well recorded | Phone's voice | Phone's voice |
 | Two languages on one side | As recorded | If you mark each part | Automatic, sometimes wrong |
-| Shorthand | As recorded | Read as written | Put into words |
+| Short forms | As recorded | Read as written | Put into words |
 | Grade with the screen off | No | No | Yes |
 | Works on | Anything with Anki | Android; the tag also works on computers and iPhones | Android |
 

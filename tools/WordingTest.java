@@ -65,6 +65,7 @@ public class WordingTest {
     public static void main(String[] args) throws Exception {
         w = new Wording(new FileInputStream(args[0]));
         otherHomes(args[1]);  // first, so that the rest also checks that nothing of it stays behind
+        w.rules(Rule.start(true));
         String es = "Spanish::Test", en = "Science";
         check(es, "la ventana", "window", "es:la ventana", "en:window");
         check(es, "mesa (nf)", "table", "es:la mesa", "en:table");
@@ -110,6 +111,25 @@ public class WordingTest {
         // An ending or a whole meaning in brackets
         check(es, "sentar(se)", "to (sit)", "es:sentarse", "en:to sit");
         check(en, "sin(s)", "x", "en:sin|p:150|en:s", "en:x");
+        // Warnings and reminders to whoever answers, with the question only
+        check(es, "sofa, couch (careful!!!)", "diván", "en:sofa, couch|p:150|en:be careful!", "es:diván");
+        check(es, "diván", "(watch out) sofa", "es:diván", "en:sofa");
+        check(es, "sofa (careful)", "diván (careful)", "en:sofa|p:150|en:be careful!", "es:diván");
+        check(es, "(careful), cautious", "prudente", "en+:careful|p:150|en:cautious", "es:prudente");
+        check(es, "salto", "(noun not verb!) jump", "es:salto", "en:jump");
+        check(es, "jump (it's a noun)", "salto", "en:jump|p:150|en:it's a noun", "es:salto");
+        // Typing mistakes in brackets
+        for (String typo : new String[] {"sofa (no S{", "sofa (no S]", "sofa (no S", "sofa (no S(", "sofa no S)", "sofa [no S)"}) {
+            check(es, typo, "diván", "en:sofa|p:150|en:no letter S", "es:diván");
+            check(es, "diván", typo, "es:diván", "en:sofa");
+        }
+        check(es, "sofa () no S", "diván", "en:sofa|p:150|en:dissimilar word|p:150|en:no letter S", "es:diván");
+        check(es, "Noun! () jump", "salto", "en:noun|p:150|en:dissimilar word|p:150|en:jump", "es:salto");
+        check(es, "sofá [also diván}", "sofa", "es:sofá|p:150|en:also|es:diván", "en:sofa");
+        // A number written twice
+        check(es, "sixty-two (62)", "sesenta y dos", "en:sixty-two", "es:sesenta y dos");
+        check(es, "fifteenth (15th)", "door", "en:fifteenth", "en:door");
+        check(es, "two (3)", "door", "en:two|p:150|en:3", "en:door");
         // Gaps
         check("Swedish", "Jag äter <span class=\"cloze\">[bread]</span>", "Jag äter <span class=\"cloze\">bröd</span>",
                 "sv:Jag äter|p:150|en:blank|p:150|en:bread", "sv:Jag äter bröd");
@@ -146,29 +166,46 @@ public class WordingTest {
         check(es, "<b>usual, regular</b>", "regular", "en:usual, regular", "es:regular");
         check(es, "(noun) window, pane", "ventana", "en:noun|p:150|en:window, pane", "es:ventana");
         check(es, "to run (fast), sprint", "correr", "en:to run|p:150|en:fast|p:150|en:, sprint".replace("en:, ", "en:"), "es:correr");
-        w.brackets = Wording.LEAVE_OUT;
+        w.rules(Rule.read("Skip: (*)", null));
         check(es, "(regular), usual", "regular", "en:usual", "es:regular");
-        w.brackets = Wording.AS_USUAL;
+        w.rules(Rule.read("Off, stress: (*)", null));
         check(es, "(regular), usual", "regular", "en:regular|p:150|en:usual", "es:regular");
-        w.brackets = Wording.STRESS;
+        w.rules(Rule.start(true));
         // Empty brackets: nothing alike, or a gap in a sentence
         check(es, "great, famous (adj) ( )", "ilustre", "en:great, famous|p:150|en:adjective|p:150|en:dissimilar word", "es:ilustre");
         check(es, "() great", "ilustre ()", "en:dissimilar word|p:150|en:great", "es:ilustre");
         check(es, "Ella () al mercado.", "goes", "es:Ella|p:150|en:blank|p:150|es:al mercado.", "en:goes");
         check(en, "What does print() do?", "It prints", "en:What does print|p:150|en:do?", "en:It prints");
-        w.emptyBrackets = "";
+        w.rules(Rule.read("", null));
         check(es, "great ()", "ilustre", "en:great", "es:ilustre");
-        w.emptyBrackets = Wording.DISSIMILAR;
-        // The user's own shorthand
-        check(es, ")famous(, great ()", "ilustre", "en:famous, great|p:150|en:dissimilar word", "es:ilustre");
-        String wrong = w.shorthand("() = nothing similar\n)*( = *, not quite alike\n(*( = *, different ending\nWOTD = word of the day");
-        if (wrong != null) bad++;
-        if (!"oops".equals(new Wording(new FileInputStream(args[0])).shorthand("oops"))) bad++;
+        w.rules(Rule.start(true));
+        // The starting rules for brackets the wrong way round
+        check(es, ")famous(, great ()", "ilustre", "en:famous|p:150|en:not quite similar|p:150|en:great|p:150|en:dissimilar word", "es:ilustre");
+        check(es, "(famous(, great", "ilustre", "en:famous|p:150|en:different ending|p:150|en:great", "es:ilustre");
+        check(es, ")famous), great", "ilustre", "en:famous|p:150|en:different start|p:150|en:great", "es:ilustre");
+        check(es, "ilustre", ")famous(, great", "es:ilustre", "en:famous, great");
+        check(es, "1) sofa 2) couch", "sofá", "en:1, sofa 2, couch", "es:sofá");
+        check(es, "()sofa()", "sofá", "en:sofa|p:150|en:not quite similar", "es:sofá");
+        check(es, "bread (not cake)", "pan", "en:bread|p:150|en:not cake", "es:pan");
+        check(es, "pan", "bread (not cake)", "es:pan", "en:bread");
+        check(es, "hundred (not 100)", "cien", "en:hundred|p:150|en:not the number", "es:cien");
+        check(es, "diván", "sofa (not bench)", "es:diván", "en:sofa");
+        check(es, "couch, (sofa) (careful)", "sofá", "en:couch|p:150|en+:sofa|p:150|en:be careful!", "es:sofá");
+        // The user's own rules
+        w.rules(Rule.carriedOver(true, "() = nothing similar\n)*( = *, not quite alike\nWOTD = word of the day", true, true));
         check(es, ")famous(, great () (adj)", "ilustre (adj)",
                 "en:famous|p:150|en:not quite alike|p:150|en:great|p:150|en:nothing similar|p:150|en:adjective", "es:ilustre");
         check(es, "(noun) table (long) desk (x)", "mesa (nf)", "en:noun|p:150|en:the table|p:150|en:long|p:150|en:desk|p:150|en:x", "es:la mesa");
         check(es, "ilustre", ")famous(, great ()", "es:ilustre", "en:famous, great");
         check(en, "WOTD", "(remark(", "en:word of the day", "en:remark");
+        w.rules(Rule.read("Both sides: WOTD = word of the day\nQuestion: <*> = *, slang\nStress: ~*~\nSkip: {{*}}\nQuestion: irr = irregular\nHint: ^*^ = a kind of *\nHint: <- * = *", null));
+        check(en, "WOTD", "WOTD", "en:word of the day", "en:word of the day");
+        check(en, "a ~loud~ noise", "x {{note to self}}", "en:a|p:150|en+:loud|p:150|en:noise", "en:x");
+        check(es, "cheese ^food^", "queso", "en:cheese|p:150|en:a kind of|p:150|en:food", "es:queso");
+        check(es, "sofa &lt;- the long one, couch", "sofá", "en:sofa|p:150|en:the long one|p:150|en:couch", "es:sofá");
+        check(es, "queso", "cheese ^food^", "es:queso", "en:cheese");
+        check(es, "to go irr", "irr irritar", "en:to go|p:150|en:irregular", "es:irritar");
+        w.rules(Rule.start(true));
         // Vocabulary cards as shared decks have them
         check("French", "maison", "house<br>La maison est grande.", "fr:maison", "en:house|p:350|fr:La maison est grande.");
         check("Italian", "Come stai?", "How are you?", "it:Come stai?", "en:How are you?");

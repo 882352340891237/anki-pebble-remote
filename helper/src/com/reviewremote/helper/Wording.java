@@ -431,6 +431,11 @@ final class Wording {
         return new String[] {join(q), join(a)};
     }
 
+    /** One field of a note as plain text. */
+    static String plainField(String html) {
+        return join(lines(html, false, false));
+    }
+
     private static String join(List<String> lines) {
         StringBuilder b = new StringBuilder();
         for (String l : lines) {
@@ -719,7 +724,9 @@ final class Wording {
         String plain = marked ? line.replaceAll("[\u0012\u0013]", "") : line;
         String l = marked ? stressed(line, true) : plain;
         if (l.equals(line)) l = plain;
-        l = stressed(shorthand(gender(l), question), false);
+        l = signs(repaired(gender(l)), question);
+        if (homeEnglish) l = numberOnce(l);
+        l = stressed(l, false);
         if (languageDeck) l = ENDING.matcher(l).replaceAll("$1");
         Matcher whole = WHOLE.matcher(l);
         if (whole.matches() && !remark(whole.group(2))) l = whole.group(1) + whole.group(2);
@@ -729,7 +736,7 @@ final class Wording {
             add(loose(l.substring(at, m.start())), lang, mi, mixed, out);
             String in = m.group(1) != null ? m.group(1) : m.group(2);
             String said = in.matches("\\s*(\\.{3}|\u2026)\\s*") && SOUND.matcher(l).region(m.end(), l.length()).find()
-                    ? " \u0003 " : in.trim().isEmpty() ? empty(l, m, question) : bracket(in.trim(), question);
+                    ? " \u0003 " : in.trim().isEmpty() ? question && isGap(l, m.start(), m.end()) ? " \u0003 " : null : bracket(bare(in), question);
             if (said != null && !englishBeside(said, out)) add(symbols(said), lang, mi, mixed, out);
             at = m.end();
         }
@@ -755,19 +762,19 @@ final class Wording {
         return true;
     }
 
-    /** What to say for empty brackets on a vocabulary card, or "" for nothing. */
-    static final String DISSIMILAR = "dissimilar word";
-    String emptyBrackets = DISSIMILAR;
-
     /**
-     * Empty brackets beside the meanings say that the word asked for looks like none of them. Inside
-     * a sentence they are a gap to fill in. Only for language decks: elsewhere "print()" is just that.
+     * Whether empty brackets are a gap to fill in, inside a sentence. Beside a meaning they are a
+     * sign (see Rule.START). Only for language decks: elsewhere "print()" is just that.
      */
-    private String empty(String l, Matcher m, boolean question) {
-        if (!question || !languageDeck || !homeEnglish || m.group(1) == null) return null;
-        String before = l.substring(0, m.start()).trim(), after = BRACKETS.matcher(l.substring(m.end())).replaceAll("").trim();
-        if (!before.isEmpty() && after.matches(".*\\p{L}.*[.?!]")) return " \u0003 ";
-        return emptyBrackets.isEmpty() ? null : "\u0002" + emptyBrackets;
+    private boolean isGap(String l, int start, int end) {
+        if (!languageDeck || l.charAt(start) != '(') return false;
+        String before = l.substring(0, start).trim(), after = BRACKETS.matcher(l.substring(end)).replaceAll("").trim();
+        return !before.isEmpty() && after.matches(".*\\p{L}.*[.?!]");
+    }
+
+    /** Without spaces around it. String.trim would also take the signs this class uses, such as the one for "the user's language". */
+    private static String bare(String s) {
+        return s.replaceAll("^\\s+|\\s+$", "");
     }
 
     /** Text outside brackets, without brackets that have lost their other half. */
@@ -777,17 +784,13 @@ final class Wording {
 
     // ---- the meaning that matters most
 
-    /** What to do with a meaning in brackets in a list of meanings, as in "(regular), usual". */
-    static final int STRESS = 0, AS_USUAL = 1, LEAVE_OUT = 2;
-    int brackets = STRESS;
-
     /**
      * People mark the meaning closest to the word on the other side, or the main one: "(regular),
      * usual", or with bold or underlined text. That one is said with more stress. Only in a list of
      * short meanings, where some are marked and some aren't: "run (fast)" is just a remark.
      */
     private String stressed(String l, boolean bold) {
-        if (!bold && (brackets == AS_USUAL || l.indexOf('(') < 0)) return l;
+        if (!bold && (!stressBrackets || l.indexOf('(') < 0)) return l;
         String[] parts = LIST.split(bold ? l : l.replace(",)", "),"));
         String[] signs = new String[parts.length];
         boolean[] mark = new boolean[parts.length];
@@ -823,7 +826,6 @@ final class Wording {
         if (marked == 0 || others == 0) return l;
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < parts.length; i++) {
-            if (mark[i] && brackets == LEAVE_OUT && !bold) continue;
             b.append(b.length() == 0 ? "" : ", ").append(mark[i] ? signs[i] : spaces(parts[i]));
         }
         return b.toString().replaceAll("[\u0012\u0013]", "");
@@ -843,103 +845,78 @@ final class Wording {
 
     /** A word kind or a hint, not a meaning. */
     private boolean remark(String in) {
-        String t = in.trim();
-        String said = bracket(t, true);
-        return said == null || said.startsWith("\u0002") || t.matches(".*[!?].*");
+        String t = bare(in), said = bracket(t, true);
+        return said == null || said.startsWith("\u0002") || said.startsWith("\u0014") || t.matches(".*[!?].*");
     }
 
-    // ---- the user's own shorthand
+    // ---- the user's own rules
 
-    /** One rule, such as "()" or ")*(", and what to say for it. */
-    private static final class Short {
-        Pattern pattern;
-        String said;
-        boolean uneven;
-    }
+    private List<Rule> rules = new ArrayList<>();
+    /** Whether the rule for "(regular), usual" is on (see stressed). */
+    private boolean stressBrackets;
 
-    private List<Short> shorts = new ArrayList<>();
-
-    /**
-     * Sets the user's own shorthand, one rule per line: what is on the card = what to say, with *
-     * for any text, as in ")*( = *, not quite alike". Returns the first line that isn't a rule, or
-     * null if all are fine.
-     */
-    synchronized String shorthand(String rules) {
-        List<Short> all = new ArrayList<>();
-        String wrong = null;
-        for (String line : rules.split("\n")) {
-            if (line.trim().isEmpty()) continue;
-            int is = line.indexOf(" = ");
-            String from = is < 0 ? "" : line.substring(0, is).trim(), to = is < 0 ? "" : line.substring(is + 3).trim();
-            if (from.replace("*", "").trim().isEmpty() || from.indexOf('*') != from.lastIndexOf('*')) {
-                if (wrong == null) wrong = line.trim();
-                continue;
-            }
-            StringBuilder p = new StringBuilder();
-            int open = 0;
-            Short r = new Short();
-            for (int c, i = 0; i < from.length(); i += Character.charCount(c)) {
-                c = from.codePointAt(i);
-                if (c == '(' || c == '[') open++;
-                if ((c == ')' || c == ']') && --open < 0) r.uneven = true;
-                if (c == '*') p.append("([^()\\[\\]]{1,60}?)");
-                else if (c == ' ') p.append("\\s+");
-                else if (Character.isLetterOrDigit(c)) p.appendCodePoint(c);
-                else p.append("\\s*\\").appendCodePoint(c).append(c == '(' || c == ')' ? "+" : "").append("\\s*");
-            }
-            if (open != 0) r.uneven = true;
-            String edge = Character.isLetterOrDigit(from.charAt(0)) ? "(?<![\\p{L}\\p{N}])" : "";
-            String end = Character.isLetterOrDigit(from.charAt(from.length() - 1)) ? "(?![\\p{L}\\p{N}])" : "";
-            // "()" must not become "(+)+": brackets that belong together are matched one by one.
-            String regex = r.uneven ? p.toString() : p.toString().replace("(+", "(").replace(")+", ")");
-            r.pattern = Pattern.compile(edge + (from.indexOf('*') < 0 ? "()" : "") + regex + end);
-            r.said = to;
-            all.add(r);
+    /** Sets what to do with the signs people put on their cards. */
+    synchronized void rules(List<Rule> all) {
+        rules = new ArrayList<>();
+        stressBrackets = false;
+        for (Rule r : all) {
+            if (!r.on) continue;
+            if (r.how == Rule.STRESS && r.sign.equals(Rule.ONE_MEANING)) stressBrackets = true;
+            else rules.add(r);
         }
-        shorts = all;
-        return wrong;
     }
 
-    /**
-     * Applies the shorthand. The words for it are only a help with the question, so an answer just
-     * loses the signs. ")word(" is only seen as such if those brackets have no other half.
-     */
-    private String shorthand(String l, boolean question) {
-        for (Short r : shorts) {
-            Matcher m = r.pattern.matcher(l);
-            boolean[] paired = r.uneven ? pairs(l) : null;
-            StringBuilder b = new StringBuilder();
-            int at = 0;
-            for (int from = 0; from <= l.length() && m.find(from); ) {
-                boolean fits = m.end() > m.start();
-                if (paired != null) for (int i = m.start(); i < m.end(); i++) if (paired[i]) fits = false;
-                if (!fits) {
-                    from = m.start() + 1;
-                    continue;
-                }
-                b.append(l, at, m.start()).append(' ');
-                String text = m.group(1).trim();
-                if (HINT.matcher(text).matches()) {
-                    b.append('(').append(text).append(')');  // a hint with a wrong bracket
-                } else if (question) {
-                    int star = r.said.indexOf('*');
-                    if (star >= 0) b.append(mine(r.said.substring(0, star))).append(text).append(mine(r.said.substring(star + 1)));
-                    else b.append(mine(r.said));
-                } else {
-                    b.append(text);
-                }
-                b.append(' ');
-                at = from = m.end();
-            }
-            l = b.append(l.substring(at)).toString();
-        }
+    private String signs(String l, boolean question) {
+        for (Rule r : rules) if (languageDeck || !r.languages) l = apply(r, l, question);
         return l;
     }
 
-    /** The words of a rule are read in the user's own language, apart from the card's text. */
-    private static String mine(String s) {
+    /** Applies one rule. ")word(" is only seen as a sign if those brackets have no other half. */
+    private String apply(Rule r, String l, boolean question) {
+        Matcher m = r.pattern.matcher(l);
+        boolean[] paired = r.uneven ? pairs(l) : null;
+        StringBuilder b = new StringBuilder();
+        int at = 0;
+        for (int from = 0; from <= l.length() && m.find(from); ) {
+            boolean fits = m.end() > m.start() && m.group().indexOf('\u0014') < 0;
+            if (paired != null) for (int i = m.start(); i < m.end(); i++) if (paired[i]) fits = false;
+            if (fits && r.sign.equals("()") && isGap(l, l.indexOf('(', m.start()), m.end())) fits = false;
+            // "(careful), cautious" is a list of meanings, unless there are exclamation marks.
+            if (r.isNote() && l.substring(0, m.start()).trim().isEmpty() && m.group().indexOf('!') < 0
+                    && l.substring(m.end()).matches("\\s*[,;/].*")) fits = false;
+            if (!fits) {
+                from = m.start() + 1;
+                continue;
+            }
+            b.append(l, at, m.start()).append(' ');
+            String text = m.group(1).trim();
+            if (HINT.matcher(text).matches()) {
+                b.append('(').append(text).append(')');  // a hint with a wrong bracket
+            } else if (r.how == Rule.STRESS) {
+                b.append("\u0010\u0011").append(text.isEmpty() ? m.group().trim() : text).append('\u0010');
+            } else if (r.hasWords() && (question || r.how == Rule.BOTH)) {
+                int star = r.words.indexOf('*');
+                boolean note = !Character.isLetterOrDigit(r.sign.codePointAt(0));
+                String apart = r.how == Rule.HINT ? "\u0010" : "";
+                if (star >= 0) b.append(apart).append(mine(r.words.substring(0, star), note)).append(text).append(mine(r.words.substring(star + 1), note)).append(apart);
+                else b.append(mine(r.words, note));
+            } else if (r.how != Rule.SKIP && r.how != Rule.HINT) {
+                b.append(text);
+            }
+            b.append(' ');
+            at = from = m.end();
+        }
+        return at == 0 ? l : b.append(l.substring(at)).toString();
+    }
+
+    /**
+     * The words of a rule are read in the user's own language, apart from the card's text. Those for
+     * a sign are a note in brackets from here on, so that they don't count as a meaning.
+     */
+    private static String mine(String s, boolean note) {
         s = s.replaceAll("^[\\s,]+|[\\s,]+$", "");
-        return s.isEmpty() ? "" : "\u0010\u0014" + s + "\u0010";
+        if (s.isEmpty()) return "";
+        return note ? " (\u0014" + s.replaceAll("[()\\[\\]]", ",") + ") " : "\u0010\u0014" + s + "\u0010";
     }
 
     /** Which brackets have another half. */
@@ -973,7 +950,7 @@ final class Wording {
             + "|(more|less|fewer) than \\d+ letters)\\W*");
     private static final Pattern ENGLISH_NOTE = Pattern.compile("(?i)((not|note|doesn?'?ts?|does not|isn'?t|no letter)\\b|no \\p{L}\\b(?! \\p{L}{2})).*");
     /** Several hints in one, such as "(shorter, no S)" or "(no S doesn't end with A)". */
-    private static final Pattern SPELLING = Pattern.compile("(?i)(?=(not?|doesn?'?ts?|does not|longer|shorter|short|long|only|one|more|less|fewer|first|second|third|last)\\b)"
+    private static final Pattern SPELLING = Pattern.compile("(?i)((noun|verb|adjective|adverb)\\W+)?(?=(not?|doesn?'?ts?|does not|longer|shorter|short|long|only|one|more|less|fewer|first|second|third|last)\\b)"
             + ".*\\b((no|one) \\p{L}\\b(?!'|(?! (in|and|or|doesn?'?ts?|not|start|end)\\b) \\p{L}{2})|letter not \\p{L}\\b|(start|end)(s|ing)? (with|in|the) ).*");
     /** A letter by itself in a hint, which isn't the word "a" ("not a verb"). */
     private static final Pattern LETTER = Pattern.compile("(?<![\\p{L}'])(\\p{L})(?=\\W*$|\\s*[,/]|\\s+(or|and|in|at)\\b)");
@@ -984,8 +961,10 @@ final class Wording {
      */
     private String bracket(String in, boolean question) {
         if (in.isEmpty()) return null;
+        if (in.charAt(0) == '\u0014') return in;  // the words of a rule
+        boolean reminder = homeEnglish && REMINDER.matcher(in).matches();
         boolean hint = HINT.matcher(in).matches() || SPELLING.matcher(in).matches();
-        if (hint && !question && oneLine) return null;
+        if ((hint || reminder) && !question && oneLine) return null;
         String bare = in.toLowerCase(Locale.ROOT).replaceAll("[.!]+", "").trim();
         String kind = KIND.get(bare);
         if (kind == null && bare.length() < 14) {  // "adj/pron"
@@ -1002,15 +981,101 @@ final class Wording {
         if (kind != null && GRAMMAR_WORDS.matcher(kind).find()) return "\u0002" + kind;
         if (kind != null && !homeEnglish && !other.equals("en")) return null;  // these words are English
         if (kind != null) return question ? "\u0002" + kind : null;  // \u0002: always English
-        if (hint || ENGLISH_NOTE.matcher(in).matches()) {
-            // "(not casa)" rules out a word on the other side.
-            if (!question && oneLine && in.toLowerCase(Locale.ROOT).startsWith("not ") && score(in.substring(4)) > 1) return null;
+        if (hint || reminder || ENGLISH_NOTE.matcher(in).matches()) {
+            // "(not casa)" rules out a word while the user looks for the answer.
+            if (!question && oneLine && in.matches("(?i)not( \\S+){1,4}")) return null;
+            if (homeEnglish && NOT_NUMBER.matcher(in).matches()) return "\u0002not the number";
             StringBuffer b = new StringBuffer();
             Matcher m = LETTER.matcher(in);
             while (m.find()) m.appendReplacement(b, m.group(1).toUpperCase(Locale.ROOT));
             return "\u0002" + m.appendTail(b).toString().replaceAll("(?i)\\bno (?=\\p{Lu}\\b)", "no letter ");
         }
         return in;
+    }
+
+    /** "hundred (not 100)": digits sound the same as the word they rule out. */
+    private static final Pattern NOT_NUMBER = Pattern.compile("(?i)not \\d[\\d.,]*");
+
+    // ---- typing mistakes
+
+    /** "()word()", for ")word(". */
+    private static final Pattern TWO_PAIRS = Pattern.compile("\\(\\)([^\\s()\\[\\]](?:[^()\\[\\]]*[^\\s()\\[\\]])?)\\(\\)");
+
+    private static final Pattern WRONG_END = Pattern.compile("([(\\[])([^()\\[\\]{}]{1,60})([(\\[\\]{})])");
+    private static final Pattern NO_END = Pattern.compile("([(\\[])([^()\\[\\]{}]{1,60})$");
+    private static final Pattern NO_START = Pattern.compile("(?i)(^|[\\p{L})\\]],? |, ?)((?:no|not|doesn?'?ts?|does not|start|end|longer|shorter|careful|be careful)\\b[^()\\[\\]{}]{0,40})\\)");
+    private static final Pattern NOTE_AFTER = Pattern.compile("([)\\]] ?,? ?)([^()\\[\\]{}]{2,40})$");
+    private static final Pattern NOTE_BEFORE = Pattern.compile("^([^()\\[\\]{}]{2,40})(?= [(\\[])");
+
+    /**
+     * Mends brackets on language cards: "bread (no L{" and "bread (no L" are "bread (no L)", and so
+     * is "bread () no L" with its empty brackets. Signs such as ")bread(" stay as they are.
+     */
+    private String repaired(String l) {
+        if (!languageDeck || l.indexOf('(') < 0 && l.indexOf('[') < 0 && l.indexOf(')') < 0) return l;
+        l = TWO_PAIRS.matcher(l).replaceAll(")$1(");
+        boolean[] paired = pairs(l);
+        StringBuilder b = new StringBuilder(l);
+        Matcher m = WRONG_END.matcher(l);
+        for (int from = 0; m.find(from); from = m.start() + 1) {
+            char open = m.group(1).charAt(0), end = m.group(3).charAt(0);
+            boolean curly = end == '}' || end == '{' && l.indexOf('}', m.end()) < 0;
+            // "(word(" and "(word[" may be meant, unless there is a note inside.
+            boolean other = open == '(' && end == ']' || open == '[' && end == ')' || (end == '(' || end == '[') && !paired[m.end() - 1] && note(m.group(2));
+            // Brackets of different kinds count as a pair in pairs().
+            boolean free = !paired[m.start()] || end == ']' || end == ')';
+            if (free && (curly || other)) b.setCharAt(m.end() - 1, open == '(' ? ')' : ']');
+        }
+        l = b.toString();
+        paired = pairs(l);
+        m = NO_END.matcher(l);
+        if (m.find() && !paired[m.start()] && note(m.group(2))) l += m.group(1).equals("(") ? ")" : "]";
+        m = NO_START.matcher(l);
+        paired = pairs(l);
+        if (m.find() && !paired[m.end() - 1] && note(m.group(2))) l = l.substring(0, m.start(2)) + "(" + l.substring(m.start(2));
+        m = NOTE_AFTER.matcher(l);
+        if (m.find() && note(m.group(2))) l = l.substring(0, m.start(2)) + "(" + m.group(2) + ")";
+        m = NOTE_BEFORE.matcher(l);
+        if (m.find() && note(m.group(1))) l = "(" + m.group(1) + ")" + l.substring(m.end());
+        return l;
+    }
+
+    /** A hint, a reminder or a note with a rule, and nothing that could be a meaning. */
+    private boolean note(String in) {
+        in = in.trim();
+        return HINT.matcher(in).matches() && !in.matches("(?i)(longer|shorter|long|short)( word)?") || SPELLING.matcher(in).matches()
+                || homeEnglish && REMINDER.matcher(in).matches() || ruled("(" + in + ")");
+    }
+
+    /** Whether there is a rule for this text in brackets, such as "(careful)". */
+    private boolean ruled(String in) {
+        for (Rule r : rules) if (r.isNote() && (languageDeck || !r.languages) && r.pattern.matcher(in).matches()) return true;
+        return false;
+    }
+
+    /** A reminder of the word kind: "(noun!)", "(adverb not noun!)", "(it's a verb)". */
+    private static final Pattern REMINDER = Pattern.compile("(?i)(?=.*!|it'?s |not )((it'?s |not )*(an? )?(noun|verb|adjective|adverb|male|female|masculine|feminine)\\b"
+            + "(,? (but )?not (an? )?(noun|verb|adjective|adverb))?( \\p{L}{2,8})?)\\W*");
+
+    // ---- numbers
+
+    private static final Pattern NUMBER_TWICE = Pattern.compile("(?i)([\\p{L} -]+?)\\s*\\(([\\d.,]+)(st|nd|rd|th)?\\)");
+    private static final Pattern NUMBER_WORDS = Pattern.compile("(?i)((one|two|twel|twen|thir|three|four|for|fif|five|six|seven|eigh|nin|ten|elev|hund|thou|mill|bill|trill|first|second)\\p{L}*"
+            + "|and|an?)([ -]+((one|two|twel|twen|thir|three|four|for|fif|five|six|seven|eigh|nin|ten|elev|hund|thou|mill|bill|trill|first|second)\\p{L}*|and|a))*");
+    /** The digits that a number starts with, by how its first word starts. */
+    private static final Pattern NUMBER_START = Pattern.compile("(?i)(?:an? )?(?:(one|ten|elev|hund|thou|mill|bill|trill|first)|(twel|two|twen|second)|(thir|three)|(four|for)|(fif|five)|(six)|(seven)|(eigh)|(nin)).*");
+
+    /** "sixty-two (62)" is one number written twice, so it's said once. */
+    private static String numberOnce(String l) {
+        Matcher m = NUMBER_TWICE.matcher(l);
+        if (!m.lookingAt() || !NUMBER_WORDS.matcher(m.group(1).trim()).matches()) return l;
+        Matcher start = NUMBER_START.matcher(m.group(1).trim());
+        if (!start.matches()) return l;
+        char first = m.group(2).charAt(0);
+        // Twelve and thirteen to nineteen start with a 1.
+        boolean same = m.group(1).trim().matches("(?i)(twel|\\p{L}+teen).*") && first == '1';
+        for (int i = 1; i <= 9; i++) if (start.group(i) != null && first == '0' + i) same = true;
+        return same ? m.group(1) + l.substring(m.end()) : l;
     }
 
     /** Short forms for the grammar of pronouns and articles, as in "(subj pl fam)". */
@@ -1152,7 +1217,7 @@ final class Wording {
         {"(?i)\\bsth\\b\\.?", "something", ENGLISH}, {"(?i)\\bsmth\\b\\.?", "something", ENGLISH}, {"(?i)\\b(sb|smb)\\b\\.?", "somebody", ENGLISH},
         {"(?i)\\bs\\.o\\.", "someone", ENGLISH}, {"\\bw/o\\b", "without", ENGLISH}, {"\\bw/(?= |\\p{L})", "with ", ENGLISH},
         {"(?i)\\balgn\\b\\.?", "alguien", SPANISH}, {"\\bUds?\\.", "ustedes", SPANISH}, {"(?i)\\bLatAm\\b", "Latin America", ENGLISH},
-        {"(?i)\\blit\\.(?=\\s)", "literally", ENGLISH}, {"(?i)\\bapprox\\b\\.?", "approximately", ENGLISH}, {"!{2,}", "!"},
+        {"(?i)\\blit\\.(?=\\s)", "literally", ENGLISH}, {"(?<![\\p{L}\\p{N}])([A-G])#(?![\\p{L}\\p{N}])", "$1 sharp", ENGLISH}, {"(?i)\\bapprox\\b\\.?", "approximately", ENGLISH}, {"!{2,}", "!"},
         {"\\b([Ee]l)/[Ll]a (\\p{L}+)o/a\\b", "$1 $2o, la $2a", SPANISH}, {"\\b([Ee]l)/[Ll]a (\\p{L}+)", "$1 $2, la $2", SPANISH},
         // o/a endings: "nosotros/as" is "nosotros, nosotras"
         {"(\\p{L}+)(os)/as\\b", "$1$2, $1as", SPANISH}, {"(\\p{L}+)o/-?a\\b", "$1o, $1a", SPANISH}, {"(\\p{L}+)or/-?a\\b", "$1or, $1ora", SPANISH},

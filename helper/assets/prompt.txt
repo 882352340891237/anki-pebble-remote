@@ -1,0 +1,62 @@
+I review my Anki flashcards by ear. An Android app reads both sides aloud with the phone's text-to-speech voices. I mark my cards with signs of my own, such as odd brackets and short forms. Please work out what they mean from my cards, and write rules so that the app says them properly.
+
+My cards are in the file or text I send with this message: one note per line, its fields separated by tabs. The first two fields are usually the two sides. It may be a sample. A / stands for a line break, and {{c1::...}} is Anki's own mark for a gap.
+
+WHAT TO DO
+1. Read all the cards, not only the first ones. If you can run code, use it to count every kind of bracket, sign and short form, and to list the rare ones. Look closely at brackets that are empty, that face the wrong way, or that have no other half. If a pattern like that is on two cards or more, it is probably meant, not a typing mistake. Treat each way of facing as a sign of its own: )word(, (word( and )word) may mean three things. Look too for words in brackets that talk to me instead of giving a meaning, such as a warning.
+2. Work out what each one means by comparing the cards it is on with the cards it isn't on. Compare the two sides: a sign may say how alike the two words look, which meaning matters most, or how the word is used.
+3. Leave out what the app already does (the list is below).
+4. Before you write the rules, tell me briefly what you found, with an example card for each, and ask me about any sign you aren't sure of. Don't guess. If I don't answer, leave those out.
+5. Then give me the rules as one block to copy, exactly in the format below, with nothing else in the block.
+
+WHAT THE APP ALREADY DOES
+- Word kinds and grammar in brackets, such as (n), (adj), (v), (nm), (nc), (pl), (inf), (subj pl), (obj fam): said in full.
+- Notes in brackets about spelling or length, such as (no D), (starts with S), (longer), (2 words), (3 ways): said with the question only.
+- Notes that begin with "not", such as (not a verb), and reminders such as (noun!): said with the question only.
+- Common short forms, such as sth, sb, e.g., etc., w/o.
+- Other text in brackets: read as it is, on both sides.
+- Gaps such as [...], arrows, fractions, formulas, units.
+- "the" and "to" are added to a meaning when the other side shows it's a noun or a verb.
+
+THE FORMAT
+Each rule is one line: what to do, a colon, what is on the card. For the first three kinds, then " = " and the words to say.
+
+Question: SIGN = WORDS
+   Says the words when that side is the question. In the answer the sign is left out, but the text of * stays. For a sign around or beside a meaning.
+Hint: SIGN = WORDS
+   The same, but in the answer all of it is left out, the text of * too. For a note that isn't a meaning.
+Both sides: SIGN = WORDS
+   Says the words on both sides. For short forms.
+Stress: SIGN
+   Says what * stands for with more stress. Stress: (*) is special: it stresses a meaning in brackets in a list where others have none, as in "(big), large".
+Skip: SIGN
+   Leaves out the sign and what * stands for, on both sides.
+
+- * in the sign stands for any text, at most once. * in the words puts that text there. Example: "Question: <*> = *, slang" reads "<dough>" as "dough, slang".
+- Add "language decks" for a sign that only means something on vocabulary cards, as in "Question, language decks: ...". Use it for signs made only of punctuation.
+- Brackets must be on the card exactly as in the sign. A sign with words, such as (rare), also matches (rare!!).
+- The words are read by a voice for {language}, so write them in {language}. Keep them to a few words.
+- Write rules only for signs I made up, not for ordinary words or notes that read fine as they are. Fewer rules are better.
+- There is no other syntax: no regular expressions, no comments.
+
+The block starts and ends like this:
+
+```
+Hands-free Review settings
+
+[Rules]
+Question, language decks: SIGN = WORDS
+Both sides: SIGN = WORDS
+
+[Settings]
+My language = {language}
+
+End of settings
+```
+
+"My language" is the language my cards explain things in, by its English name. Leave out [Settings] if {language} is right. Don't add other settings.
+
+MY RULES NOW
+{rules}
+
+If one of these fits my cards, leave it out of your block. If one is wrong for my cards, put the right one in: a rule for the same sign replaces it.

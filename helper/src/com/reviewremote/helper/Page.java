@@ -156,7 +156,7 @@ abstract class Page extends Activity {
             t.setTypeface(medium());
             t.setPadding(dp(16), 0, dp(16), dp(8));
             heading(t);
-            add(t, group == null ? 0 : 24);
+            add(t, root.getChildCount() == 1 ? 0 : 24);
         }
         group = new Group(this);
         add(group, label != null || root.getChildCount() == 1 ? 0 : 16);
