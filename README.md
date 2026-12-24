@@ -13,7 +13,7 @@ Review **AnkiDroid** cards hands-free with a Pebble watch. The author made it to
 
 Formerly called Anki Pebble Remote, and Review Remote on the watch and phone.
 
-Needs Android 8 or newer. AnkiDroid can be in any language, though only English has been tried. Not on the Pebble app store yet. Only tested on the author's Pebble Time 2 and phone.
+Needs [AnkiDroid](https://github.com/ankidroid/Anki-Android) and Android 8 or newer. AnkiDroid can be in any language, though only English has been tried. Not on the Pebble app store yet. Only tested on the author's Pebble Time 2 and phone. Other Pebbles have only been tried in the emulator.
 
 ## Download
 
@@ -22,7 +22,7 @@ Get both files on your Android phone:
 - **[Phone app (.apk)](https://github.com/882352340891237/hands-free-review-for-ankidroid/raw/main/release/hands-free-review-helper.apk)**
 - **[Watch app (.pbw)](https://github.com/882352340891237/hands-free-review-for-ankidroid/raw/main/release/hands-free-review.pbw)**
 
-Both are called **Hands-free Review** once installed.
+Both are called **Hands-free Review** once installed. Already have the watch app from the Pebble app store? Then you only need the phone app.
 
 1. Open the .apk and install it. Allow installs from your browser if Android asks.
 2. Open the .pbw with the Pebble app.
@@ -30,6 +30,8 @@ Both are called **Hands-free Review** once installed.
 4. Start a review in AnkiDroid. The remote opens on the watch.
 
 If Android says the setting is restricted: Settings > Apps > Hands-free Review > ⋮ > **Allow restricted settings**.
+
+In some countries, Android blocks apps whose developer isn't registered with Google, and this one isn't. Google describes [how to install them anyway](https://android-developers.googleblog.com/2026/03/android-developer-verification.html); it includes a one-time wait of a day. Not tried by the author.
 
 ## Pictures
 

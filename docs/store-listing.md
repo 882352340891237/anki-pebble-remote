@@ -1,34 +1,56 @@
-# Pebble appstore listing (draft, not published)
+# Pebble appstore listing (not published yet)
 
-The appstore hosts only the watch app. The phone helper is downloaded from this repository.
+The appstore hosts only the watch app. The phone app is downloaded from this repository.
 
-**Title:** Hands-free Review for AnkiDroid
+- **App name:** Hands-free Review for AnkiDroid
+- **Category:** Tools & Utilities
+- **Source code URL and website:** https://github.com/882352340891237/hands-free-review-for-ankidroid
+- **Android companion app:** name "Hands-free Review phone app", link https://github.com/882352340891237/hands-free-review-for-ankidroid#download, a 144x144 icon
+- **Pictures:** up to 5 for each kind of watch (Time 2: 200x228, the others: 144x168; PNG or GIF), a banner of 720x320, icons of 80x80 and 144x144. Made in the emulator with made-up cards.
+- **Naming:** in October 2026 someone from AnkiDroid said on the [Anki forum](https://forums.ankiweb.net/t/third-party-app-using-the-ankidroid-api-ok-to-use-ankidroid-in-the-name-and-package-id/71533) that they had no concerns with "for AnkiDroid" in another app's name, but didn't want `com.ankidroid` as its package. Don't use AnkiDroid's logo.
 
-**Category:** Tools & Utilities
+## Description
 
-**Short description (one line):**
-Hands-free AnkiDroid reviews: grade on the watch, read there, or listen with the phone's screen off.
+```
+IMPORTANT: this needs a free Android app and AnkiDroid. Without them the watch app does nothing.
+Get the Android app and the setup steps here: https://github.com/882352340891237/hands-free-review-for-ankidroid
+It doesn't work with iPhones or with Anki on a computer.
 
-**Description:**
+Review AnkiDroid cards hands-free with your Pebble. The author made it for reviewing on a treadmill, and on walks with the phone's screen off.
 
-Review AnkiDroid cards hands-free, for example on a treadmill or a walk.
+- Grade with buttons, or with swipes and taps on the Pebble Time 2
+- Undo, replay audio, bury, suspend, mark and flag
+- Change what each button, swipe and tap does
+- Pick a deck on the watch, or start in AnkiDroid and the watch app opens by itself
+- Read the card on the watch (text only, any alphabet)
+- Cards left, time spent and time to go
+- Cards read aloud by your phone's text-to-speech voices, with each language in its own voice
+- Carry on with the phone's screen off, or while you use the phone for something else
+- Turn the voice off and on from the watch
+- Show the card in big text in Android Auto
 
-- Up = Good (hold for Easy), Select = Again (hold for Hard), Down = Undo.
-- Pebble Time 2: swipe up, right, left or down for Good, Easy, Hard or Again. Double tap for Undo. Hold a finger, then slide, to scroll a long card.
-- All of these can be changed. Other actions: replay audio, bury, suspend, mark and flag.
-- Pick a deck on the watch, or start in AnkiDroid and the watch app opens by itself.
-- Cards can show on the watch, text only.
-- The phone can read cards aloud, also with its screen off. Each part is read in its own language, by the text-to-speech engine set on your phone.
-- Reviews can run on the watch while the phone is used for something else.
-- Cards can show in Android Auto.
+Controls to start with
+Up: Good. Hold Up: Easy.
+Select: Again. Hold Select: Hard.
+Down: Undo.
+Back: deck list, then exit.
+Pebble Time 2: swipe up, right, left or down for Good, Easy, Hard or Again. Double tap to undo. Hold a finger on the screen to show or hide the card. Hold, then slide, to scroll a long card.
+On a question, the first grade you press shows the answer. The next one grades it.
 
-**Needs a free phone app (Android only).** It presses AnkiDroid's buttons using Android's Accessibility feature, and reads the cards aloud. Android only shows it AnkiDroid's screen, and it has no internet access. Download and setup:
-https://github.com/882352340891237/hands-free-review-for-ankidroid
+What to know first
+- Only tested on a Pebble Time 2, with one phone. Other Pebbles have only been tried in the emulator.
+- AnkiDroid can be in any language, but only English has been tried.
+- The Android app isn't on Google Play. You download it from GitHub and allow the install. In some countries Android makes you do a one-time setup with a day's wait first; the GitHub page has a link.
+- It uses Android's Accessibility feature to press AnkiDroid's buttons. You can leave that off and review on the watch only.
+- A card can mix your own language and one other. The voice is picked automatically and is sometimes wrong.
 
-AnkiDroid can be in any language, though only English has been tried. Not affiliated with Anki, AnkiDroid or Core Devices. Open source (GPL-3.0), made with Claude.
+Privacy: the Android app has no internet permission, and there are no accounts, ads or tracking. Card text goes to the watch, to your phone's text-to-speech engine and, if you turn it on, to Android Auto. An online text-to-speech engine may send it on.
 
-**Source code URL:** https://github.com/882352340891237/hands-free-review-for-ankidroid
+Free and open source (GPLv3). Vibe coded with Claude. Not affiliated with Anki, AnkiDroid or Core Devices.
+```
 
-**Screenshots:** take new ones in the emulator for each platform (emery 200x228, basalt 144x168) with `watchapp/src/c/demo.h`.
+## Release notes
 
-**Version / release notes:** see CHANGELOG.md for the version being uploaded.
+```
+First release on the store. Needs the free Android app, version 0.27.0 or newer: https://github.com/882352340891237/hands-free-review-for-ankidroid
+```
