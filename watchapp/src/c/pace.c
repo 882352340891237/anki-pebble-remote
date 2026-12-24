@@ -1,80 +1,100 @@
-// How long the cards left will take. The pace comes from the phone's own counts: each time the cards left
-// go down, that's a card done. (A card marked Again comes back and doesn't count, which is right here.)
-#include "app.h"
+#include "pace.h"
+#include "card.h"
 
-// The pace is remembered for the last few decks, plus one for all decks together (slot 0, key 0), so there
-// is a time to go from the first card. A card that took over 2 minutes counts as 2, so a pause doesn't skew it.
-#define PACE_CAP_S 120
+// The pace is remembered for the last few decks, plus one for all decks together, so there is a time to go from
+// the first card. Kept on the watch as it is here (KEEP_PACE): a change of layout would misread an older one.
+#define PACE_COUNT 8
+#define ALL_DECKS 0      // the first one, with the key 0
+#define SLOWEST_S 120    // a card that took longer counts as this, so a pause doesn't skew the pace
+#define WEIGHT_OF_PAST 10
+#define FEWEST_CARDS 3   // before a pace is worth showing
+#define BIG_JUMP 5       // cards at once: a bury or another deck, not reviews
+#define SAVE_EVERY 10    // cards, so that a crash loses little
 
-static int s_done;             // cards done this session, going by the counts
-static int s_left_total = -1;  // last total seen, -1 = none yet
-static time_t s_drop_at;       // when the total last went down (or was first seen)
+typedef struct {
+  uint32_t key;     // the deck
+  uint16_t tenths;  // seconds per card x 10
+  uint16_t cards;
+} Pace;
+
+static Pace s_paces[PACE_COUNT];
+static int s_cards_done;            // this session, going by the counts
+static int s_last_total = -1;       // -1 = none yet
+static time_t s_last_card_at;       // when the total last went down (or was first seen)
+
+void pace_load(void) {
+  if (persist_exists(KEEP_PACE)) persist_read_data(KEEP_PACE, s_paces, sizeof(s_paces));
+}
+
+void pace_save(void) { persist_write_data(KEEP_PACE, s_paces, sizeof(s_paces)); }
+
+void pace_pretend(int seconds_per_card) {
+  s_paces[ALL_DECKS] = (Pace) { .key = 0, .tenths = seconds_per_card * 10, .cards = 9 };
+}
 
 static uint32_t deck_key(void) {
-  uint32_t h = 5381;
-  for (const char *p = app.card_tag; *p; p++) {
+  uint32_t hash = 5381;  // djb2
+  for (const char *p = card.deck; *p; p++) {
     if (p[0] == ' ' && (unsigned char)p[1] == 0xC2) break;  // stop at " · question"
-    h = h * 33 + (unsigned char)*p;
+    hash = hash * 33 + (unsigned char)*p;
   }
-  return h ? h : 1;  // 0 is the all-decks slot
+  return hash ? hash : 1;  // 0 is for all decks
 }
 
-static Pace *pace_slot(uint32_t key, bool make) {
-  for (int i = 0; i < PACE_SLOTS; i++) if (app.pace[i].key == key && (app.pace[i].n || key == 0)) return &app.pace[i];
-  if (!make) return NULL;
-  int old = 1;  // reuse the least-used deck slot (slot 0 stays all decks)
-  for (int i = 2; i < PACE_SLOTS; i++) if (app.pace[i].n < app.pace[old].n) old = i;
-  app.pace[old] = (Pace){ .key = key, .tenths = 0, .n = 0 };
-  return &app.pace[old];
+static Pace *find_pace(uint32_t key) {
+  for (int i = ALL_DECKS + 1; i < PACE_COUNT; i++) if (s_paces[i].key == key && s_paces[i].cards) return &s_paces[i];
+  return NULL;
 }
 
-static void pace_add(Pace *p, int secs) {
-  if (secs > PACE_CAP_S) secs = PACE_CAP_S;
-  if (secs < 1) secs = 1;
-  int t = secs * 10, k = p->n < 10 ? p->n + 1 : 10;  // a plain average at first, then the last ~10 weigh most
-  p->tenths = (uint16_t)((p->tenths * (k - 1) + t) / k);
-  if (p->n < 60000) p->n++;
+static Pace *find_or_add_pace(uint32_t key) {
+  Pace *found = find_pace(key);
+  if (found) return found;
+  Pace *least_used = &s_paces[ALL_DECKS + 1];
+  for (int i = ALL_DECKS + 2; i < PACE_COUNT; i++) if (s_paces[i].cards < least_used->cards) least_used = &s_paces[i];
+  *least_used = (Pace) { .key = key };
+  return least_used;
 }
 
-// Seconds per card to use for the estimate, or -1 if there's nothing to go on yet.
-static int pace_secs(int session_secs) {
-  Pace *d = app.card_tag[0] ? pace_slot(deck_key(), false) : NULL;
-  if (d && d->n >= 3) return (d->tenths + 5) / 10;
-  if (app.pace[0].n >= 3) return (app.pace[0].tenths + 5) / 10;
-  if (s_done >= 3) return session_secs / s_done;
-  return -1;
+// A plain average at first, then the last ten or so weigh most.
+static void add_card(Pace *pace, int seconds) {
+  if (seconds > SLOWEST_S) seconds = SLOWEST_S;
+  if (seconds < 1) seconds = 1;
+  int weight = pace->cards < WEIGHT_OF_PAST ? pace->cards + 1 : WEIGHT_OF_PAST;
+  pace->tenths = (uint16_t)((pace->tenths * (weight - 1) + seconds * 10) / weight);
+  if (pace->cards < 60000) pace->cards++;
 }
 
-// The next count is the first of another deck, perhaps: not a drop in the last one's.
-void pace_reset(void) { s_left_total = -1; }
+static int seconds_per_card(void) {
+  Pace *deck = card.deck[0] ? find_pace(deck_key()) : NULL;
+  if (deck && deck->cards >= FEWEST_CARDS) return (deck->tenths + 5) / 10;
+  if (s_paces[ALL_DECKS].cards >= FEWEST_CARDS) return (s_paces[ALL_DECKS].tenths + 5) / 10;
+  int session_seconds = (int)(time(NULL) - app.session_start);
+  if (s_cards_done >= FEWEST_CARDS && session_seconds > 0) return session_seconds / s_cards_done;
+  return 0;
+}
 
-// The phone sent new counts.
-void left_changed(int total) {
+void pace_other_deck(void) { s_last_total = -1; }
+
+void pace_cards_left(int total) {
   time_t now = time(NULL);
-  if (s_left_total < 0 || total > s_left_total + 5) {  // first count, or another deck: start timing here
-    s_left_total = total; s_drop_at = now; return;
+  bool first = s_last_total < 0 || total > s_last_total + BIG_JUMP;
+  int done = first ? 0 : s_last_total - total;
+  s_last_total = total;
+  if (first || done > BIG_JUMP) { s_last_card_at = now; return; }
+  if (done <= 0) return;  // the same or more: an undo, or a card due again
+  int seconds_each = (int)(now - s_last_card_at) / done;
+  s_last_card_at = now;
+  s_cards_done += done;
+  for (int i = 0; i < done; i++) {
+    add_card(&s_paces[ALL_DECKS], seconds_each);
+    if (card.deck[0]) add_card(find_or_add_pace(deck_key()), seconds_each);
   }
-  int d = s_left_total - total;
-  s_left_total = total;
-  if (d <= 0) return;  // same or one more (an undo, or a card due again)
-  if (d > 5) { s_drop_at = now; return; }  // a jump: a bury, a deck change; not a pace sample
-  int each = (int)(now - s_drop_at) / d;
-  s_drop_at = now;
-  s_done += d;
-  app.pace[0].key = 0;
-  for (int i = 0; i < d; i++) {
-    pace_add(&app.pace[0], each);
-    if (app.card_tag[0]) pace_add(pace_slot(deck_key(), true), each);
-  }
-  if (app.pace[0].n % 10 < (unsigned)d) persist_write_data(PERSIST_PACE, app.pace, sizeof(app.pace));  // not only at exit
+  if (s_paces[ALL_DECKS].cards % SAVE_EVERY < done) pace_save();
 }
 
-// A rough time to go in minutes, from the cards left and the pace; -1 if there's nothing to go on.
 int minutes_to_go(void) {
-  if (!app.left_known) return -1;
-  int ss = (int)(time(NULL) - app.session_start);
-  int pace = pace_secs(ss < 0 ? 0 : ss);
-  if (pace <= 0) return -1;
-  int m = ((app.left[0] + app.left[1] + app.left[2]) * pace + 59) / 60;
-  return m > 999 ? 999 : m;
+  int seconds = seconds_per_card();
+  if (!app.cards_left_known || seconds <= 0) return -1;
+  int minutes = ((app.cards_left[0] + app.cards_left[1] + app.cards_left[2]) * seconds + 59) / 60;
+  return minutes > 999 ? 999 : minutes;
 }

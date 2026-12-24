@@ -1400,9 +1400,9 @@ to the phone: 0=16
   text 4,-8 176x52 left fill, Leco 42, FF: 10:32
   text 6,96 188x70 center wrap, Gothic 28 bold, CC: All reviews done
   text 6,132 188x34 center wrap, Gothic 14, EA: Nothing is due in any deck
-  text 6,164 188x18 center fill, Gothic 14, FF: This session
-  text 6,178 188x22 center fill, Gothic 18 bold, FF: 3 cards in 2 min
-  text 6,198 188x18 center fill, Gothic 14, EA: 40 s per card
+  text 6,164 188x18 center wrap, Gothic 14, FF: This session
+  text 6,178 188x22 center wrap, Gothic 18 bold, FF: 3 cards in 2 min
+  text 6,198 188x18 center wrap, Gothic 14, EA: 40 s per card
 > press Select
 to the phone: 0=16
 keeps 104: 1767263520
@@ -2327,8 +2327,6 @@ buzz once, 60 ms
   picture 6,36 17x2 EE
     AA5500
     000000
-  fill 0,0 200x23 C0 corners 0/0
-  fill 0,208 200x20 C0 corners 0/0
   text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
   text 56,1 138x18 right ellipsis, Gothic 14, EA: Teapots
   line 4,22 195,22 D5
@@ -2883,7 +2881,6 @@ buzz once, 60 ms
 told once; told again when the phone app greets anew
 keeps 100: 15
 keeps 102: 2
-to the phone: 0=17
 keeps 103: 1
 keeps 0: "Good"
 keeps 1: "Again"
@@ -2898,6 +2895,7 @@ keeps 9: "Good"
 keeps 10: "Again"
 keeps 11: ""
 keeps 12: "Undo"
+to the phone: 0=17
 keeps 104: 1767263412
 keeps 105: 0
 keeps 106: 1767263400

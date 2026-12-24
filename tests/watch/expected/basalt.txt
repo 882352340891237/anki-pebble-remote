@@ -1217,9 +1217,9 @@ to the phone: 0=16
   text 4,-6 120x40 left fill, Leco 32, FF: 10:32
   text 6,38 132x70 center wrap, Gothic 24 bold, CC: All reviews done
   text 6,66 132x34 center wrap, Gothic 14, EA: Nothing is due in any deck
-  text 6,114 132x18 center fill, Gothic 14, FF: This session
-  text 6,128 132x22 center fill, Gothic 18 bold, FF: 3 cards in 2 min
-  text 6,148 132x18 center fill, Gothic 14, EA: 40 s per card
+  text 6,114 132x18 center wrap, Gothic 14, FF: This session
+  text 6,128 132x22 center wrap, Gothic 18 bold, FF: 3 cards in 2 min
+  text 6,148 132x18 center wrap, Gothic 14, EA: 40 s per card
 > press Select
 to the phone: 0=16
 keeps 104: 1767263520
@@ -1985,8 +1985,6 @@ keeps 12: "Undo"
   picture 6,36 17x2 EE
     AA5500
     000000
-  fill 0,0 144x23 C0 corners 0/0
-  fill 0,168 144x0 C0 corners 0/0
   text 6,-2 60x22 left fill, Gothic 18 bold, FF: 10:30
   text 56,1 82x18 right ellipsis, Gothic 14, EA: Teapots
   line 4,22 139,22 D5

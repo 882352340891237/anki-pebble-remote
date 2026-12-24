@@ -221,7 +221,8 @@ void app_event_loop(void) { run_scenario(); }
 void show_screen(const char *name) {
   note("[%s]", name);
   s_drawing = true;
-  s_layer.update(&s_layer, NULL);
+  static char context;  // never looked into, but a real one is never NULL
+  s_layer.update(&s_layer, (GContext *)&context);
   s_drawing = false;
 }
 

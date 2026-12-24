@@ -1,7 +1,7 @@
 #!/bin/bash
 # Draws the README's watch pictures in the emulator: screenshots/emery-ready.png and docs/demos/*.gif.
 # Needs the Pebble SDK, ImageMagick and Python. Run from anywhere: docs/pictures/watch.sh
-# The screens come from watchapp/src/c/demo.h, with the clock fixed at 7:42. The cards are made up.
+# The screens come from watchapp/src/c/demo.c, with the clock fixed at 7:42. The cards are made up.
 set -e
 root=$(cd "$(dirname "$0")/../.." && pwd); tmp=$(mktemp -d); app=$tmp/app; cp -r "$root/watchapp" "$app"; cd "$app"
 python3 - <<'P'
@@ -15,7 +15,7 @@ F=$'#define DEMO_FOLLOW\n#define DEMO_REVIEW\n#define DEMO_CARD_TAG "French::Wor
 D=$'#define DEMO_DECKS "*0\\tFrench\\t60\\n1\\tWords\\t42\\n1\\tPhrases\\t18\\n0\\tCapitals\\t20\\n0\\tFirst aid\\t7\\n"\n'
 shot() {  # name, switches for demo.h, flashing input
   printf '%s\n#define DEMO_STATUS 0\n#define DEMO_FLASH %s\n' "$2" "${3:--1}" > src/c/demo_shot.h
-  echo "// $1" >> src/c/main.c  # the build doesn't notice a changed demo_shot.h
+  echo "// $1" >> src/c/demo.c  # the build doesn't notice a changed demo_shot.h
   pebble build > build.log 2>&1 || { cat build.log; exit 1; }
   pebble install --emulator emery --vnc > /dev/null || { sleep 2; pebble install --emulator emery --vnc > /dev/null; }
   sleep 1

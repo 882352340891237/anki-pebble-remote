@@ -12,11 +12,18 @@ import json
 for name, key in json.load(open("../../watchapp/package.json"))["pebble"]["messageKeys"].items():
     print("#define MESSAGE_KEY_%s %d" % (name, key))' > "$OUT/message_keys.auto.h"
 
+# The sample screens for pictures are left out of normal builds, so see that they still compile.
+printf '#define DEMO_%s\n' 'STATUS 0' 'FLASH -1' FAIL COUNTS 'PACE 20' SIMCOUNTS 'TAP "Show card"' 'START ""' 'DECKS "0\tKnots\t5"' \
+  'OPEN 0' 'SEL 0' REVIEW 'CARD_Q "?"' 'CARD_A "!"' 'CARD_TAG ""' 'GLANCE_Y 0' CARDMODE FOLLOW HIDDEN 'DOT 0' 'TOAST ""' 'TEXT 1' \
+  MUTED AUTOSCROLL > "$OUT/demo_shot.h"
+cc -std=gnu11 -Wall -Werror -fsyntax-only -I"$OUT" -I. -DPBL_DISPLAY_WIDTH=200 ../../watchapp/src/c/demo.c
+rm "$OUT/demo_shot.h"
+
 FAILED=0
 run() {  # name, width, height, further compiler flags
   NAME=$1 SIZE="-DPBL_DISPLAY_WIDTH=$2 -DPBL_DISPLAY_HEIGHT=$3"
   shift 3
-  FLAGS="-std=gnu11 -g -Wall -Wno-unused-function -Wno-format-truncation -Wno-return-type -fsanitize=address,undefined -fno-sanitize-recover -I$OUT -I. $SIZE $*"
+  FLAGS="-std=gnu11 -g -Wall -Wno-return-type -Werror -fsanitize=address,undefined -fno-sanitize-recover -I$OUT -I. $SIZE $*"
   # The sanitizers stop at writes outside an array, which the watch would let pass or crash on.
   for FILE in ../../watchapp/src/c/*.c; do
     cc $FLAGS -Dmain=watch_main -c "$FILE" -o "$OUT/$NAME-$(basename "$FILE" .c).o"
